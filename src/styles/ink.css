@@ -1,0 +1,489 @@
+/* Quiet ink ground. Keep the gold on the outer frame and current selection. */
+.game-shell {
+  --lacquer-ink: #0c202aed;
+  --fine-rule: 1px solid #f2cb8733;
+  --pale: #ffe8b6;
+  --sea: #87dfc6;
+}
+.game-shell .top-hud {
+  background: linear-gradient(96deg, #51151c, #38161c 26%, #26151b 62%, #401116);
+  box-shadow:
+    inset 0 -1px #52291c,
+    inset 0 -2px #e4b969,
+    0 3px 9px #080b124d;
+}
+.top-hud .stat-chip,
+.top-hud .icon-btn,
+.top-hud .mode-switch {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.top-hud .stat-chip + .stat-chip {
+  border-left: var(--fine-rule);
+  border-radius: 0;
+}
+.top-hud .stat-chip.hp svg {
+  fill: #ea786a;
+  color: #ea786a;
+}
+.top-hud .icon-btn:hover,
+.top-hud .icon-btn.active {
+  background: #ffffff14;
+  color: #fff2bc;
+}
+.top-hud .mode-switch {
+  border-radius: 0;
+  border-right: var(--fine-rule);
+  padding-right: 8px;
+}
+.top-hud .seg-btn {
+  background: none;
+  color: #dcbfae;
+  border: 0;
+  border-radius: 0;
+  padding-block: 8px;
+}
+.top-hud .seg-btn.active {
+  background: linear-gradient(transparent, #d6aa4e17);
+  color: #ffe194;
+  box-shadow: inset 0 -2px #e5b868;
+}
+.game-shell .leaderboard-rail,
+.game-shell .trait-panel,
+.game-shell .satchel,
+.game-shell .unit-info,
+.trait-guide {
+  border-radius: 4px 13px;
+  border: 1px solid #b99b63;
+  background: linear-gradient(155deg, #143640f7 0%, var(--lacquer-ink, #0c202afc) 65%);
+  box-shadow:
+    0 5px 16px #020a154d,
+    inset 0 1px #ffdf9c37;
+  padding: 6px 9px;
+}
+.game-shell .leaderboard-rail {
+  width: clamp(190px, 17vw, 246px);
+}
+.game-shell .lb-header,
+.game-shell .trait-panel .panel-mini-title,
+.game-shell .satchel > strong {
+  text-transform: none;
+  letter-spacing: 0;
+  clip-path: none;
+  justify-content: space-between;
+  background: none;
+  font:
+    700 16px/1.25 'Lora Variable',
+    serif;
+  border: 0;
+  border-bottom: 1px solid #d6b2767a;
+  padding: 3px 3px 7px;
+  margin: 0 0 2px;
+}
+.game-shell .lb-header > span:first-child {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.game-shell .lb-hint,
+.game-shell .trait-panel .panel-mini-title button {
+  font: 500 11px 'Noto Sans Variable';
+  color: var(--sea);
+}
+.game-shell .lb-list,
+.game-shell .trait-list {
+  gap: 0;
+}
+.game-shell .lb-row,
+.game-shell .trait-item {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 3px;
+  gap: 7px;
+}
+.game-shell .lb-row + .lb-row,
+.game-shell .trait-item + .trait-item {
+  border-top: var(--fine-rule);
+}
+.game-shell .lb-row.is-human,
+.game-shell .lb-row.is-viewing,
+.game-shell .trait-item.active {
+  background: linear-gradient(90deg, #3e8f834d, #22484b00);
+  box-shadow: inset 2px 0 var(--sea);
+}
+.game-shell .lb-row.is-human {
+  background: linear-gradient(90deg, #944327a8, #74322011);
+  box-shadow: inset 2px 0 #f4c87e;
+}
+.game-shell .lb-row:hover,
+.game-shell .trait-item:hover {
+  background-color: #346066;
+  transform: none;
+}
+.game-shell .lb-rank {
+  background: none;
+  font:
+    italic bold 15px 'Lora Variable',
+    serif;
+  color: #95afb6;
+}
+.game-shell .lb-rank.r1 {
+  color: #ffd27b;
+}
+.game-shell .lb-rank.r2 {
+  color: #eef7ff;
+}
+.game-shell .lb-rank.r3 {
+  color: #e6a077;
+}
+.game-shell .lb-name {
+  font: 600 12px 'Noto Sans Variable';
+  color: #fff2db;
+}
+.game-shell .lb-avatar-wrap {
+  box-shadow: 0 0 0 1px #d8ae65;
+  border-width: 1px;
+}
+.game-shell .lb-emblem {
+  background: #162735 !important;
+  color: #ffe1ab;
+  border: 1px solid #927557;
+}
+.game-shell .lb-hp-num,
+.game-shell .trait-item b {
+  font:
+    700 16px 'Lora Variable',
+    serif;
+}
+.game-shell .lb-hp-track {
+  height: 4px;
+}
+.game-shell .trait-item {
+  padding: 5px 6px;
+}
+.game-shell .trait-name {
+  font-size: 12px;
+}
+.game-shell .trait-bps {
+  font-size: 11px;
+  line-height: 1.3;
+  margin: 2px 0 0;
+  color: #acc1c0;
+}
+.game-shell .trait-emblem {
+  box-shadow: none;
+  background: #0b1d29;
+  border-color: #9ea59888 !important;
+}
+.game-shell .satchel {
+  padding-inline: 7px;
+}
+.game-shell .satchel > strong {
+  font-size: 15px;
+}
+.game-shell .satchel small {
+  color: #bad4d1;
+  font-size: 10px;
+  margin: 5px auto;
+}
+.game-shell .satchel button[data-empty='true'] {
+  opacity: 0.54;
+}
+.game-shell .unit-info {
+  top: 76px;
+  right: 23px;
+  width: min(360px, calc(100vw - 30px));
+  padding: 0 14px 14px;
+  background: #102630;
+  color: #fff2dc;
+  box-shadow: 0 12px 36px #05121ab0;
+  max-height: calc(100dvh - 254px);
+}
+.unit-info header {
+  position: relative;
+  isolation: isolate;
+  min-height: 103px;
+  padding: 10px 10px 10px 41%;
+  margin: 0 -14px 0;
+  gap: 0;
+  background: linear-gradient(105deg, #253e44, #132730);
+}
+.unit-info header img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 47%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  mask-image: linear-gradient(90deg, black 70%, transparent);
+  z-index: -1;
+}
+.unit-info header button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  background: none;
+}
+.unit-info header small {
+  font-size: 10px;
+  display: block;
+  margin-right: 18px;
+  color: #e7dac6;
+}
+.unit-info .rank-star {
+  color: #ffd078;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.unit-info h2 {
+  font:
+    700 21px/1.18 'Lora Variable',
+    serif;
+  margin: 5px 0;
+}
+.unit-info header p {
+  font-size: 11px;
+  color: var(--sea);
+}
+.unit-info .armament {
+  border-top: var(--fine-rule);
+  border-bottom: 0;
+  margin: 0;
+}
+.unit-info .armament strong,
+.unit-info h3 {
+  font:
+    bold 15px 'Lora Variable',
+    serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pale);
+}
+.unit-info .ui-meter {
+  line-height: 16px;
+  border-radius: 2px;
+  font-size: 10px;
+}
+.unit-info .ui-stat-grid {
+  background: transparent;
+  gap: 1px 9px;
+  border-radius: 0;
+  margin-top: 7px;
+}
+.unit-info .ui-stat-grid > div {
+  background: none;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: var(--fine-rule);
+}
+.unit-info .ui-stat-grid small {
+  font: 500 11px 'Noto Sans Variable';
+  color: #c7dcdd;
+  background: none;
+}
+.unit-info .ui-stat-grid b {
+  padding-left: 17px;
+  font: 600 13px 'Noto Sans Variable';
+}
+.unit-info .ui-stat-grid svg {
+  color: #deb979;
+}
+.unit-info section {
+  margin-top: 6px;
+  border-top: var(--fine-rule);
+}
+.unit-info .ui-traits h3 {
+  width: auto;
+  margin-right: 5px;
+}
+.unit-info .ui-traits .md-trait-pill {
+  border: none;
+  padding: 2px 0;
+  background: none;
+}
+.unit-info .ui-traits > div {
+  gap: 4px;
+}
+.unit-info .ui-skill {
+  background: #f2e4c6;
+  color: #312425;
+  margin: 11px -14px -14px;
+  padding: 10px 14px 14px;
+  border-top: 2px solid #ba8b49;
+}
+.unit-info .ui-skill + section {
+  margin-top: 22px;
+}
+.unit-info .ui-skill h3 {
+  color: #75452d;
+  font-size: 13px;
+}
+.unit-info .ui-skill strong {
+  font:
+    700 17px 'Lora Variable',
+    serif;
+  color: #7c1d26 !important;
+}
+.unit-info .ui-skill small {
+  color: #694230;
+}
+.unit-info .ui-skill p {
+  font-size: 12px;
+  color: #302522;
+  line-height: 1.5;
+}
+.unit-info .ui-skill span {
+  background: none;
+  color: #805933;
+}
+.unit-info .ui-skill .current {
+  background: #82332c;
+  color: #ffecb5;
+}
+@media (max-width: 1100px) {
+  .game-shell .lb-row {
+    gap: 4px;
+  }
+  .game-shell .lb-avatar-wrap {
+    width: 28px;
+    height: 28px;
+  }
+  .game-shell .lb-name {
+    font-size: 11px;
+  }
+  .game-shell .leaderboard-rail {
+    width: 180px;
+  }
+}
+@media (max-height: 740px) {
+  .game-shell .lb-row,
+  .game-shell .trait-item {
+    padding-block: 3px;
+  }
+  .game-shell .unit-info {
+    top: 61px;
+    max-height: calc(100dvh - 223px);
+  }
+}
+.game-shell .unit-info header img {
+  mask-image: linear-gradient(90deg, #000 59%, transparent 87%);
+}
+.game-shell .unit-info header small {
+  color: #fff3cf;
+}
+.roster-modal,
+.showcase-modal {
+  border: 1px solid #d1a365;
+  border-radius: 6px 17px;
+  background: #102732;
+  box-shadow: 0 14px 56px #0008;
+}
+.roster-modal .modal-list {
+  background: #0b1b24;
+  scrollbar-width: thin;
+}
+.roster-modal .ml-items {
+  gap: 0;
+}
+.roster-modal .ml-item {
+  border: 0;
+  border-top: 1px solid #b5a57826;
+  border-radius: 0;
+  background: none;
+}
+.roster-modal .ml-item:hover,
+.roster-modal .ml-item.active {
+  background: #23464c;
+  box-shadow: inset 2px 0 #dfb568;
+}
+.roster-modal .ml-item img {
+  width: 49px;
+  height: 42px;
+  border-radius: 3px;
+}
+.roster-modal .md-portrait {
+  width: 36%;
+  height: 140px;
+  border-width: 1px;
+  border-radius: 3px 14px;
+}
+.md-skill-box {
+  background: #f2e4c6;
+  border-radius: 3px 10px;
+  border-left: 0;
+}
+.md-skill-box p,
+.md-skill-box .md-skill-tag {
+  color: #352620;
+}
+.md-skill-box strong {
+  color: #7f2632 !important;
+  font:
+    700 18px 'Lora Variable',
+    serif;
+}
+.md-stats-grid > div {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid #cba76944;
+}
+.showcase-modal .sc3d-tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 3px;
+  max-height: 108px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.showcase-modal .sc3d-tabs .sc3d-tab {
+  padding: 3px 4px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  border-radius: 3px;
+  border: none;
+  font-size: 11px;
+  text-align: left;
+}
+.sc3d-tab img {
+  width: 31px;
+  height: 25px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.showcase-modal .sc3d-tab.active {
+  background: #1f5858;
+  color: #fff3c7;
+  box-shadow: inset 2px 0 #d9ac61;
+}
+@media (max-width: 830px) {
+  .roster-modal .modal-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-list {
+    max-height: 23vh;
+  }
+  .md-top {
+    flex-wrap: wrap;
+  }
+  .roster-modal .md-portrait {
+    height: 96px;
+  }
+}
+.remover-icon{display:inline-grid;place-items:center;background:linear-gradient(140deg,#822f39,#391824);width:30px;height:30px;border:1px solid #ffda88;border-radius:8px;color:#ffdf9e;box-shadow:0 2px 6px #120d16aa}
+.satchel button.remover-tool,.smith .remover-tool{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:3px;margin-top:5px;background:#542028;border:1px solid #c99657;border-radius:7px;font:600 11px/1.3 var(--font-ui);color:#ffe5af}
+.satchel .remover-icon{width:21px;height:21px;border:none}
+.satchel .remover-icon svg{width:15px}
+.remover-tool:disabled{opacity:.57;cursor:default}
+.trait-guide .trait-effects{border-top:1px solid #ffffff25;margin-top:9px;padding-top:8px}
+.trait-guide .trait-effects .tt-tier{line-height:1.45;padding:3px 0}
+.sc-trait-chip{cursor:help}
+.sc-trait-chip:hover{color:#ffdf93;background:#a773382e}

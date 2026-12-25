@@ -1,0 +1,426 @@
+.game-shell .royal-market {
+  --leaf: linear-gradient(
+    120deg,
+    #985322,
+    #ffe397 18%,
+    #bf752d 29%,
+    #ffedaa 52%,
+    #a46329 76%,
+    #f9d389 91%,
+    #905621
+  );
+  padding: 12px 18px;
+  gap: 14px;
+  border: 2px solid transparent;
+  background:
+    var(--brocade) padding-box,
+    linear-gradient(108deg, #571d20, #230f15 21%, #390f19 72%, #611d1b) padding-box,
+    var(--leaf) border-box;
+  box-shadow:
+    inset 0 0 0 3px #2e0b12,
+    inset 0 0 0 4px #ca8946,
+    inset 0 0 22px #120912,
+    0 6px 18px #13070bcb;
+}
+.market-corner {
+  position: absolute;
+  width: 67px;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #220609);
+}
+.market-corner.tl {
+  top: -6px;
+  left: -8px;
+}
+.market-corner.tr {
+  top: -6px;
+  right: -8px;
+  transform: scaleX(-1);
+}
+.market-corner.bl {
+  bottom: -6px;
+  left: -8px;
+  transform: scaleY(-1);
+}
+.market-corner.br {
+  bottom: -6px;
+  right: -8px;
+  transform: scale(-1);
+}
+.royal-market .shop-controls,
+.royal-market .shop-economy {
+  width: 144px;
+  gap: 5px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+}
+.royal-market .level-row,
+.royal-market .gold-readout {
+  padding: 1px 6px;
+  height: 26px;
+}
+.royal-market .level-badge,
+.royal-market .gold-num {
+  font:
+    700 19px 'Lora Variable',
+    serif;
+  color: #ffdf94;
+  text-shadow: 0 2px #290a07;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.royal-market .xp-text {
+  font-size: 11px;
+  color: #ffebcf;
+}
+.royal-market .xp-bar-track {
+  position: relative;
+  background: #241417;
+  box-shadow: 0 0 0 1px #98623c;
+  height: 8px;
+  margin: 1px 0 3px;
+}
+.royal-market .xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(#b0ffe4, #3dcbb7 45%, #138279);
+}
+.royal-market .xp-bar-track i {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: #efca86;
+  box-shadow: -1px 0 #281910;
+}
+.royal-market .ctrl-btn,
+.royal-market .mini-action {
+  height: 32px;
+  border: 1px solid #e8b86e;
+  box-shadow:
+    inset 0 0 0 2px #2012188c,
+    inset 0 2px 6px #fff4c85e,
+    0 2px 4px #130912;
+  border-radius: 8px 3px;
+  gap: 5px;
+  color: #ffebbd;
+  font-size: 12px;
+  padding: 0 9px;
+  text-shadow: 0 1px 2px #211016;
+}
+.royal-market .ctrl-btn b {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: #ffdb83;
+}
+.royal-market .ctrl-btn.xp {
+  background: linear-gradient(#237774, #094043);
+}
+.royal-market .ctrl-btn.roll {
+  background: linear-gradient(#bb482e, #6f1420);
+}
+.royal-market .mini-action {
+  background: linear-gradient(#492129, #231219);
+}
+.royal-market .mini-action.active {
+  background: linear-gradient(#ffe6a2, #ce8430);
+  color: #37151a;
+  text-shadow: none;
+}
+.cash {
+  width: 15px;
+  flex: none;
+  filter: drop-shadow(0 1px 1px #210807);
+}
+.gold-readout .cash {
+  width: 23px;
+}
+.royal-market .gold-num {
+  font-size: 23px;
+}
+.royal-market .interest-badge {
+  background: #2b1015;
+  border: 1px solid #bd8245;
+  color: #ffe49a;
+}
+.royal-market .odds-mini {
+  font-size: 10px;
+  gap: 3px;
+  padding: 6px 3px;
+  background: #1b0e15aa;
+  border-block: 1px solid #9b633e;
+}
+.royal-market .odds-mini span {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  -webkit-text-fill-color: #ffeed5;
+}
+.odds-mini i {
+  display: block;
+  background: currentColor;
+  height: 5px;
+  box-shadow: inset 0 1px #fff6;
+  clip-path: polygon(0 50%, 15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%);
+}
+.royal-market .shop-cards {
+  min-width: 0;
+  gap: 9px;
+}
+.royal-market .shop-card {
+  height: 124px;
+  border-radius: 9px 4px;
+  box-shadow:
+    0 0 0 1px #180912,
+    0 3px 6px #14070cbe;
+  border: 1px solid color-mix(in srgb, var(--cost-color, #ad8057), #ffdd94 36%);
+  container-type: inline-size;
+}
+.royal-market .shop-card.is-pair {
+  border-color: #ffdf88;
+  box-shadow:
+    0 0 0 1px #aa6225,
+    0 0 9px #ffbd4169;
+}
+.royal-market .sc-img-wrap {
+  height: 82px;
+  flex: none;
+}
+.royal-market .sc-img-wrap img {
+  object-position: center;
+  transition: transform 0.3s;
+}
+.royal-market .shop-card:hover:enabled img {
+  transform: scale(1.07);
+}
+.royal-market .sc-img-wrap:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 -5px 12px #250c1b7a,
+    inset 0 0 0 2px #2914125e;
+}
+.royal-market .sc-cost,
+.royal-market .sc-pair-tag {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 21px;
+  padding: 0 5px;
+  z-index: 1;
+  font-size: 12px;
+}
+.royal-market .sc-cost {
+  right: 0;
+  border-radius: 0 0 0 9px;
+  border-width: 0 0 1px 1px;
+  background: #270e13eb;
+  color: #fff0bb;
+}
+.royal-market .sc-pair-tag {
+  left: 0;
+  border-radius: 0 0 8px;
+  background: var(--leaf);
+  font-size: 9px;
+  color: #371112;
+}
+.royal-market .sc-body {
+  width: 100%;
+  height: 41px;
+  padding: 3px 4px 2px;
+  background: linear-gradient(90deg, #091522, #0a1a23b3 52%, #0a1522), var(--cost-color);
+  border-top: 2px solid var(--cost-color);
+  position: relative;
+  text-align: center;
+}
+.royal-market .sc-body:before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  left: 50%;
+  top: -1px;
+  background: var(--cost-color);
+  border: 1px solid #fee3a3;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.royal-market .sc-name {
+  font:
+    700 clamp(10px, 10cqw, 15px)/17px 'Lora Variable',
+    serif;
+  color: #ffebbb;
+}
+.royal-market .sc-traits {
+  margin-top: 0;
+  justify-content: center;
+  gap: 5px;
+}
+.royal-market .sc-trait-chip {
+  background: none;
+  font-size: clamp(8px, 7cqw, 10px);
+  padding: 0;
+  color: #f5e5cd;
+  line-height: 14px;
+  min-width: max-content;
+}
+@container (max-width:119px) {
+  .royal-market .sc-trait-chip svg {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  .game-shell .royal-market {
+    gap: 7px;
+    padding-inline: 12px;
+    flex-wrap: nowrap;
+  }
+  .royal-market .shop-cards {
+    gap: 5px;
+  }
+  .royal-market .shop-controls,
+  .royal-market .shop-economy {
+    width: 123px;
+  }
+  .royal-market .ctrl-btn {
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  .market-corner {
+    width: 48px;
+  }
+}
+@media (max-width: 789px) {
+  .game-shell .royal-market {
+    flex-wrap: wrap;
+  }
+  .royal-market .shop-cards {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .royal-market .shop-controls,
+  .royal-market .shop-economy,
+  .royal-market .ctrl-btns {
+    flex-direction: row;
+    width: auto;
+    align-items: center;
+  }
+  .royal-market .shop-controls,
+  .royal-market .shop-economy {
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  .royal-market .xp-meter { flex: 1; min-width: 54px; }
+  .royal-market .xp-meter .level-row { height: 19px; padding: 0; gap: 2px; }
+  .royal-market .xp-meter .xp-text { font-size: 9px; white-space: nowrap; }
+  .royal-market .odds-mini,
+  .royal-market .ctrl-btn > svg,
+  .royal-market .interest-badge {
+    display: none;
+  }
+  .royal-market .ctrl-btn,
+  .royal-market .mini-action {
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .royal-market .level-badge {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+.royal-market .sc-cost {
+  top: auto;
+  bottom: 0;
+  border-width: 1px 0 0 1px;
+  border-radius: 8px 0 0;
+}
+.royal-market .mini-action {
+  white-space: nowrap;
+}
+@media (max-width: 1060px) {
+  .royal-market .mini-action {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .royal-market .sc-pair-tag {
+    font-size: 8px;
+    height: 16px;
+    padding: 0 3px;
+  }
+}
+@media (max-width: 690px) {
+  .game-shell .royal-market {
+    width: calc(100vw - 6px);
+    padding: 7px 6px;
+    gap: 4px;
+  }
+  .royal-market .shop-controls,
+  .royal-market .shop-economy {
+    flex: auto;
+    gap: 3px;
+    justify-content: center;
+  }
+  .royal-market .shop-card {
+    height: 101px;
+  }
+  .royal-market .sc-img-wrap {
+    height: 63px;
+  }
+  .royal-market .ctrl-btn,
+  .royal-market .mini-action {
+    font-size: 10px;
+    padding: 0 3px;
+    height: 27px;
+    gap: 2px;
+  }
+  .royal-market .level-row,
+  .royal-market .gold-readout {
+    padding: 0 1px;
+  }
+  .royal-market .gold-num {
+    font-size: 16px;
+  }
+  .gold-readout .cash {
+    width: 16px;
+  }
+  .royal-market .sc-cost {
+    height: 16px;
+    font-size: 10px;
+    padding: 0 3px;
+  }
+  .royal-market .sc-cost .cash {
+    width: 11px;
+  }
+  .royal-market .sc-body {
+    padding-inline: 1px;
+  }
+}
+@container (max-width:91px) {
+  .royal-market .sc-trait-chip {
+    font-size: 0;
+  }
+  .royal-market .sc-trait-chip svg {
+    display: block;
+  }
+  .royal-market .sc-name {
+    font-size: 9px;
+  }
+}
+.trade-actions {display:flex;gap:4px}
+.trade-actions .mini-action {flex:1; min-width:0; padding-inline:2px}
+.trade-actions #btn-sell {background:linear-gradient(#a04529,#65201a);border-color:#e8a252;color:#fff0bd}
+.royal-market .live-sales {flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;color:#f9dd99;font-size:12px;overflow:hidden}
+.live-sales>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:4px;overflow-y:auto}
+.live-sales button {background:#411a20;border:1px solid #946039;color:#fff2cd;display:flex;align-items:center;gap:5px;text-align:left;border-radius:5px;padding:3px;font-size:12px}
+.live-sales button:hover {background:#782b26;border-color:#ffd889}
+.live-sales img {width:30px;height:32px;object-fit:cover;border-radius:4px}
+.live-sales small {display:block;color:#ebc586}
+.live-sales b {margin-left:auto;color:#ffd665}

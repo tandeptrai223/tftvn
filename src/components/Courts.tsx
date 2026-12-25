@@ -1,0 +1,298 @@
+import * as T from 'three';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export const courts = [
+  { name: 'Bến hoa đào', colors: ['#548784', '#497878', '#455f77', '#39516a', '#9c9362', '#19313b'] },
+  { name: 'Núi Đá Tản Viên', colors: ['#adc1ae', '#95af9d', '#83999d', '#75898c', '#213837', '#2c4437'] },
+  {
+    name: 'Làng Chài Nghinh Ông',
+    colors: ['#47adc0', '#3a98ab', '#37749b', '#34618a', '#f5bd55', '#123f56'],
+  },
+  { name: 'Thành Ốc Xoáy', colors: ['#dfb47c', '#cfa06a', '#b78153', '#a46b4d', '#572413', '#713e26'] },
+  { name: 'Đền Phủ Bốn Vùng', colors: ['#b64036', '#972838', '#70263b', '#632031', '#ffcb62', '#43182c'] },
+  { name: 'Đại Nội Huế', colors: ['#236070', '#195263', '#283f66', '#213858', '#bb9560', '#121e39'] },
+  { name: 'Đầm Dạ Trạch', colors: ['#347977','#286766','#295765','#274355','#ffe2a3','#133c48'] },
+];
+export const HUE_COURT = 5;
+export const MARSH = 6;
+function scenery(id: number) {
+  const parts: T.BufferGeometry[] = [];
+  function put(g: T.BufferGeometry, x: number, y: number, z: number, c: string) {
+    const geom = g.index ? g.toNonIndexed() : g;
+    geom.translate(x, y, z);
+    const a = new Float32Array(geom.attributes.position.count * 3),
+      color = new T.Color(c);
+    for (let i = 0; i < a.length; i += 3) color.toArray(a, i);
+    geom.setAttribute('color', new T.BufferAttribute(a, 3));
+    parts.push(geom);
+  }
+  const gold = '#efb554',
+    red = '#bc3032',
+    wood = '#6c3525',
+    jade = '#15535a',
+    stone = '#64766a';
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
+    put(new T.BoxGeometry(w, h, d), x, y, z, c);
+  const pillar = (x: number, y: number, z: number, r: number, h: number, c: string) =>
+    put(new T.CylinderGeometry(r, r * 1.1, h, 8), x, y, z, c);
+  const rock = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
+    put(new T.DodecahedronGeometry(1).scale(w, h, d), x, y, z, c);
+  for (const s of [-1, 1]) {
+    box(s * 5.41, 0.09, 0, 0.12, 0.14, 11, gold);
+    for (let j = 0; j < 16; j++) {
+      const z = j * 0.68 - 5;
+      box(s * 5.57, 0.16, z, 0.23, 0.34, 0.62, id === 4 ? red : id === 3 ? '#ad6238' : jade);
+      if (j % 3 === 0) box(s * 5.57, 0.39, z, 0.24, 0.12, 0.24, gold);
+    }
+    if (id === 1) {
+      for (let j = 0; j < 17; j++) {
+        const x = s * (6.6 + 0.7 * Math.sin(j * 32)),
+          z = j * 0.8 - 7,
+          h = 0.6 + Math.pow(Math.cos(j * 9), 2) * 1.4;
+        rock(x, 0, z, 0.95, h, 0.96, stone);
+        rock(x, h * 0.75, z, 0.8, 0.36, 0.71, '#659247');
+        for (let k = 0; k < 3; k++) {
+          const bx = x + s * (0.6 + k * 0.23),
+            by = h + 0.8 + 0.6 * Math.sin(k + j);
+          pillar(bx, by / 2, z, 0.051, by, '#547929');
+          for (let l = 0; l < 4; l++)
+            put(
+              new T.OctahedronGeometry(0.36).scale(1.4, 0.27, 0.48).rotateZ(l % 2 ? 0.45 : -0.45),
+              bx + (l % 2 ? 0.28 : -0.28),
+              by - l * 0.23,
+              z,
+              l % 2 ? '#89bb41' : '#286645',
+            );
+        }
+      }
+      for (const z of [-4, 3]) {
+        const x = 6.12 * s;
+        pillar(x, 0.62, z, 0.18, 1.24, stone);
+        box(x, 1.35, z, 0.49, 0.56, 0.49, '#ffb33a');
+        put(new T.ConeGeometry(0.64, 0.54, 4), x, 1.85, z, stone);
+        rock(x, 2.15, z, 0.12, 0.18, 0.12, gold);
+      }
+      for (let j = 0; j < 7; j++) {
+        const x = s * (2 + j * 1.6),
+          h = 2.7 + 1.7 * Math.cos(j * 14);
+        rock(x, 0, -10, 2.5, h, 2.1, '#446e62');
+        rock(x, h * 0.78, -10, 1.4, 0.68, 1.4, '#699b61');
+      }
+    }
+    if (id === 2) {
+      for (const z of [-5.2, 1.5, 5]) {
+        const x = s * (z === 1.5 ? 8.4 : 7.3);
+        put(new T.CylinderGeometry(1, 0.7, 0.64, 10).scale(0.77, 1, 1.98), x, 0.08, z, wood);
+        pillar(x, 1.59, z, 0.06, 3.18, wood);
+        for (let j = 0; j < 8; j++)
+          box(
+            x + s * 0.52,
+            2.8 - j * 0.24,
+            z,
+            0.51 + j * 0.099,
+            0.225,
+            0.09,
+            j % 2 ? '#ffd689' : '#f3aa58',
+          );
+        box(x + s * 0.32, 3.18, z, 0.7, 0.32, 0.09, red);
+      }
+      for (let j = 0; j < 10; j++)
+        put(
+          new T.ConeGeometry(0.23, 0.55, 3).rotateX(Math.PI),
+          s * (0.32 + j * 0.55),
+          1.4 + 0.008 * j * j,
+          -5.7,
+          [red, gold, '#4aecd0'][j % 3],
+        );
+      pillar(5.63 * s, 1.2, -5.7, 0.07, 2.5, wood);
+      const x = s * 6.67;
+      rock(x, 0.03, -1, 0.75, 0.56, 1.85, '#30608b');
+      rock(x, 0.09, -0.04, 0.68, 0.36, 0.79, '#85bbce');
+      for (const k of [-1, 1]) rock(x + 0.4 * k, 0.5, -2.78, 0.55, 0.15, 0.42, '#4988aa');
+    }
+    if (id === 3) {
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < 16; k++) {
+          const x = s * (6.1 + j * 0.92),
+            z = k * 0.84 - 7.7 + j * 0.45;
+          box(x, 0.25, z, 0.96, 1 + j * 0.33, 0.88, '#a65f37');
+          box(x, 0.89 + j * 0.165, z, 0.81, 0.3, 0.48, '#d09456');
+        }
+      for (const z of [-5, 3]) {
+        const x = 6.48 * s;
+        pillar(x, 0.97, z, 0.86, 2.35, '#8b482c');
+        pillar(x, 2.15, z, 1, 0.29, '#cf8447');
+        box(x, 2.45, z, 0.18, 0.15, 1.81, wood);
+        for (const k of [-1, 1])
+          put(new T.BoxGeometry(0.92, 0.16, 0.14).rotateY(k * 0.46), x + k * 0.4, 2.52, z - 0.32, gold);
+        put(new T.ConeGeometry(0.18, 0.45, 5).rotateX(-Math.PI / 2), x, 2.44, z - 1, '#ddd8c4');
+        pillar(x + s * 0.64, 2.86, z, 0.055, 2.26, wood);
+        box(x + s * 1.22, 3.67, z, 1.16, 0.7, 0.06, red);
+        rock(x + s * 1.22, 3.67, z, 0.18, 0.19, 0.07, gold);
+      }
+    }
+    if (id === 4) {
+      for (let j = 0; j < 26; j++) {
+        const x = s * (6.2 + 0.55 * (j % 4)),
+          z = j * 0.45 - 5.5;
+        pillar(x, -0.16, z, 0.45, 0.09, '#387b50');
+        for (let k = 0; k < 6; k++)
+          put(
+            new T.OctahedronGeometry(0.34)
+              .scale(0.4, 1, 0.46)
+              .rotateZ(0.73)
+              .rotateY((k * Math.PI) / 3),
+            x + 0.19 * Math.cos((k * Math.PI) / 3),
+            0.1,
+            z - 0.19 * Math.sin((k * Math.PI) / 3),
+            k % 2 ? '#f57897' : '#ffbdc7',
+          );
+        rock(x, 0.24, z, 0.12, 0.16, 0.12, gold);
+      }
+      for (let k = 0; k < 4; k++) {
+        const x = s * (1.16 + k * 1.53);
+        pillar(x, 1.2, -6.42, 0.15, 2.6, red);
+        pillar(x, 0.28, -6.42, 0.25, 0.56, gold);
+        box(x, 1.37, -6.8, 1.38, 2.8, 0.16, [red, '#237958', '#2767ae', '#c48537'][k]);
+        rock(x, 1.65, -6.65, 0.39, 0.39, 0.11, gold);
+      }
+    }
+  }
+  if (id === 4) {
+    for (let j = 0; j < 2; j++)
+      for (let k = -25; k <= 25; k++) {
+        const w = j ? 0.136 : 0.26,
+          x = k * w,
+          y = 2.73 + j * 0.91 + 0.64 * (k / 25) ** 6;
+        put(
+          new T.CylinderGeometry(w * 0.64, w * 0.63, 2.02, 7).rotateX(1.15),
+          x,
+          y,
+          -6.4,
+          k % 2 ? jade : '#237777',
+        );
+        box(x, y - 0.38, -5.48, w, 0.12, 0.15, gold);
+        box(x, y + 0.44, -7.28, w, 0.14, 0.13, gold);
+      }
+  }
+  if (id === 3)
+    for (let j = 0; j < 180; j++) {
+      const t = j * 0.084,
+        r = 1 + j * 0.026;
+      box(Math.cos(t) * r, 0.27, -11.6 + Math.sin(t) * r, 0.51, 1.2, 0.51, '#bb7044');
+    }
+  if (id === MARSH) {
+    // Moon bridge and reed beds sit outside the playable hexes.
+    for(let i=-22;i<=22;i++){
+      const x=i*.27, y=1.05-.026*x*x;
+      box(x,y,-6.55,.28,.32,1.54,i%3?'#692a28':'#963c30');
+      for(const z of [-7.21,-5.87]){
+        box(x,y+.56,z,.29,.08,.09,gold);
+        if(i%2===0) {
+          pillar(x,y+.27,z,.054,.6,red);
+          rock(x,y+.67,z,.072,.11,.072,'#ffe092');
+        }
+      }
+      if(i%5===0) pillar(x,y/2-.18,-6.5,.18,y+.41,'#57302e');
+    }
+    for (const s of [-1,1]){
+      for(let i=0;i<36;i++){
+        const z=-6+i*.33, x=s*(6.15+1.83*Math.sin(i*12.27)**2);
+        const r=.27+.17*Math.cos(i*2)**2;
+        pillar(x,-.225,z,r,.055,i%2?'#257967':'#3d9380');
+        if(i%3===0){
+          pillar(x,.03,z,.021,.5,jade);
+          for(let k=0;k<9;k++){
+            const a=k*Math.PI*2/9;
+            put(new T.SphereGeometry(1,6,4).scale(.106,.21,.064).rotateX(1.02).rotateY(a),
+              x+.144*Math.sin(a),.34,z+.144*Math.cos(a),k%2?'#ff86bc':'#ffc6c9');
+          }
+          rock(x,.39,z,.113,.105,.113,'#ffdb63');
+        }else if(i%2){
+          for(let j=-1;j<=1;j++){
+            const h=.7+.64*Math.sin(i+j)**2;
+            pillar(x+j*.08,h*.5-.24,z,.019,h,'#85aa71');
+            rock(x+j*.08,h-.2,z,.049,.18,.049,'#ffdab0');
+          }
+        }
+      }
+    }
+  }
+  return mergeGeometries(parts);
+}
+export function CourtDecor({ id }: { id: number }) {
+  const geo = useMemo(() => scenery(id), [id]);
+  const flames = useRef<T.Group>(null);
+  const particles = useRef<T.Points>(null!);
+  const positions = useMemo(
+    () =>
+      Float32Array.from({ length: 360 }, (_, i) =>
+        i % 3 === 0
+          ? (i % 2 ? 1 : -1) * (5.91 + 1.9 * Math.cos(i * 26) ** 2)
+          : i % 3 === 1
+            ? (i * 0.151) % 4
+            : 5.8 * Math.sin(i * 17),
+      ),
+    [],
+  );
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    particles.current.position.x = 0.18 * Math.sin(t);
+    const pos = particles.current.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++)
+      pos.setY(i, (((i * 0.623 + t * (id === MARSH ? .18 : id === 3 ? 0.57 : -0.41)) % 4) + 4) % 4);
+    pos.needsUpdate = true;
+    flames.current?.children.forEach((o, i) => {
+      o.scale.y = 1 + 0.2 * Math.sin(t * 12 + i) + 0.12 * Math.sin(t * 17);
+      o.rotation.z = 0.1 * Math.cos(t * 8 + i);
+    });
+  });
+  return (
+    <>
+      {id===MARSH && <group position={[0,3,-8.6]}>
+        <mesh><circleGeometry args={[1.43,64]}/><meshBasicMaterial color="#ffe8ae" /></mesh>
+        <mesh><ringGeometry args={[1.49,1.52,64]}/><meshBasicMaterial color="#f9a963"/></mesh>
+        <mesh><circleGeometry args={[1.87,64]}/><meshBasicMaterial transparent opacity={.12} color="#fff7b1" depthWrite={false}/></mesh>
+      </group>}
+      <mesh geometry={geo}>
+        <meshStandardMaterial vertexColors roughness={0.84} flatShading />
+      </mesh>
+      {id === 3 && (
+        <group ref={flames}>
+          {[-1, 1].flatMap((s) =>
+            [-3.5, 2].map((z) => (
+              <group key={s + ',' + z} position={[s * 5.74, 1, z]}>
+                <mesh>
+                  <cylinderGeometry args={[0.28, 0.14, 0.23, 8]} />
+                  <meshStandardMaterial color="#563320" />
+                </mesh>
+                <mesh position={[0, 0.36, 0]}>
+                  <coneGeometry args={[0.2, 0.68, 6]} />
+                  <meshBasicMaterial color="#ff8423" />
+                </mesh>
+                <mesh position={[0, 0.27, 0.08]}>
+                  <coneGeometry args={[0.16, 0.39, 5]} />
+                  <meshBasicMaterial color="#ffea6a" />
+                </mesh>
+              </group>
+            )),
+          )}
+        </group>
+      )}
+      <points ref={particles}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={id === 4 ? 0.094 : 0.054}
+          color={id === MARSH ? '#fff29d' : ['', '#cff869', '#fff9c9', '#ffb542', '#ff9ab0'][id]}
+          transparent
+          opacity={0.8}
+          depthWrite={false}
+        />
+      </points>
+    </>
+  );
+}

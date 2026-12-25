@@ -1,0 +1,44 @@
+.palace{height:100%;overflow:auto;display:flex;flex-direction:column;position:relative;color:#fff1ce;background:linear-gradient(90deg,#04151be8,#092733a6 36%,transparent 75%),linear-gradient(0deg,#051a24d9,transparent 60%),url(/assets/arena_backdrop.jpg) center/cover;font:15px var(--font-ui)}
+.palace>header,.palace>footer,.palace>header nav,.palace-wrap button,.palace>header button,.palace>footer button{display:flex;align-items:center;gap:12px}
+.palace>header,.palace>footer{padding:10px 5%;background:#071e26ed;border-bottom:1px solid #c5944b;justify-content:space-between}
+.palace>header nav{margin-right:auto;flex-wrap:wrap}
+.palace>header button,.palace>footer button,.palace-wrap button{cursor:pointer;background:transparent;border:1px solid transparent;padding:10px 14px;color:inherit;border-radius:5px;font:600 14px var(--font-ui);text-align:left}
+.palace>header button[aria-pressed=true],.palace button:hover:not(:disabled):not(.sc3d-tab){color:#ffe399;background-color:#86512e55;border-color:#dcb56b}
+.palace-wrap{position:relative;flex:1;display:flex;align-items:center;padding:3vh 7%;isolation:isolate}
+.palace-wrap section{width:min(47vw,600px)}
+.palace-wrap small{font:700 12px var(--font-ui);letter-spacing:.18em;color:#ffda90}
+.palace-wrap h1,.palace-wrap h2{font:600 clamp(37px,min(5vw,8vh),94px)/1.1 var(--font-display);margin:16px 0 28px;text-shadow:0 3px 9px #031619}
+.palace-wrap h1 b{color:#ffda88;font-size:1.25em}
+.palace-wrap h2{font-size:clamp(23px,3vw,43px);margin:8px 0 16px}
+.palace-actions{width:min(100%,395px);margin-bottom:10px;display:grid;gap:9px}
+.palace-actions button,.palace .claim{background:linear-gradient(105deg,#173d45fc,#092532e6);border:1px solid #b69459;padding:13px 21px;font:700 20px var(--font-display);box-shadow:inset 0 0 0 3px #02151975,0 5px 12px #031a2488}
+.palace-actions button:first-child,.palace .claim{background:linear-gradient(110deg,#b64428,#7c1e1b);border-color:#ffd492}
+.palace-wrap button span{flex:1}
+.palace i{display:block;font:400 12px var(--font-ui);color:#d9e3da;margin-top:3px}
+.palace svg:not([role=img]):not(.core-art){color:#ffdc94}
+.palace .altar{position:absolute;right:4%;width:50%;height:100%;top:0;z-index:-1}
+.altar .pedestal{width:78%;height:24%;position:absolute;left:11%;top:61%;border-radius:100%;box-shadow:0 6px #452216,0 9px #c39341,0 17px 26px #020d14ce}
+.altar svg[role=img]{width:100%;height:100%;display:block}
+.altar .pet-title{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);white-space:nowrap;font:700 18px var(--font-display);background:#061d25dd;border:1px solid #e6b558;border-radius:80px}
+.palace-panel{background:linear-gradient(135deg,#092a34f7,#041520ed);border:1px solid #c8a568;border-radius:12px;padding:clamp(14px,2vw,30px);box-shadow:inset 0 0 0 4px #10242d,0 16px 48px #02141d55}
+.kennel,.places,.rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kennel button,.places button,.rewards button{background:#16404a99;border-color:#7c846d;font-size:13px;padding:9px;gap:8px}
+.kennel img,.places b{width:clamp(30px,3.3vw,59px);aspect-ratio:1;border-radius:50%;border:1px solid #ddb566;display:grid;place-items:center;font-size:24px}
+.kennel button[aria-pressed=true],.places button[aria-pressed=true]{border-color:gold;color:#ffda70;background:#634429}
+.kennel i{color:#f9d074}
+.places{grid-template-columns:1fr 1fr;margin-bottom:18px}
+.palace-wrap .season{margin:auto;width:min(92vw,1040px)}
+.palace-panel p{font-size:14px;color:#d2e0de}
+.rewards{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.rewards button{flex-direction:column;text-align:center;font-size:14px;padding:10px;gap:4px}
+.rewards small{font-size:10px;letter-spacing:.09em}
+.rewards button:disabled{cursor:default;color:#bfd3d8}
+.rewards span{display:flex;align-items:center;gap:6px}
+.palace>footer{border-top:1px solid #af8947;border-bottom:0}
+.palace progress{accent-color:#ecb151;height:9px}
+.palace em{font:600 12px var(--font-ui);background:#a3351c;padding:2px 7px;border-radius:12px}
+@media(max-width:1050px){.palace>header,.palace>footer{padding:7px 2%;gap:3px}.palace>header nav{gap:3px}.palace>header button,.palace>footer button{padding:7px;font-size:12px;gap:5px}.palace-wrap{padding:18px 4%}.palace-wrap section{width:53vw}.kennel{grid-template-columns:1fr 1fr}.palace .altar{right:0;width:44%}}
+@media(max-width:740px){.palace>header,.palace>footer{flex-wrap:wrap}.palace-wrap{flex-direction:column;padding:15px}.palace .altar{position:relative;width:min(100%,400px);height:260px}.palace-wrap section{width:100%}.palace-wrap h1{font-size:32px;margin:6px 0 14px}.palace-actions{width:100%}.palace-actions button{padding:9px 14px;font-size:17px}.rewards{grid-template-columns:repeat(2,1fr)}.palace progress{width:80px}.palace .pet-title{font-size:14px;bottom:0}.palace-wrap small{font-size:10px}.places{grid-template-columns:1fr}}
+.exit-lobby{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#021420a6}
+.exit-lobby section{text-align:center;background:#102a36;border:1px solid gold;padding:24px;border-radius:12px;color:#ffdf92}
+.exit-lobby button{margin:6px}

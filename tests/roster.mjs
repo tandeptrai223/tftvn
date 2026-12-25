@@ -1,0 +1,125 @@
+import { createServer } from 'vite';
+import assert from 'node:assert/strict';
+const server = await createServer({
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true },
+  appType: 'custom',
+});
+try {
+  const { initCombatState, stepCombat } = await server.ssrLoadModule('/src/engine/combat.ts');
+  const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
+  const { TRAIT_DEFS } = await server.ssrLoadModule('/src/data/traits.ts');
+  const { computeActiveTraits, createInitialPool, getRoundIncome } =
+    await server.ssrLoadModule('/src/engine/economy.ts');
+  const { offers, marketOrder, newDraft, replaceCore } = await server.ssrLoadModule(
+    '/src/components/Festival.tsx',
+  );
+  const { augments } = await server.ssrLoadModule('/src/data/augments.ts');
+  assert.equal(augments.length, 24);
+  assert.equal(new Set(HERO_LIST.map((h) => h.skill.name)).size, 60);
+  assert.equal(new Set(HERO_LIST.map((h) => h.portrait)).size, 60);
+  const ids = HERO_LIST.map((h) => h.id);
+  const traits = computeActiveTraits([...ids, 'thanh_giong']);
+  assert.equal(traits.length, 20);
+  for (const t of traits) assert.equal(t.activeTier, Math.max(...TRAIT_DEFS[t.id].breakpoints), t.id);
+  const make = (heroId, i = 0) => ({
+    uid: 'test' + i,
+    heroId,
+    star: 2,
+    location: { kind: 'board', row: 4 + Math.floor(i / 7), col: i % 7 },
+  });
+  const pool = createInitialPool();
+  augments.forEach((a, i) => assert.equal(a.id, i));
+  const testCore = (player, extra = []) => initCombatState(
+    [make('son_tinh', 3), ...extra],
+    [{heroId: 'son_tinh', row: 3, col: 3, star: 2}],
+    {player, enemy: []},
+  );
+  const base = testCore([]).units[0];
+  const [tank, back] = testCore([17, 18], [make('tam', 8)]).units;
+  assert.equal(tank.maxHp, base.maxHp + 200);
+  assert.equal(tank.armor, base.armor + 30);
+  assert.equal(tank.mr, base.mr + 30);
+  assert.equal(tank.mana, Math.min(base.maxMana, base.mana + 12));
+  assert.equal(back.mana, testCore([], [make('tam', 8)]).units[1].mana);
+  assert.equal(testCore([18], [make('tam', 2)]).units[0].maxHp, base.maxHp);
+  const rally = testCore([19]);
+  const hero = rally.units[0];
+  hero.hp = 1;
+  hero.mana = 0;
+  rally.elapsed = 7.99;
+  stepCombat(rally, 0.02);
+  stepCombat(rally, 0.02);
+  assert.equal(hero.hp, 1 + Math.min(250, Math.round((hero.maxHp - 1) / 4)));
+  assert.equal(hero.mana, 15);
+  for (const id of ids) {
+    const roster = [make(id)];
+    const selected = [];
+    for (let k = 0; k < 3; k++) {
+      let d = newDraft(roster, pool, selected);
+      const seen = new Set(d.choices.map((a) => a.id));
+      assert.equal(d.left, 2);
+      for (const slot of [1, 0]) {
+        const previous = d;
+        d = replaceCore(d, slot);
+        assert.equal(d.left, previous.left - 1);
+        assert.notEqual(previous.choices[slot].id, d.choices[slot].id);
+        assert.equal(new Set(d.choices.map((a) => a.id)).size, 3);
+        if (previous.spares.some((a) => !seen.has(a.id))) assert(!seen.has(d.choices[slot].id));
+        seen.add(d.choices[slot].id);
+        assert(!selected.includes(d.choices[slot].id));
+        assert.equal(d.choices[2], previous.choices[2]);
+      }
+      assert.equal(replaceCore(d, 2), d);
+      const options = offers(roster, pool, selected);
+      assert.equal(options.length, 3);
+      assert(
+        options.every(
+          (a) =>
+            !selected.includes(a.id) &&
+            (!a.trait || HERO_LIST.find((h) => h.id === id).traits.includes(a.trait)),
+        ),
+      );
+      selected.push(options[0].id);
+    }
+    const s = initCombatState(roster, [{ heroId: 'kim_quy', star: 3, row: 3, col: 0 }], {
+      player: [3, 7, 8, 13, 14],
+      enemy: [],
+    });
+    const unit = s.units[0];
+    unit.mana = unit.maxMana;
+    for (let i = 0; i < 450 && !s.finished; i++) stepCombat(s, 1 / 45);
+    assert(id === 'thach_sanh' ? unit.combo > 0 : unit.casts > 0, id);
+    assert(
+      s.units.every((u) => Number.isFinite(u.hp) && Number.isFinite(u.mana)),
+      id,
+    );
+    if (id === 'cao_lo') assert(s.units.some((u) => u.tower));
+    if (id === 'ca_ong') assert.equal(s.units[1].hp, s.units[1].maxHp);
+  }
+  assert.equal(getRoundIncome(5, 80, true, 1, 8).interest, 8);
+  assert.deepEqual(
+    marketOrder([
+      { alive: true, hp: 30 },
+      { alive: false, hp: 0 },
+      { alive: true, hp: 10 },
+    ]).map((p) => p.hp),
+    [10, 30],
+  );
+  for (let j = 0; j < 30; j++) {
+    const group = Array.from({ length: 9 }, (_, i) => ids[(i + j * 3) % ids.length]);
+    const s = initCombatState(
+      group.map(make),
+      group
+        .slice()
+        .reverse()
+        .map((heroId, i) => ({ heroId, row: 3 - Math.floor(i / 7), col: i % 7, star: 2 })),
+      { player: [3, 6, 7, 8, 9, 11, 12, 13, 14], enemy: [] },
+    );
+    for (let t = 0; t < 3600 && !s.finished; t++) stepCombat(s, 1 / 45);
+    assert(s.finished && s.units.every((u) => Number.isFinite(u.hp)));
+  }
+  console.log('60 champions, 20 traits, draft eligibility, market order and 30 full battles OK');
+} finally {
+  await server.close();
+}

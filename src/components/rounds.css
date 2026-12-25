@@ -1,0 +1,302 @@
+.game-shell:has(.round-trail) {
+  --track-y: 70px;
+}
+.round-trail {
+  position: fixed;
+  z-index: 35;
+  top: var(--track-y);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(630px, 55vw);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 5px 6px 4px;
+  background: linear-gradient(#17353bf5, #091d29fa);
+  border: 1px solid #bf9455;
+  border-radius: 6px 17px;
+  box-shadow:
+    0 4px 10px #070b14a6,
+    inset 0 0 0 2px #08141b,
+    inset 0 0 0 3px #e4b86940;
+}
+.round-trail:before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 7%;
+  right: 7%;
+  height: 2px;
+  background: #866c46;
+  box-shadow: 0 1px #080f16;
+}
+.round-trail button {
+  position: static;
+  cursor: help;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #dde6e6;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+  font: 600 11px/16px 'Noto Sans Variable';
+  white-space: nowrap;
+}
+.round-seal {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #b8dbf1;
+  border: 1px solid #778b8e;
+  min-width: 48px;
+  height: 26px;
+  border-radius: 14px;
+  background: #132534;
+  box-shadow: 0 0 0 2px #0c2028;
+}
+.round-seal b {
+  font: bold 15px 'Lora Variable';
+  color: #fff0c9;
+}
+.round-trail [data-hunt='true'] .round-seal {
+  color: #ff9972;
+  border-color: #bc754b;
+  background: #442324;
+}
+.round-trail .past span {
+  color: #97a7a9;
+}
+.round-trail [aria-current] .round-seal {
+  background: linear-gradient(#ffea9a, #dd9a49);
+  color: #492110;
+  border-color: #fff2bd;
+  box-shadow:
+    0 0 0 2px #793913,
+    0 0 10px #fb9f39ad;
+}
+.round-trail [aria-current] .round-seal b {
+  color: inherit;
+}
+.round-trail [aria-current] .round-event {
+  color: #ffdf8b;
+}
+.round-trail button:hover .round-seal,
+.round-trail button:focus-visible .round-seal {
+  outline: 2px solid #fff1bd;
+}
+.round-event,
+.round-event span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.round-event span {
+  color: #efcaff;
+}
+.round-event span:has(.lucide-store) {
+  color: #85ecd1;
+}
+.round-trail .round-pop {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102734;
+  border: 1px solid #d6a85e;
+  padding: 7px 13px;
+  border-radius: 7px;
+  color: white;
+  box-shadow: 0 5px 12px #0007;
+  font-size: 12px;
+  pointer-events: none;
+}
+.round-pop strong {
+  color: #ffe298;
+  margin-right: 12px;
+}
+.game-shell:has(.round-trail) :is(.chosen, .scout-banner, .hint-banner) {
+  top: calc(var(--track-y) + 61px);
+}
+.game-shell:has(.round-trail) .round-trail:has(.round-pop) {
+  z-index: 46;
+}
+.game-shell.nghe-run:has(.round-trail) .round-banner {
+  top: calc(var(--track-y) + 88px);
+}
+.lb-forecast {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  font: 600 11px/1.4 'Noto Sans Variable';
+  color: #98f0d8;
+  padding: 4px 0;
+  background: #237f7233;
+  border-radius: 4px;
+}
+.lb-forecast i,
+.lb-maybe {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transform: rotate(45deg);
+  border: 1px solid #c4ffed;
+  background: #3bc2a2;
+  box-shadow: 0 0 6px #6efadd88;
+}
+.game-shell .lb-row[data-possible] {
+  background: linear-gradient(90deg, transparent 45%, #2acba91c);
+}
+@media (max-height: 730px) {
+  .game-shell:has(.round-trail) {
+    --track-y: 67px;
+  }
+}
+@media (max-width: 1100px) {
+  .round-trail {
+    width: 55vw;
+  }
+  .round-trail button {
+    font-size: 10px;
+  }
+  .round-event,
+  .round-event span {
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  .round-trail {
+    width: calc(100vw - 348px);
+    min-width: 320px;
+  }
+  .round-seal {
+    min-width: 39px;
+    gap: 3px;
+  }
+  .round-trail button {
+    font-size: 9px;
+  }
+  .round-event svg {
+    display: none;
+  }
+  .round-event span + span:before {
+    content: '·';
+  }
+  .round-seal b {
+    font-size: 13px;
+  }
+}
+@media (max-width: 695px) {
+  .round-trail {
+    width: 98vw;
+    min-width: 0;
+  }
+  .game-shell:has(.round-trail) :is(.trait-panel, .leaderboard-rail, .chronicle) {
+    top: calc(var(--track-y) + 61px);
+  }
+  .round-trail .round-pop {
+    white-space: normal;
+    width: max-content;
+    max-width: 95vw;
+  }
+}
+.game-shell .hud-brand > div:last-child {
+  min-width: 0;
+}
+.game-shell .brand-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-shell .lb-header:has(#open-report) {
+  gap: 4px;
+  white-space: nowrap;
+}
+.game-shell .lb-header #open-report {
+  white-space: nowrap;
+}
+.game-shell:has(.round-trail):has(.scout-banner, .hint-banner, .round-pop) .chosen {
+  visibility: hidden;
+}
+.game-shell:has(.round-trail):has(.scout-banner) .hint-banner {
+  visibility: hidden;
+}
+@media (max-width: 1170px) {
+  .game-shell .lb-header:has(#open-report) {
+    font-size: 14px;
+  }
+  .game-shell .lb-header #open-report {
+    font-size: 11px;
+    gap: 2px;
+    padding: 5px 4px;
+  }
+  .game-shell .lb-header #open-report svg {
+    display: none;
+  }
+  .game-shell .lb-row[data-possible] .lb-hp-num {
+    min-width: 18px;
+  }
+  .game-shell .hud-brand .brand-title {
+    font-size: 15px;
+    white-space: normal;
+    max-width: 145px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 960px) {
+  .game-shell .lb-header #open-report svg {
+    display: block;
+  }
+  .game-shell .hud-brand .brand-title {
+    display: none;
+  }
+  .game-shell .top-hud {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .game-shell .hud-center-stats {
+    gap: 0;
+  }
+  .game-shell .stat-chip {
+    padding-inline: 6px;
+  }
+  .game-shell .lb-forecast {
+    font-size: 10px;
+  }
+}
+.round-trail .round-seal{min-width:54px}
+@media(max-width:900px){.round-trail .round-seal{min-width:40px}.round-trail .round-seal svg{width:12px}.round-trail .round-seal b{font-size:12px}}
+
+.round-trail:has(.prep-track) { padding-bottom: 14px; }
+.prep-track {
+  position: absolute;
+  inset: auto 12px 5px;
+  height: 7px;
+  background: #06131b;
+  border: 1px solid #a28455;
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.prep-track > span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #179787, #70f5d0 85%, #fff4af);
+  box-shadow: 0 0 7px #6bffde;
+}
+.prep-track > .urgent {
+  background: linear-gradient(90deg, #c42b20, #ff9134 76%, #fff6b4);
+  box-shadow: 0 0 8px #ff592a;
+}
+.game-shell:has(.prep-track) :is(.chosen, .scout-banner, .hint-banner) {
+  top: calc(var(--track-y) + 72px);
+}
+@media(max-width:695px) {
+  .game-shell:has(.prep-track) :is(.trait-panel,.leaderboard-rail,.chronicle) {
+    top: calc(var(--track-y) + 72px);
+  }
+}

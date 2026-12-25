@@ -1,0 +1,80 @@
+.game-shell.in-execution > :not(.arena-canvas-wrap, #skip),
+.in-execution .courtOptions,
+.execution-demo .sc3d-info-card {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.in-execution #skip {
+  left: auto;
+  width: max-content;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: #120e1bc9;
+  color: #ffe4a4;
+  border: 1px solid #dfb66e80;
+  top: 1.25vh;
+  bottom: auto;
+  right: 1.8vw;
+  opacity: 0.78;
+  z-index: 90;
+  font-size: 11px;
+}
+.execution-title {
+  position: absolute;
+  left: 50%;
+  bottom: 9.5%;
+  width: max-content;
+  max-width: 94%;
+  text-align: center;
+  pointer-events: none;
+  z-index: 49;
+  opacity: 0;
+  text-shadow:
+    0 2px 6px #060419,
+    0 0 18px #050817;
+  background: linear-gradient(90deg, transparent, #090718c9 24% 76%, transparent);
+  padding: 6px 7% 10px;
+}
+.execution-title small {
+  display: block;
+  font:
+    700 clamp(11px, 1.1vw, 18px) 'Lora Variable',
+    serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.execution-title strong {
+  display: block;
+  color: #fff0c3;
+  font:
+    700 clamp(24px, 3.4vw, 56px) 'Lora Variable',
+    serif;
+  letter-spacing: 0.04em;
+}
+.execution-title:after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+}
+.in-execution .arena-canvas-wrap:after,
+.execution-demo:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 46;
+  background:
+    linear-gradient(#04030b 0 6%, transparent 6.2% 93.8%, #04030b 94%),
+    radial-gradient(ellipse at center, transparent 46%, #0302129c);
+}
+.execution-demo .grades {
+  z-index: 52;
+}
+.execution-demo .execution-title strong {
+  font-size: clamp(17px, 2vw, 32px);
+}
+.execution-demo .execution-title small {
+  font-size: 11px;
+}

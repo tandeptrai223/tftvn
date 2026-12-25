@@ -1,0 +1,30 @@
+// Garment, sash, hair, skin, headwear, weapon, shoulder scale, stature, jaw.
+export const regalia: Record<
+  string,
+  [string, string, string, string, string, string, number, number, number]
+> = {
+  son_tinh: ['11483d', '94261d', '20171a', 'b56844', 'knot', 'axe', 1, 1, 1],
+  thuy_tinh: ['185784', '56ebeb', 'c3edf2', '769bb4', 'horn', 'trident', 0.87, 1.04, 0.91],
+  thach_sanh: ['244a31', 'ae5131', '171417', 'af5935', 'scarf', 'cleaver', 0.94, 0.96, 0.98],
+  da_trang: ['835126', 'e8ad55', 'e6d6c6', 'a15a38', 'reed', 'shovel', 0.77, 0.86, 0.94],
+  tam: ['95384d', 'ffcb76', '24141b', 'f0af85', 'lotus', 'basket', 0.63, 0.88, 0.85],
+  tao_quan: ['9c2716', 'ffb039', '31232a', 'b97548', 'wings', 'scroll', 1.04, 0.86, 1.09],
+  tho_dia: ['b15b1e', 'f5c958', 'ddd5bc', 'ce8050', 'cap', 'fan', 1.15, 0.79, 1.12],
+  au_co: ['e1ded2', 'ff9768', '211719', 'e3ab84', 'feather', 'egg', 0.72, 1.02, 0.91],
+  lac_long_quan: ['145e58', 'e78631', '142425', 'aa6346', 'dragon', 'sword', 1.05, 1.06, 1.07],
+  mai_an_tiem: ['394532', 'ca3e23', '35221a', '8c4426', 'straw', 'bow', 0.84, 0.94, 0.94],
+  my_chau: ['be5d70', 'ffecda', '39212b', 'efb39c', 'pearl', 'plume', 0.65, 0.94, 0.86],
+  trong_thuy: ['344064', '7ca8ca', '12111b', 'c7815c', 'helm', 'sabre', 0.85, 0.98, 0.9],
+  chu_dong_tu: ['275755', 'd3964b', '20191a', 'a04d30', 'reed', 'staff', 0.75, 1.02, 0.96],
+  tien_dung: ['25478a', 'ffbc73', '221724', 'db9270', 'diadem', 'silk', 0.69, 0.98, 0.9],
+  tinh_ve: ['ac2815', 'ffae44', '95231b', 'd78953', 'flame', 'stone', 0.6, 0.85, 0.84],
+  an_duong_vuong: ['564122', 'a71920', 'c6b6a9', 'b57653', 'emperor', 'crossbow', 1, 0.98, 1.02],
+  cao_lo: ['354250', 'ae6432', '645144', 'a35937', 'smith', 'hammer', 1.08, 0.91, 1.07],
+  ha_ba: ['153848', '4fb7b5', '255754', '6faaa3', 'fin', 'hook', 0.8, 0.92, 0.84],
+  mau_thoai: ['eef5ee', '77ccec', 'a6d6e8', 'f0bda2', 'veil', 'vase', 0.71, 1, 0.87],
+  thanh_giong: ['434955', 'e33516', '191620', 'b56843', 'plume', 'bamboo', 1, 1, 0.98],
+  mau_thuong_ngan: ['185236', 'a4d344', '162620', 'ce815a', 'leaf', 'longbow', 0.76, 1.01, 0.93],
+  long_vuong: ['2b347c', '66cdff', 'f1eaca', '8ba4bd', 'coral', 'orb', 1.03, 1.08, 1.02],
+  mau_thuong_thien: ['ab1725', 'ffb23a', '21161d', 'efab80', 'sun', 'fan', 0.74, 1.05, 0.94],
+  lieu_hanh: ['583270', 'f3a1cd', '251333', 'f2b092', 'moon', 'lute', 0.68, 1, 0.86],
+};
