@@ -2,22 +2,23 @@ import {useState,useRef} from 'react';
 import {Canvas,useFrame} from '@react-three/fiber';
 import {OrbitControls} from '@react-three/drei';
 import {Castle,Gem,PawPrint,Map,Flag,Swords,BookOpen,FlaskConical,ChevronRight,Check,Lock,Box} from 'lucide-react';
-import {courts,HUE_COURT} from './Courts';
+import {courts} from './Courts';
 import {Companion} from './Nghe';
 import {DongSon} from './DongSon';
 import {ModelShowcaseModal} from './ModelShowcaseModal';
 import {pets,savedPet,type PetId} from '../data/pets';
-import {claim,ascend,readSeason,rank,gems,save,prizes,titles,title} from '../data/season';
+import {tracks,guides} from '../data/festival';
+import {claim,ascend,readSeason,rank,level as passLevel,cost,save,gates,unlocked,openCourt,courtGate,title} from '../data/season';
 import type {GameMode} from '../engine/types';
 import './palace.css';
-const tabs=['Sảnh chính','Linh thú','Sàn đấu','Battle Pass'];
-const icons=[Castle,PawPrint,Map,Flag];
+const tabs=['Sảnh Hội Làng','Linh thú','Sàn đấu','Battle Pass','Đội hình'];
+const icons=[Castle,PawPrint,Map,Flag,BookOpen];
 const modes = [
   ['waves','Đấu thường','Bạn và 5 đối thủ máy',Swords],
   ['story','Cốt truyện','Sơn Thủy Tranh Hùng · 12 vòng',BookOpen],
   ['sandbox','Thử chiêu','Tự xếp đội, thử trang bị',FlaskConical],
 ] as const;
-const scenery=['Đào nở bên bến sông','Núi đá, mây và rừng tre','Thuyền chài và cờ hội','Tháp nỏ và thành đất','Đèn son bên điện thờ','Ngọ Môn lung linh về đêm','Sàn thử nghiệm · Cầu son và đầm sen'];
+const scenery=['Đào nở bên bến sông','Núi đá, mây và rừng tre','Thuyền chài và cờ hội','Tháp nỏ và thành đất','Đèn son bên điện thờ','Ngọ Môn lung linh về đêm','Sàn thử nghiệm · Cầu son và đầm sen','Cây đa, mái đình và trống đồng','Núi và thác mây','Sắc xuân ngày hội','Sông trăng và đèn hoa đăng','Cột đá và mây cuộn'];
 function Shrine({pet,level}:{pet:PetId;level:number}) {
  const demo=useRef({time:0,step:0});
  useFrame((_,dt)=>{demo.current.step=Math.min(.08,dt);demo.current.time=(demo.current.time+demo.current.step)%8},-1);
@@ -33,18 +34,21 @@ function Shrine({pet,level}:{pet:PetId;level:number}) {
 }
 export function Palace({start}:{start:(mode:GameMode)=>void}) {
  const [page,go]=useState(0), [pet,select]=useState(savedPet),[season,set]=useState(readSeason);
- const [court,choose]=useState(()=>{const n=Number(localStorage.getItem('court')??HUE_COURT);return courts[n]?n:HUE_COURT});
+ const [court,choose]=useState(()=>{const n=Number(localStorage.getItem('court')??7);return courts[n]&&openCourt(season,n)?n:7});
  const [gallery,show]=useState(false);
- const level=rank(season,pet), count=gems(season), tier=Math.min(prizes.length,Math.floor(season.xp/100));
+ const level=rank(season,pet), count=season.stones, tier=passLevel(season);
+ const dayIndex=Math.floor((Date.now()-season.start)/86400000),daily=season.day===dayIndex?season.daily:0,weekly=season.week===Math.floor(dayIndex/7)&&season.weekly;
+ const grade=season.courts[court]??1;
+ const [pending,confirm]=useState<GameMode>();
  const ready=tier-season.claimed.length;
  return <main className="palace">
   <header><nav>{tabs.map((label,i)=>{const Icon=icons[i];return <button key={i} aria-pressed={page===i} onClick={()=>go(i)}>
     <Icon size={18}/>{label}{i===3&&ready>0&&<em>{ready}</em>}</button>})}</nav>
     <button onClick={()=>show(true)}><Box size={18}/>Điện Thần Việt</button>
-    <button onClick={()=>go(3)} title="Ngọc linh thú"><Gem size={17}/>{count}</button>
+    <button onClick={()=>go(3)} title="Linh Thạch"><Gem size={17}/>{count}</button>
   </header>
   <div className="palace-wrap">
-  {page!==3 && <div className="altar">
+  {page<3 && <div className="altar">
     <div className="pedestal"><DongSon/></div>
     {!gallery&&<Canvas camera={{position:[0,1,3.8],fov:36}} dpr={[1,1.5]} gl={{alpha:true,antialias:true}}>
       <Shrine pet={pet} level={level}/>
@@ -52,46 +56,69 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
     <button onClick={()=>go(1)} className="pet-title">{pets[pet].name}　{'★'.repeat(level)} <ChevronRight size={15}/></button>
   </div>}
   {page===0&&<section className="palace-home">
-    <small>MÙA 01　◆　HUYỀN SỬ LẠC VIỆT</small>
+    <small>MÙA 01　◆　SƠN THỦY TRANH HÙNG</small>
     <h1>Truyền Thuyết<br/><b>Sơn Thủy</b></h1>
     <div className="palace-actions">{modes.map(([id,label,desc,Icon])=>
-      <button key={id} onClick={()=>start(id)}><Icon size={26}/><span>{label}<i>{desc}</i></span><ChevronRight/></button>)}</div>
+      <button key={id} onClick={()=>confirm(id)}><Icon size={26}/><span>{label}<i>{desc}</i></span><ChevronRight/></button>)}</div>
     <button onClick={()=>go(2)}><Map size={16}/>{courts[court].name} · Đổi sàn</button>
   </section>}
+  {pending&&<div className="exit-lobby"><section><h2>{modes.find(m=>m[0]===pending)?.[1]}</h2>
+    <p>{pets[pet].name} · Cấp {level}　◆　{courts[court].name} · Cấp {grade}</p>
+    <p>{pending==='waves'?'Bạn và 5 đối thủ máy cùng tranh một bể tướng.':'Linh thú và sàn đấu chỉ thay đổi ngoại hình.'}</p>
+    <div className="passActions"><button onClick={()=>confirm(undefined)}>Quay lại</button><button className="claim" onClick={()=>{save(season);start(pending)}}>Vào trận</button></div>
+  </section></div>}
   {page===1&&<section className="palace-panel">
-    <small>LINH THÚ　◆　{level} / 3</small><h2>{pets[pet].name}</h2>
+    <small>LINH THÚ　◆　{level} / 5</small><h2>{pets[pet].name}</h2>
     <div className="kennel">{(Object.keys(pets) as PetId[]).map(id=>
-      <button key={id} aria-pressed={pet===id} onClick={()=>{select(id);localStorage.setItem('than-thu',id)}}>
-       <img src={pets[id].portrait} alt=""/><span>{pets[id].name}<i>{'★'.repeat(rank(season,id))}</i></span>
+      <button key={id} disabled={!unlocked(season,id)} aria-pressed={pet===id} onClick={()=>{select(id);localStorage.setItem('than-thu',id)}}>
+       <img src={pets[id].portrait} alt=""/><span>{pets[id].name}<i>{unlocked(season,id)?'★'.repeat(rank(season,id)):gates[id]?'Pass '+gates[id]:id==='dua'?'Thắng cả hai phe':id==='vang'?'Rương mùa':'Cửa hàng xu'}</i></span>
       </button>)}</div>
-    <p>{['Dáng nguyên bản','Hào quang ngọc bích','Hào quang vàng và tám tinh tú'][level-1]} · Chỉ thay đổi ngoại hình.</p>
-    {level===3?<button onClick={()=>go(0)}>Đã đạt 3 sao · Về sảnh</button>:count>=level?
-      <button className="claim" onClick={()=>set(save(ascend(readSeason(),pet)))}>Nâng lên {level+1}★ · {level} ngọc</button>:
-      <button onClick={()=>go(3)}>Cần {level} ngọc để nâng cấp · Xem Battle Pass <ChevronRight size={15}/></button>}
+    <p>{pets[pet].note} · {count} Linh Thạch · {season.coins} xu</p>
+    <div className="passActions">
+    {level===5?<button onClick={()=>go(0)}>Đã đạt 5 sao</button>:count>=cost(level)?
+      <button className="claim" onClick={()=>set(save(ascend(readSeason(),pet)))}>Nâng {level+1}★ · {cost(level)} LT</button>:
+      <button onClick={()=>go(3)}>Cần {cost(level)} LT · Battle Pass</button>}
+    {(['banh','rua'] as PetId[]).filter(id=>!unlocked(season,id)).map(id=><button key={id} disabled={season.coins<500}
+     onClick={()=>set(save({...season,coins:season.coins-500,bought:[...season.bought,id]}))}>{pets[id].name} · 500 xu</button>)}
+    </div>
   </section>}
   {page===2&&<section className="palace-panel">
-    <small>CHỌN SÀN ĐẤU</small><h2>{courts[court].name}</h2>
-    <div className="places">{courts.map((c,i)=><button key={i} aria-pressed={court===i}
+    <small>KHO SÀN ĐẤU · CẤP {grade}/5</small><h2>{courts[court].name}</h2>
+    <div className="places">{courts.map((c,i)=><button key={i} disabled={!openCourt(season,i)} aria-pressed={court===i}
       onClick={()=>{choose(i);localStorage.setItem('court',String(i))}}>
       <b style={{background:'linear-gradient(135deg,'+c.colors[0]+','+c.colors[3]+')',borderColor:c.colors[4]}}>⬡</b>
-      <span>{c.name}<i>{scenery[i]}</i></span>{i===court&&<Check size={18}/>}</button>)}</div>
-    <button className="claim" onClick={()=>go(0)}>Dùng sàn này</button>
+      <span>{c.name}<i>{openCourt(season,i)?scenery[i]:courtGate[i]?'Battle Pass cấp '+courtGate[i]:i===9?'Chơi 12 vòng':i===10?'Kích Âm Phủ':'Rương sau cấp 50'}</i></span>{i===court&&<Check size={18}/>}</button>)}</div>
+    <div className="passActions"><button className="claim" onClick={()=>go(0)}>Dùng sàn này</button>
+    {grade<5&&<button disabled={count<cost(grade,true)} onClick={()=>set(save(ascend(readSeason(),court)))}>Nâng cấp · {cost(grade,true)} LT</button>}</div>
   </section>}
   {page===3&&<section className="palace-panel season">
-   <small>BATTLE PASS　◆　MÙA 01　·　MIỄN PHÍ</small><h2>Huyền sử Lạc Việt</h2>
-   <p>Đấu thường và cốt truyện · Thắng vòng +30 XP, thua +20 XP. Không tính sân tập và lượt thua thủ lĩnh cuối truyện.</p>
-   <div className="rewards">{prizes.map((n,i)=>{
-    const done=season.claimed.includes(i+1);
-    return <button key={i} className={!done&&tier>i?'claim':''} disabled={done||tier<=i}
-      onClick={()=>set(save(claim(readSeason(),i+1)))}>
-      <small>MỐC {i+1} · {100*(i+1)} XP</small>
-      <span><Gem size={19}/> {n} ngọc</span><i>{titles[i+1]||'Ngọc linh thú'}</i>
-      {done?<span><Check size={15}/> Đã nhận</span>:tier>i?'Nhận thưởng':<Lock size={15}/>}</button>})}</div>
-   <button onClick={()=>go(1)}>Nâng cấp linh thú <ChevronRight size={15}/></button>
+    <small>BATTLE PASS　◆　MÙA 01　·　8 TUẦN</small><h2>Sơn Thủy Tranh Hùng</h2>
+    <p>Ngày · Chơi một vòng +60 {daily&1?'✓':''}　 Kích 2 tộc hệ +40 {daily&2?'✓':''}　 Tuần · Top 3 hoặc qua 3 vòng +150 {weekly?'✓':''}</p>
+    <p>100 XP mỗi cấp · {Math.max(0,56-dayIndex)} ngày còn lại · {season.stones} Linh Thạch · {season.coins} Xu Hội Làng</p>
+    <div className="passActions">
+      <button disabled={!ready} onClick={()=>set(save(tracks.reduce((s,_,i)=>claim(s,i+1),readSeason())))}>Nhận tất cả ({ready})</button>
+      <button disabled={season.ticket} onClick={()=>set(save({...season,ticket:true}))}>{season.ticket?'Đã bật Vé Sơn Thủy':'Bật Vé thử miễn phí'}</button>
+      <button disabled={season.xp<5100+100*season.extra} onClick={()=>set(save({...season,extra:season.extra+1,stones:count+100}))}>Rương sau cấp 50 · {5100+100*season.extra} XP</button>
+    </div>
+    {tier>=45&&!season.choice&&<div className="passActions">Chọn quà cấp 45
+      {(['ke','trau'] as PetId[]).map(id=><button key={id} onClick={()=>set(save(claim(season,45,id)))}>{pets[id].name}</button>)}</div>}
+    <div className="rewards">{tracks.map(([free,premium],i)=>{
+      const done=season.claimed.includes(i+1);
+      return <button key={i} className={!done&&tier>i?'claim':''} disabled={done||tier<=i||i===44}
+       onClick={()=>set(save(claim(readSeason(),i+1)))}>
+       <small>CẤP {i+1} · {100*(i+1)} XP</small>
+       <span>{free}</span><i>Vé Sơn Thủy · {premium}</i>
+       {done?<span><Check size={15}/> Đã nhận</span>:tier>i?i===44?'Chọn quà ở trên':'Nhận thưởng':<Lock size={15}/>}</button>})}</div>
+    <details><summary>Kho quà sưu tầm</summary>{Object.entries(season.inventory).map(([k,v])=><p key={k}>{k} × {v}</p>)}</details>
   </section>}
+  {page===4&&<section className="palace-panel season"><small>ĐỘI HÌNH　◆　60 TƯỚNG</small><h2>10 hướng chơi</h2>
+    <div className="lineups">{guides.map(g=><details key={g.slice(0,4)}>
+     <summary>{g.split('\n')[0]}</summary><p style={{whiteSpace:'pre-line'}}>{g.slice(g.indexOf('\n'))}</p>
+    </details>)}</div>
+    <button onClick={()=>show(true)}>Xem tướng 3D <ChevronRight size={16}/></button></section>}
   </div>
   <footer><div><strong>{title(season)}</strong><i>{season.wins} thắng · {season.rounds} vòng · Lưu trên thiết bị</i></div>
-    <button onClick={()=>go(3)}>Mốc {tier}/12　·　{season.xp} XP <progress max={100} value={tier===12?100:season.xp%100}/>{ready>0&&<em>{ready} quà</em>}</button>
+    <button onClick={()=>go(3)}>Mốc {tier}/50　·　{season.xp} XP <progress max={100} value={tier===50?100:season.xp%100}/>{ready>0&&<em>{ready} quà</em>}</button>
   </footer>
   {gallery&&<ModelShowcaseModal open onClose={()=>show(false)}/>}
  </main>

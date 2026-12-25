@@ -1,3 +1,4 @@
+import {openCourt,readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
 import { CourtFrame } from './CourtFrame';
 import type { PetId } from '../data/pets';
@@ -455,10 +456,12 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
   const dragHud = useRef<HTMLDivElement>(null);
   const [id, setId] = useState(() => {
     if (new URLSearchParams(location.search).get('san') === 'hue' && !localStorage.getItem('court')) return HUE_COURT;
-    const n = Number(localStorage.getItem('court') ?? HUE_COURT);
-    return courts[n] ? n : 0;
+    const n = Number(localStorage.getItem('court') ?? 7);
+    return courts[n]&&openCourt(readSeason(),n) ? n : 7;
   });
-  const night = id === HUE_COURT || id===MARSH;
+  const night = id === HUE_COURT || id===MARSH||id===10;
+  const season=useMemo(readSeason,[]);
+  const grade=season.courts[id]??1;
   const film = props.phase === 'combat' ? props.combat?.finale : undefined;
   const caster = film ? props.combat?.units.find((u) => u.uid === film.caster) : undefined;
   const [lite, setLite] = useState(() => localStorage.getItem('lite') !== 'off');
@@ -478,7 +481,7 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
           }}
         >
           {courts.map((c, i) => (
-            <option key={i} value={i}>
+            <option key={i} value={i} disabled={!openCourt(season,i)}>
               {c.name}
             </option>
           ))}
@@ -528,11 +531,18 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
             <HueCourt lite={lite} />
           ) : (
             <>
-              {id!==MARSH && <BackdropPanorama />}
+              {!night && <BackdropPanorama />}
               <AnimatedSeaAndLanterns id={id} />
               {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
             </>
           )}
+          {grade>=2&&[-1,1].map(side=><group key={side}>
+            {Array.from({length:grade+1},(_,i)=><group key={i} position={[side*5.56,1,8*i/grade-4]}>
+              <mesh><cylinderGeometry args={[.045,.06,1.75,6]}/><meshStandardMaterial color="#803626"/></mesh>
+              <mesh position={[0,1,0]}><sphereGeometry args={[.21,10,8]}/><meshBasicMaterial color={grade>=4?'#ffdd7d':'#ff5638'}/></mesh>
+            </group>)}
+            {grade>=3&&<mesh position={[side*5.28,.17,0]}><boxGeometry args={[.065,.065,10]}/><meshBasicMaterial color={grade===5?'#fff0a1':'#73fff5'}/></mesh>}
+          </group>)}
           {!film && !props.isScouting && (
             <Companion
               won={props.phase === 'round_end' && props.combat?.winner === 'player'}

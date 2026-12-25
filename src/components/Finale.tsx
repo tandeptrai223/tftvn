@@ -73,6 +73,16 @@ export type Duel = {
 const { sin, cos, PI } = Math;
 const smooth = T.MathUtils.smoothstep;
 const tones: Record<PetId, string> = {
+  ong: '#42d7fa',
+  coc: '#ffd72a',
+  hac: '#fffbe1',
+  ke: '#fff8ea',
+  trau: '#e7ab25',
+  lan: '#4aeead',
+  rua: '#face33',
+  banh: '#89d849',
+  dua: '#a4532b',
+  vang: '#ffba32',
   cao: '#df76ff',
   ly: '#ffd245',
   quy: '#39efbc',

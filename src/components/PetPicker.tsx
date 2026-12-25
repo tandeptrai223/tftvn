@@ -1,3 +1,4 @@
+import {unlocked,readSeason} from '../data/season';
 import { Finale } from './Finale';
 import { arts, labels, savedArt, equipArt, type Art, type Selection } from '../data/finishers';
 import { HERO_MAP } from '../data/heroes';
@@ -128,7 +129,7 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                       chuột phải để nhặt.
                     </p>
                     <div>
-                      {(Object.keys(pets) as PetId[]).map((id) => (
+                      {(Object.keys(pets) as PetId[]).filter(id=>unlocked(readSeason(),id)).map((id) => (
                         <button
                           key={id}
                           data-pet={id}

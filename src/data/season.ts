@@ -1,35 +1,74 @@
-import type { PetId } from './pets';
-export type Season = { xp:number; claimed:number[]; ranks:Partial<Record<PetId,number>>; wins:number; rounds:number };
-export const key = 'son-thuy:season:1';
-export const prizes = [1,2,2,2,2,3,2,2,3,2,3,3];
-export const titles:Record<number,string> = {3:'Người giữ ngọc',6:'Sứ giả Lạc Việt',9:'Hộ thần Tản Viên',12:'Chủ nhân Sơn Thủy'};
-export const rank = (s:Season,id:PetId) => s.ranks[id] ?? 1;
-export function readSeason():Season {
-  const fresh:Season = {xp:0,claimed:[],ranks:{},wins:0,rounds:0};
-  try {
-    const s = JSON.parse(localStorage.getItem(key) || 'null');
-    if(s && Number.isSafeInteger(s.xp) && s.xp>=0 && Array.isArray(s.claimed) && s.ranks)
-      return {...fresh,...s};
-  } catch { return fresh; }
-  return fresh;
+import type {PetId} from './pets';
+import {tracks} from './festival';
+export type Season = {
+ xp:number; claimed:number[]; ranks:Partial<Record<PetId,number>>; courts:Record<number,number>;
+ wins:number; rounds:number; stones:number; coins:number; start:number; day:number; week:number;
+ daily:number; stages:number; weekly:boolean; ticket:boolean; choice?:PetId; extra:number;
+ inventory:Record<string,number>; sides:string[]; underworld:boolean; legacy:boolean; bought:PetId[];
+};
+export const key='son-thuy:hoi-lang-v2';
+const day=86400000;
+export const rank=(s:Season,id:PetId)=>s.ranks[id]??1;
+export const level=(s:Season)=>Math.min(50,Math.floor(s.xp/100));
+export const cost=(r:number,arena=false)=>(arena?150:100)*2**(r-1);
+export const gates:Partial<Record<PetId,number>>={coc:10,hac:30,ke:45,trau:45,lan:50};
+export const courtGate:Record<number,number>={2:5,3:20,4:40,8:50};
+export function unlocked(s:Season,id:PetId){
+ if(id==='dua')return s.sides.length===2;
+ if(id==='vang')return s.extra>=1||s.claimed.includes(50)&&s.ticket;
+ if(id==='rua'||id==='banh')return s.bought.includes(id);
+ const n=gates[id];
+ return !n||(n===45?s.choice===id:s.claimed.includes(n));
 }
-export function gems(s:Season) {
-  return prizes.reduce((a,n,i)=>a+(s.claimed.includes(i+1)?n:0),0) -
-    Object.values(s.ranks).reduce<number>((a,r)=>a+(r===3?3:r===2?1:0),0);
+export function openCourt(s:Season,i:number){
+ if(i===9)return s.rounds>=12;
+ if(i===10)return s.underworld;
+ if(i===11)return s.extra>=1;
+ return !courtGate[i]||s.claimed.includes(courtGate[i])||(s.legacy&&i<=4);
 }
-export function claim(s:Season,n:number):Season {
-  if (!Number.isInteger(n)||n<1||n>prizes.length||s.xp<n*100||s.claimed.includes(n)) return s;
-  return {...s,claimed:[...s.claimed,n]};
+export function readSeason():Season{
+ const fresh:Season={xp:0,claimed:[],ranks:{},courts:{},wins:0,rounds:0,stones:600,coins:1000,start:Date.now(),day:-1,week:-1,daily:0,stages:0,weekly:false,ticket:false,extra:0,inventory:{},sides:[],underworld:false,legacy:false,bought:[]};
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw)return {...fresh,...JSON.parse(raw)};
+  const old=JSON.parse(localStorage.getItem('son-thuy:season:1')||'null');
+  if(old)return {...fresh,xp:old.xp,ranks:old.ranks,rounds:old.rounds,wins:old.wins,legacy:true,inventory:{'Ngọc mùa cũ':old.claimed?.length??0}};
+ }catch{return fresh}
+ return fresh;
 }
-export function ascend(s:Season,id:PetId):Season {
-  const r=rank(s,id);
-  if(r>=3||gems(s)<r) return s;
-  return {...s,ranks:{...s.ranks,[id]:r+1}};
+export function save(s:Season){localStorage.setItem(key,JSON.stringify(s));return s}
+export function complete(s:Season,won:boolean,traits=0,top=false,side='',ghost=false,now=Date.now()):Season{
+ const d=Math.floor((now-s.start)/day),w=Math.floor(d/7);
+ const next={...s,rounds:s.rounds+1,wins:s.wins+Number(won),day:d,week:w,daily:s.day===d?s.daily:0,weekly:s.week===w&&s.weekly,stages:s.week===w?s.stages+1:1,underworld:s.underworld||ghost};
+ if(side&&!s.sides.includes(side))next.sides=[...s.sides,side];
+ if(w>=8)return next;
+ if(!(next.daily&1)){next.xp+=60;next.daily|=1}
+ if(!(next.daily&2)&&traits>=2){next.xp+=40;next.daily|=2}
+ if(!next.weekly&&(next.stages>=3||top)){next.weekly=true;next.xp+=150}
+ return next;
 }
-export function complete(s:Season, won:boolean):Season {
-  return {...s,rounds:s.rounds+1,wins:s.wins+Number(won),xp:s.xp+(won?30:20)};
+export function claim(s:Season,n:number,choice?:PetId):Season{
+ if(!Number.isInteger(n)||n<1||n>level(s)||s.claimed.includes(n))return s;
+ if(n===45&&choice!=='ke'&&choice!=='trau')return s;
+ const result={...s,claimed:[...s.claimed,n],inventory:{...s.inventory}};
+ if(n===45)result.choice=choice;
+ for(const reward of tracks[n-1].slice(0,s.ticket?2:1)){
+  for(const part of reward.split(' + ')){
+   const name=part.replace(/ \(bản .*\)/,'');
+   const amount=Number(name.match(/\d+/)?.[0]??1);
+   if(name.endsWith('Linh Thạch'))result.stones+=amount;
+   else if(name.endsWith('Xu Hội Làng'))result.coins+=amount;
+   else {const item=name.split(' ×')[0];result.inventory[item]=(result.inventory[item]??0)+amount}
+  }
+ }
+ return result;
 }
-export function save(s:Season) { localStorage.setItem(key,JSON.stringify(s)); return s; }
-export function title(s:Season) {
-  return titles[Math.max(0,...s.claimed.filter(n=>titles[n]))] ?? 'Lữ khách';
+export function ascend(s:Season,id:PetId|number):Season{
+ const arena=typeof id==='number';
+ if(arena?!openCourt(s,id):!unlocked(s,id))return s;
+ const r=arena?s.courts[id]??1:rank(s,id);
+ const price=cost(r,arena);
+ if(r>=5||s.stones<price)return s;
+ return {...s,stones:s.stones-price,...(arena?{courts:{...s.courts,[id]:r+1}}:{ranks:{...s.ranks,[id]:r+1}})};
 }
+export function title(s:Season){return s.claimed.includes(50)&&s.ticket?'Truyền Thuyết Sơn Thủy':'Lữ khách'}

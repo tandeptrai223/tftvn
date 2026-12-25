@@ -273,13 +273,20 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
       ) + (!won && cores.includes(13) ? 2 : 0)
     );
   }
+  const seasonPoints=useRef(0);
   const finishedBattle = useRef<CombatState | null>(null);
   function finishBattle(c: CombatState) {
     if (combatRef.current !== c || finishedBattle.current === c) return;
     finishedBattle.current = c;
     if(mode!=='sandbox' && c.units.some(u=>u.team==='player'&&u.lucky))luck.current=2;
     if(mode !== 'sandbox' && !(story && round === 12 && c.winner !== 'player'))
-      save(complete(readSeason(),c.winner === 'player'));
+    {
+      const old=readSeason();
+      const current=save(complete(old,c.winner==='player',c.playerTraits.filter(t=>t.activeTier).length,
+        mode==='waves'&&lobbyPlayers.filter(p=>p.alive).length<=3,
+        story&&round===12&&side?side:'',c.playerTraits.some(t=>t.id==='am_phu'&&t.activeTier)));
+      seasonPoints.current=current.xp-old.xp;
+    }else seasonPoints.current=0;
     saveReport({ round, rows: teamReport(c.units) });
     // Resolve from the current roster, since a reserve may have been sold or upgraded.
     if (mode !== 'sandbox') {
@@ -1551,8 +1558,8 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
                   ? 'Chiến Thắng!'
                   : 'Thất Bại'}
             </h2>
-            {mode !== 'sandbox' && !(story && round===12 && combat.winner !== 'player') &&
-              <div style={{color:'#ffda80'}}>+{combat.winner==='player'?30:20} XP mùa</div>}
+            {seasonPoints.current>0 &&
+              <div style={{color:'#ffda80'}}>+{seasonPoints.current} XP mùa</div>}
             {reward && !running && (
               <strong style={{ color: '#ffd574' }}>
                 {pets[pet].name} đã nhặt +{reward.gold} vàng

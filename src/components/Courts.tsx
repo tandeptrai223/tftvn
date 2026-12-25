@@ -10,10 +10,15 @@ export const courts = [
     name: 'Làng Chài Nghinh Ông',
     colors: ['#47adc0', '#3a98ab', '#37749b', '#34618a', '#f5bd55', '#123f56'],
   },
-  { name: 'Thành Ốc Xoáy', colors: ['#dfb47c', '#cfa06a', '#b78153', '#a46b4d', '#572413', '#713e26'] },
-  { name: 'Đền Phủ Bốn Vùng', colors: ['#b64036', '#972838', '#70263b', '#632031', '#ffcb62', '#43182c'] },
+  { name: 'Cổ Loa Pháo Đài', colors: ['#dfb47c', '#cfa06a', '#b78153', '#a46b4d', '#572413', '#713e26'] },
+  { name: 'Tứ Phủ Điện', colors: ['#b64036', '#972838', '#70263b', '#632031', '#ffcb62', '#43182c'] },
   { name: 'Đại Nội Huế', colors: ['#236070', '#195263', '#283f66', '#213858', '#bb9560', '#121e39'] },
   { name: 'Đầm Dạ Trạch', colors: ['#347977','#286766','#295765','#274355','#ffe2a3','#133c48'] },
+  {name:'Sân Đình Làng',colors:['#ab8452','#c39b62','#90664a','#926746','#ffdb81','#4a2e26']},
+  {name:'Sơn Thủy Tranh Hùng',colors:['#46867b','#599e93','#295480','#35648a','#f5d796','#243052']},
+  {name:'Hội Làng Ngày Tết',colors:['#a84832','#bc5938','#812941','#973147','#ffdc66','#452922']},
+  {name:'Âm Phủ Sông Trăng',colors:['#635388','#7165a3','#3a335c','#423662','#efcdff','#171932']},
+  {name:'Thần Trụ Trời',colors:['#758594','#8c9ca6','#496580','#53738d','#fbe1ad','#2e3448']},
 ];
 export const HUE_COURT = 5;
 export const MARSH = 6;
@@ -46,7 +51,7 @@ function scenery(id: number) {
       box(s * 5.57, 0.16, z, 0.23, 0.34, 0.62, id === 4 ? red : id === 3 ? '#ad6238' : jade);
       if (j % 3 === 0) box(s * 5.57, 0.39, z, 0.24, 0.12, 0.24, gold);
     }
-    if (id === 1) {
+    if (id === 1 || (id===8&&s<0)) {
       for (let j = 0; j < 17; j++) {
         const x = s * (6.6 + 0.7 * Math.sin(j * 32)),
           z = j * 0.8 - 7,
@@ -81,7 +86,7 @@ function scenery(id: number) {
         rock(x, h * 0.78, -10, 1.4, 0.68, 1.4, '#699b61');
       }
     }
-    if (id === 2) {
+    if (id === 2 || (id===8&&s>0)) {
       for (const z of [-5.2, 1.5, 5]) {
         const x = s * (z === 1.5 ? 8.4 : 7.3);
         put(new T.CylinderGeometry(1, 0.7, 0.64, 10).scale(0.77, 1, 1.98), x, 0.08, z, wood);
@@ -183,6 +188,48 @@ function scenery(id: number) {
         r = 1 + j * 0.026;
       box(Math.cos(t) * r, 0.27, -11.6 + Math.sin(t) * r, 0.51, 1.2, 0.51, '#bb7044');
     }
+  if(id===7||id===9){
+    const holiday=id===9;
+    for(const s of [-1,1]){
+      pillar(s*5.6,1,-6.2,.32,3,wood);
+      for(let k=0;k<10;k++){
+        const a=k*2.4;
+        rock(s*5.9+Math.cos(a),2.6+.8*Math.sin(k*9),-6+Math.sin(a),1.28,.92,1,holiday?(k%2?'#f89daf':'#ca4158'):(k%2?'#416637':'#84a744'));
+      }
+      for(let i=0;i<9;i++){
+        const z=i*1.23-4.6;
+        box(s*5.98,.2,z,.67,.49,.64,holiday?'#28744e':'#954333');
+        box(s*5.98,.46,z,.69,.035,.085,gold);
+        if(holiday)box(s*5.98,.46,z,.085,.04,.68,gold);
+      }
+    }
+    for(let j=-4;j<=4;j++){
+      pillar(j,1,-6.8,.115,2.24,red);pillar(j,.21,-6.8,.23,.42,stone);
+    }
+    for(let j=-22;j<=22;j++){
+      const x=j*.207,y=2.23+.67*(j/22)**6;
+      for(const side of [-1,1])
+        put(new T.CylinderGeometry(.135,.135,1.88,6).rotateX(side*1.14),x,y,-6.81+side*.85,j%2?'#ac4626':'#d76a32');
+      box(x,y+.41,-6.81,.22,.14,.14,gold);
+    }
+    put(new T.CylinderGeometry(.73,.73,.65,32).rotateX(Math.PI/2),0,1.05,-6,gold);
+    put(new T.TorusGeometry(.59,.025,5,32),0,1.05,-5.66,wood);
+    for(let j=0;j<14;j++){
+      const a=j*Math.PI/7;
+      put(new T.ConeGeometry(.075,.38,3).rotateZ(-a),.26*Math.sin(a),1.05+.26*Math.cos(a),-5.65,wood);
+    }
+  }
+  if(id===11)for(let j=-3;j<=3;j++){
+    const x=1.75*j,h=3.9-Math.abs(j)*.64;
+    pillar(x,h*.5,-6.53,.55,h,'#556078');
+    for(const k of [.2,h-.27,h])pillar(x,k,-6.53,.67,.135,gold);
+    for(let k=-3;k<=3;k++)rock(x+k*.37,h-.5+.2*Math.sin(k*5),-6.31,.6,.21,.46,'#b6d2df');
+  }
+  if(id===10)for(const side of [-1,1])for(let j=0;j<14;j++){
+    const x=side*(6.07+Math.sin(j*5)**2*1.5),z=j*.84-6;
+    pillar(x,.05,z,.27,.18,'#b04268');
+    rock(x,.23,z,.155,.28,.155,'#ffd687');
+  }
   if (id === MARSH) {
     // Moon bridge and reed beds sit outside the playable hexes.
     for(let i=-22;i<=22;i++){
@@ -251,7 +298,7 @@ export function CourtDecor({ id }: { id: number }) {
   });
   return (
     <>
-      {id===MARSH && <group position={[0,3,-8.6]}>
+      {(id===MARSH||id===10) && <group position={[0,3,-8.6]}>
         <mesh><circleGeometry args={[1.43,64]}/><meshBasicMaterial color="#ffe8ae" /></mesh>
         <mesh><ringGeometry args={[1.49,1.52,64]}/><meshBasicMaterial color="#f9a963"/></mesh>
         <mesh><circleGeometry args={[1.87,64]}/><meshBasicMaterial transparent opacity={.12} color="#fff7b1" depthWrite={false}/></mesh>
@@ -287,7 +334,7 @@ export function CourtDecor({ id }: { id: number }) {
         </bufferGeometry>
         <pointsMaterial
           size={id === 4 ? 0.094 : 0.054}
-          color={id === MARSH ? '#fff29d' : ['', '#cff869', '#fff9c9', '#ffb542', '#ff9ab0'][id]}
+          color={id === MARSH ? '#fff29d' : ['', '#cff869', '#fff9c9', '#ffb542', '#ff9ab0','','','#ffcf77','#d1faff','#ff7991','#b499ef','#e6fbff'][id]}
           transparent
           opacity={0.8}
           depthWrite={false}

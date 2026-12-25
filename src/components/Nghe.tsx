@@ -52,9 +52,14 @@ const jade = '#1cafac',
   gold = '#ffae26',
   red = '#de3a25',
   ink = '#111328';
-function sculpt(pet: PetId) {
+const bases:Partial<Record<PetId,PetId>>={ong:'chep',coc:'nghe',hac:'lac',ke:'phuong',trau:'ngua',lan:'nghe',rua:'quy',banh:'nghe',dua:'nghe',vang:'lac'};
+function sculpt(pet: PetId,skin:PetId,grade:number) {
   const parts: T.BufferGeometry[] = [];
   function add(g: T.BufferGeometry, c: string, x: number, y: number, z: number) {
+    if(skin==='vang' && c!==ink)c=c===snow?cream:gold;
+    if(skin==='ke' && c!==ink && c!==gold && c!==ruby)c=snow;
+    if(skin==='rua' && c===jade)c=gold;
+    if(grade>=2&&c===gold)c=grade===2?'#ffce64':grade===3?'#ffdf73':'#fff3ac';
     const a = g.index ? g.toNonIndexed() : g;
     a.translate(x, y, z);
     const data = new Float32Array(a.attributes.position.count * 3),
@@ -110,6 +115,36 @@ function sculpt(pet: PetId) {
       y,
       z,
     );
+  if (skin==='coc'||skin==='banh'||skin==='dua'||skin==='ong'||skin==='trau'||skin==='lan'){
+    const frog=skin==='coc',cube=skin==='banh',whale=skin==='ong',ox=skin==='trau',unicorn=skin==='lan';
+    const fur=whale?'#119dbc':unicorn?jade:cube?'#57a638':frog||ox?gold:'#984921';
+    if(cube){
+      add(new T.BoxGeometry(.92,.79,.81),fur,0,.71,0);
+      for(const s of [-1,1]){
+        add(new T.BoxGeometry(.977,.052,.83),cream,0,.71+s*.23,0);
+        add(new T.BoxGeometry(.059,.825,.84),cream,s*.24,.71,0);
+      }
+    }else{
+      ball(fur,0,.61,0,.49,.49,whale?.72:.52);
+      ball(cream,0,.45,.12,.435,.32,.46);
+    }
+    const body=finish();
+    if(!cube)ball(fur,0,0,.04,.48,.39,.41);
+    for(const s of [-1,1]){
+      if(frog)ball(gold,s*.24,.23,.2,.18);
+      eye(s,.216,frog?.24:0,cube?.05:.37,.092);
+      if(ox||unicorn)tube(unicorn?gold:cream,.079,[s*.32,.18,0],[s*.56,.29,0],[s*.62,.59,-.08]);
+      if(whale)tube('#77f5ff',.027,[0,.34,0],[s*.04,.63,0],[s*.2,.7,0],[s*.25,.58,0]);
+      if(skin==='dua'||cube)plume(pine,s*.11,.34,0,.093,.3,.4,s*.52);
+    }
+    if(ox||unicorn)ball(cream,0,-.13,.388,.274,.139,.142);
+    if(frog) add(new T.CylinderGeometry(.15,.15,.04,16).rotateX(1.57),amber,0,-.105,.468);
+    if(!cube)ball(ink,0,-.083,.448,.091,.024,.018);
+    const head=finish();
+    for(const s of [-1,1])ball(fur,s*.145,0,-.12,.19,.077,.15);
+    const tail=finish();ball(fur,0,-.083,0,.14,.16,whale?.29:.14);
+    return {body,head,tail,foot:finish()};
+  }
   if (pet === 'lac') {
     ball(snow, 0, 0.54, 0, 0.28, 0.28, 0.55);
     tube(snow, 0.12, [0, 0.48, 0.28], [0, 0.7, 0.38], [0, 0.87, 0.24], [0, 1.05, 0.288]);
@@ -503,7 +538,7 @@ function sculpt(pet: PetId) {
 const home = { x: -4.9, z: 3.54 };
 export function Companion({
   level,
-  pet,
+  pet:skin,
   prize,
   onPickup,
   battle,
@@ -520,14 +555,15 @@ export function Companion({
   won?: boolean;
   demo?: { time: number; step: number };
 }) {
+  const pet=bases[skin]??skin;
   const bird = pet === 'phuong' || pet === 'lac',
     fish = pet === 'chep',
     paired = bird || fish,
     dragon = pet === 'ly',
     turtle = pet === 'quy';
 
-  const grade = useMemo(()=>level ?? rank(readSeason(),pet),[level,pet]);
-  const geo = useMemo(() => sculpt(pet), [pet]);
+  const grade = useMemo(()=>level ?? rank(readSeason(),skin),[level,skin]);
+  const geo = useMemo(() => sculpt(pet,skin,grade), [pet,skin,grade]);
   const dance = useMemo(() => petDance(pet, geo.tail), [geo, pet]);
   const fx = useRef<T.InstancedMesh>(null!);
   const victory = useRef<number | null>(null);
@@ -733,6 +769,7 @@ export function Companion({
         <meshBasicMaterial transparent opacity={0.33} color="#172134" depthWrite={false} />
       </mesh>
       <group ref={body} scale={0.88+(grade-1)*0.045}>
+        {grade>=3&&<mesh position={[0,1.41,0]} rotation={[0,0,.22]}><torusGeometry args={[.245,.028,6,20]}/><meshBasicMaterial color="#ffe290"/></mesh>}
         {grade>1 && <Ascension level={grade}/>}
         <mesh geometry={geo.body} material={mat} />
         <mesh

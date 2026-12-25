@@ -5,6 +5,16 @@ const { sin, cos, PI } = Math;
 const smooth = T.MathUtils.smoothstep;
 const loop = 2 * PI;
 const colors: Record<PetId, string[]> = {
+  ong: ['#42d7fa', '#fff2ad'],
+  coc: ['#ffd72a', '#fff2ad'],
+  hac: ['#fffbe1', '#fff2ad'],
+  ke: ['#fff8ea', '#fff2ad'],
+  trau: ['#e7ab25', '#fff2ad'],
+  lan: ['#4aeead', '#fff2ad'],
+  rua: ['#face33', '#fff2ad'],
+  banh: ['#89d849', '#fff2ad'],
+  dua: ['#a4532b', '#fff2ad'],
+  vang: ['#ffba32', '#fff2ad'],
   nghe: ['#ffc42b', '#fffcc9'],
   ly: ['#ffae19', '#ffed74'],
   phuong: ['#ff451a', '#ffd636'],
