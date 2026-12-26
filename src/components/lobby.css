@@ -1,0 +1,171 @@
+.palace {
+  --brass:#f3cc84;
+  --edge:#d7b67966;
+  background:linear-gradient(90deg,#021015ad,transparent 67%),
+    linear-gradient(0deg,#020f18bc,transparent 32%),url('/assets/hoi-lang.jpg') center/cover;
+  color:#fff4da;
+  isolation:isolate;
+}
+.palace:not([data-tab="0"]) {background-image:linear-gradient(90deg,#04131da6,#04162166),url('/assets/hoi-lang.jpg')}
+.palace>header,.palace>footer {
+  z-index:2;
+  padding:0 3.8%;
+  background:linear-gradient(90deg,#03171ef5,#06232ac9 55%,#05171de8);
+  border-color:var(--edge);
+  backdrop-filter:blur(15px);
+  min-height:72px;
+}
+.palace>header nav{align-self:stretch;gap:clamp(8px,1.2vw,28px)}
+.palace>header nav button {
+  position:relative;
+  color:#e3ede9;
+  height:100%;
+  border:0;
+  padding:0 8px;
+  gap:8px;
+  font:600 clamp(12px,1.05vw,16px) var(--font-ui);
+}
+.palace>header nav button[aria-pressed=true]{
+  color:#ffdf95;
+  background:linear-gradient(0deg,#ffbd4f25,transparent 90%);
+}
+.palace>header nav button[aria-pressed=true]:before{
+  content:"";position:absolute;inset:auto 0 -1px;height:3px;
+  background:linear-gradient(90deg,transparent,#ffd783 25% 75%,transparent);
+}
+.palace>header nav button[aria-pressed=true]:after{
+  content:"";position:absolute;bottom:-3px;left:calc(50% - 3px);width:7px;height:7px;
+  background:#ffdf97;transform:rotate(45deg);box-shadow:0 0 9px #ffb648;
+}
+.palace>header .sun-mark{width:44px;aspect-ratio:1;padding:0;margin-right:1.4vw;border-radius:50%;background:#0d3037}
+.sun-mark svg{width:100%;height:100%}
+.palace>header button:not(.sun-mark){white-space:nowrap}
+.palace>header .temple {border:1px solid var(--edge);border-radius:7px;background:#103741a1;gap:8px}
+.palace>header .purse,.palace>header button[title="Tinh Hoa"]{padding:8px;gap:7px;color:#fce5b6;font-size:13px}
+.palace>header button[title="Tinh Hoa"] svg,.palace .essence svg{color:#61f2d5;fill:#1f9e9a}
+.palace .palace-home{width:min(38vw,480px);margin-left:2vw}
+.palace-home .season-stamp{display:flex;align-items:center;gap:15px;color:#ffdea0;letter-spacing:.135em;font-size:12px;text-transform:uppercase}
+.season-stamp b{border:1px solid #ffe19a9c;padding:4px 9px;background:#a36b2938;border-radius:3px}
+.season-stamp:after{content:'';background:linear-gradient(90deg,#e2b46a,transparent);height:1px;flex:1}
+.palace-home h1{
+  font:600 clamp(34px,min(4.1vw,7vh),66px)/1.18 var(--font-display);
+  margin:clamp(12px,2.9vh,33px) 0 clamp(29px,5.7vh,66px);
+  letter-spacing:-.045em;
+  text-shadow:0 4px 18px #0008;
+}
+.palace-home h1 b {
+  display:block;
+  width:fit-content;
+  font:700 1.63em/1.19 var(--font-display);
+  letter-spacing:-.065em;
+  background:linear-gradient(#fffcd9 18%,#ffe297 51%,#e9a247 89%);
+  background-clip:text;
+  color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 2px 0 #854412) drop-shadow(0 6px 10px #00192099);
+  padding-right:.07em;
+}
+.palace-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  width:min(100%,416px);
+}
+.palace-actions button{
+  background:linear-gradient(#123d45e8,#082630f5);
+  justify-content:center;gap:10px;
+  font:600 clamp(14px,1.22vw,19px) var(--font-ui);
+  border:1px solid #b7d5c067;
+  padding:15px 8px;box-shadow:0 5px 15px #020e1780,inset 0 1px #ffebbf15;
+  border-radius:8px;
+  transition:transform .2s,filter .2s;
+}
+.palace-actions button:hover{transform:translateY(-2px);filter:brightness(1.2)}
+.palace-actions button span{flex:none}
+.palace-actions button:not(:first-child) svg{width:21px;color:#eec57e}
+.palace-actions button:first-child{
+  grid-column:1/-1;position:relative;
+  padding:clamp(12px,2vh,24px) 6%;gap:20px;
+  font:700 clamp(23px,2vw,34px)/1.2 var(--font-display);
+  color:#fff2ce;
+  border-color:#ffe2a1;
+  box-shadow:0 8px 24px #270b0394,inset 0 0 0 3px #932c17,inset 0 0 0 4px #ffebad77;
+  background:var(--brocade),linear-gradient(110deg,#a52914,#d05521 47%,#9b2110);
+}
+.palace-actions button:first-child span{flex:1}
+.palace-actions button:first-child svg:first-child{height:36px;width:36px}
+.palace-actions button:first-child i{color:#ffe9c6;font-size:13px;letter-spacing:.01em}
+.palace-home .arena-switch{width:min(100%,416px);font-size:13px;margin-top:10px;color:#d4e6e2;gap:9px;justify-content:center;text-shadow:0 2px 4px #03121d}
+.arena-switch b{color:#ffdc97}
+.palace .altar:not(.study){right:5%;width:49%;height:97%;top:0}
+.altar:not(.study) .pedestal{width:70%;left:15%;height:20%;top:64%;box-shadow:0 0 0 2px #ffe4a6,0 5px #83451a,0 9px #dfae57,0 17px 22px #02131dc9,0 0 55px #ffec9c55}
+.altar .pet-title{
+  bottom:1.8%;gap:10px;background:#04232dd9;border-color:#edca8396;
+  padding:10px 20px;font-size:17px;border-radius:40px;
+  box-shadow:0 5px 17px #04131885;
+}
+.altar .pet-title span{display:flex;gap:2px}
+.palace .palace-panel,.palace .exit-lobby section{background:linear-gradient(132deg,#0e303aeb,#03131def);border-color:#d2bb8e8f;box-shadow:inset 0 1px #ffeba845,0 12px 44px #04182177;backdrop-filter:blur(14px);border-radius:15px}
+.palace .kennel button,.palace .places button,.palace .rewards button{border-radius:9px;border-color:#91c4c037}
+.palace :is(.kennel,.places) button[aria-pressed=true]{border-color:#fbd693;background:linear-gradient(115deg,#8a4621,#533425)}
+.palace>footer{min-height:67px;gap:12px}
+.traveller,.pass-link{display:flex;align-items:center;gap:13px}
+.traveller strong{font:600 16px var(--font-display)}
+.palace .pass-link{gap:14px;font-size:14px}
+.pass-link b{margin-left:8px;color:#ffd481}
+.palace .pass-link i{margin:0}
+.palace .pass-link progress{width:min(17vw,250px);height:7px;border:0;border-radius:5px;overflow:hidden}
+.pass-link progress::-webkit-progress-bar{background:#607d823d}
+.pass-link progress::-webkit-progress-value{background:linear-gradient(90deg,#ac6e30,#ffe793)}
+.fireflies{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.fireflies i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9aa;box-shadow:0 0 9px 2px #ffc75999;animation:lantern-float 9s infinite ease-in-out}
+@keyframes lantern-float{0%,100%{transform:translate(0,16px);opacity:0}45%{opacity:.98}90%{transform:translate(27px,-54px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fireflies{display:none}}
+@media(max-width:1180px){
+ .palace>header,.palace>footer{padding:0 2%;gap:4px;min-height:59px}
+ .palace>header nav{gap:2px}
+ .palace>header .sun-mark{width:35px;margin-right:4px}
+ .palace>header .temple,.palace>header button[title]{padding:7px;font-size:12px}
+ .palace>header nav button{padding:0 6px;gap:4px}
+ .palace-home .season-stamp{font-size:10px;gap:10px}
+}
+@media(max-width:990px){
+ .palace>header .sun-mark,.palace>header .purse,.palace>header nav button svg{display:none}
+ .palace .palace-home{width:42vw;margin-left:0}
+}
+@media(max-height:620px) and (min-width:741px){
+ .palace>header,.palace>footer{min-height:47px}
+ .palace-home h1{margin:10px 0 16px;font-size:clamp(29px,6vh,40px)}
+ .palace-actions button{padding:8px}
+ .palace-actions button:first-child{padding:10px 6%}
+ .palace-actions{gap:7px;margin-bottom:0}
+ .palace-home .arena-switch{margin:0}
+}
+@media(max-width:740px){
+ .palace>header{justify-content:space-between;gap:0;padding:4px 10px 0;min-height:84px}
+ .palace>header .sun-mark,.palace>header .purse{display:flex}
+ .palace>header .sun-mark{width:30px}
+ .palace>header nav{width:100%;order:1;overflow-x:auto;flex-wrap:nowrap;height:40px;scrollbar-width:none}
+ .palace>header nav button{font-size:11px;flex:1;justify-content:center;padding:0 4px}
+ .palace-wrap{padding:8px 14px;justify-content:center}
+ .palace .altar:not(.study){position:relative;right:auto;width:100%;height:clamp(197px,34vh,340px);flex:none;margin-bottom:26px}
+ .altar:not(.study) .pedestal{width:54%;left:23%}
+ .altar .pet-title{bottom:-19px;font-size:13px;padding:6px 12px}
+ .palace .palace-home{width:min(100%,390px);text-align:center}
+ .palace-home .season-stamp{justify-content:center;font-size:9px}
+ .season-stamp:after{display:none}
+ .palace-home h1{font-size:clamp(25px,7.4vw,33px);margin:10px 0 18px}
+ .palace-home h1 b{margin:auto}
+ .palace-actions button{padding:10px 4px}
+ .palace-actions button:first-child{padding:12px 22px}
+ .palace-home .arena-switch{margin:0}
+ .palace>footer{min-height:51px;justify-content:center}
+ .palace .pass-link{font-size:12px;padding:6px 3px;gap:6px}
+ .palace .traveller{display:none}
+ .palace-panel .passActions button{white-space:normal}
+}
+.palace .test-flight {
+  position:absolute;right:5%;bottom:1%;border:1px solid #f2ce85;
+  background:#07212ee6;box-shadow:0 3px 14px #01131b88;
+  border-radius:20px;padding:8px 16px;color:#ffe7b5;gap:7px
+}
+.palace .test-flight[aria-pressed=true]{background:#8b341b}
+@media(max-width:1050px){.palace .test-flight{right:0;padding:6px 10px;font-size:12px}}

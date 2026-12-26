@@ -7,7 +7,7 @@ import {gilding} from './Gilding';
 type Style = 'wing'|'wave'|'sun'|'bloom'|'flame';
 export const regalia:Record<PetId,[Style,string,string,string]>={
   nghe:['sun','#00bfb3','#8fffea','Nhật ấn trấn môn'],
-  ly:['flame','#df4322','#ffdf61','Long hỏa vân thiên'],
+  ly:['flame','#df4322','#ffdf61','Đế Long triều Lý'],
   phuong:['wing','#e12529','#ffab32','Phượng vũ trùng sinh'],
   quy:['sun','#018878','#76fce6','Huyền giáp thần quang'],
   lac:['wing','#009e9f','#ffce4c','Lạc vũ mặt trời'],

@@ -1,10 +1,11 @@
 import {CourtStudy} from './ArenaScene';
 import {courtTitle} from './CourtEvolution';
 import {regalia} from './Ascension';
+import type {Group} from 'three';
 import {useState,useRef} from 'react';
 import {Canvas,useFrame} from '@react-three/fiber';
 import {OrbitControls} from '@react-three/drei';
-import {Castle,Gem,PawPrint,Map,Flag,Swords,BookOpen,FlaskConical,ChevronRight,Check,Lock,Box} from 'lucide-react';
+import {Castle,Gem,PawPrint,Map,Flag,Swords,BookOpen,FlaskConical,ChevronRight,Check,Lock,Box,Star,Coins,ChevronsRight,Trophy,Wind} from 'lucide-react';
 import {courts} from './Courts';
 import {Companion} from './Nghe';
 import {DongSon} from './DongSon';
@@ -14,32 +15,57 @@ import {tracks,guides} from '../data/festival';
 import {passEssence,maxForm,claim,ascend,readSeason,rank,level as passLevel,cost,save,gates,unlocked,openCourt,courtGate,title} from '../data/season';
 import type {GameMode} from '../engine/types';
 import './palace.css';
+import './lobby.css';
 const tabs=['Sảnh Hội Làng','Linh thú','Sàn đấu','Battle Pass','Đội hình'];
 const icons=[Castle,PawPrint,Map,Flag,BookOpen];
 const modes = [
-  ['waves','Đấu thường','Bạn và 5 đối thủ máy',Swords],
+  ['waves','Đấu thường','6 người · 5 đối thủ máy',Swords],
   ['story','Cốt truyện','Sơn Thủy Tranh Hùng · 12 vòng',BookOpen],
   ['sandbox','Thử chiêu','Tự xếp đội, thử trang bị',FlaskConical],
 ] as const;
 const scenery=['Đào nở bên bến sông','Núi đá, mây và rừng tre','Thuyền chài và cờ hội','Tháp nỏ và thành đất','Đèn son bên điện thờ','Ngọ Môn lung linh về đêm','Sàn thử nghiệm · Cầu son và đầm sen','Cây đa, mái đình và trống đồng','Núi và thác mây','Sắc xuân ngày hội','Sông trăng và đèn hoa đăng','Cột đá và mây cuộn'];
-function Shrine({pet,level}:{pet:PetId;level:number}) {
- const demo=useRef({time:0,step:0});
- useFrame((_,dt)=>{demo.current.step=Math.min(.08,dt);demo.current.time=(demo.current.time+demo.current.step)%8},-1);
+function Shrine({pet,level,flying}:{pet:PetId;level:number;flying:boolean}) {
+ const royal=pet==='ly'&&level===3;
+ const mount=useRef<Group>(null!);
+ const demo=useRef({time:0,step:0,flying:false,blend:0});
+ useFrame((_,dt)=>{
+   const state=demo.current;
+   state.step=Math.min(.08,dt);
+   state.time=(state.time+state.step)%8;
+   state.flying=royal&&flying;
+   state.blend+=(Number(state.flying)-state.blend)*(1-Math.exp(-4*state.step));
+   const f=royal?state.blend:0;
+   mount.current.position.set(-.52*f,royal?-.91+.53*f:-.82,0);
+   mount.current.rotation.y=royal?.12-1.39*f:-.42;
+   mount.current.scale.setScalar(royal?.655-.334*f:(['cao','ly','phuong','lac'].includes(pet)?.78:.96)*(1-.036*(level-1)));
+ },-1);
  return <>
   <hemisphereLight args={['#fff8e8','#ab9291',1.9]}/>
   <directionalLight position={[3,5,4]} intensity={2.3}/>
   <directionalLight position={[-4,3,-3]} color="#ffdb8c" intensity={3}/>
-  <group scale={(['cao','ly','phuong','lac'].includes(pet)?.78:.96)*(1-.036*(level-1))} position={[0,-.82,0]} rotation={[0,-.42,0]}>
+  <group ref={mount}>
    <Companion key={pet} pet={pet} level={level} prize={null} portrait demo={demo.current}/>
   </group>
   <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={1.14} maxPolarAngle={1.48}/>
  </>;
 }
 export function Palace({start}:{start:(mode:GameMode)=>void}) {
- const [preview,inspect]=useState<number>();
- const [page,navigate]=useState(0), [pet,select]=useState(savedPet),[season,set]=useState(readSeason);
+ const dragonLink=location.hash==='#rong-ly';
+ const [preview,setPreview]=useState<number|undefined>(dragonLink?3:undefined);
+ const [page,navigate]=useState(dragonLink?1:0), [pet,select]=useState<PetId>(dragonLink?'ly':savedPet),[season,set]=useState(readSeason);
+ const [flight,fly]=useState(false);
+ function inspect(form:number|undefined){
+   fly(false);
+   setPreview(form);
+ }
  const [court,choose]=useState(()=>{const n=Number(localStorage.getItem('court')??7);return courts[n]&&openCourt(season,n)?n:7});
- function go(i:number){inspect(undefined);navigate(i)}
+ function go(i:number){
+   if(location.hash==='#rong-ly'){
+     history.replaceState(null,'',location.pathname+location.search);
+     select(savedPet());
+   }
+   inspect(undefined);navigate(i)
+ }
  const [gallery,show]=useState(false);
  const level=rank(season,pet), count=season.essence, tier=passLevel(season);
  const dayIndex=Math.floor((Date.now()-season.start)/86400000),daily=season.day===dayIndex?season.daily:0,weekly=season.week===Math.floor(dayIndex/7)&&season.weekly;
@@ -54,32 +80,39 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
    }}>Tiến hóa dạng {owned+1} · {price} Tinh Hoa</button>;
  const [pending,confirm]=useState<GameMode>();
  const ready=tier-season.claimed.length;
- return <main className="palace">
-  <header><nav>{tabs.map((label,i)=>{const Icon=icons[i];return <button key={i} aria-pressed={page===i} onClick={()=>go(i)}>
+ return <main className="palace" data-tab={page}>
+  <div className="fireflies" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:(i*37%97)+'%',top:(28+i*23%63)+'%',animationDelay:-i*.79+'s'}}/>)}</div>
+  <header>
+    <button className="sun-mark" aria-label="Về sảnh" onClick={()=>go(0)}><DongSon/></button>
+    <nav>{tabs.map((label,i)=>{const Icon=icons[i];return <button key={i} aria-pressed={page===i} onClick={()=>go(i)}>
     <Icon size={18}/>{label}{i===3&&ready>0&&<em>{ready}</em>}</button>})}</nav>
-    <button onClick={()=>show(true)}><Box size={18}/>Điện Thần Việt</button>
+    <button className="temple" onClick={()=>show(true)}><Box size={18}/>Điện Thần Việt</button>
+    <button className="purse" onClick={()=>go(1)} title="Xu Hội Làng"><Coins size={17}/>{season.coins.toLocaleString('vi-VN')}</button>
     <button onClick={()=>go(3)} title="Tinh Hoa"><Gem size={17}/>{count} Tinh Hoa</button>
   </header>
   <div className="palace-wrap">
   {page<3 && <div className={page===0?"altar":"altar study"}>
     {!arena&&<div className="pedestal"><DongSon/></div>}
     {!gallery&&<Canvas camera={{position:[0,1,3.8],fov:36}} dpr={[1,1.5]} gl={{alpha:true,antialias:true}}>
-      {arena?<CourtStudy id={court} grade={visible}/>:<Shrine pet={pet} level={visible}/>}
+      {arena?<CourtStudy id={court} grade={visible}/>:<Shrine pet={pet} level={visible} flying={flight}/>}
     </Canvas>}
+    {page===1&&pet==='ly'&&visible===3&&<button className="test-flight" aria-pressed={flight} onClick={()=>fly(!flight)}>
+      <Wind size={18}/>{flight?'Thu mình':'Bay thử'}
+    </button>}
     {page>0?<div className="form-view">
       <small>{visible>owned?'XEM THỬ':visible===owned?'ĐANG DÙNG':'ĐÃ MỞ'} · DẠNG {visible}</small>
       <strong>{labels[visible-1]}</strong>
       <div>{labels.map((name,i)=><button key={name} aria-label={'Xem dạng '+(i+1)} aria-pressed={visible===i+1}
         onClick={()=>inspect(i+1)}>{i+1}{i>=owned?<Lock size={12}/>:<Check size={13}/>}</button>)}</div>
-    </div>:<button onClick={()=>go(1)} className="pet-title">{pets[pet].name}　{'★'.repeat(level)} <ChevronRight size={15}/></button>}
+    </div>:<button onClick={()=>go(1)} className="pet-title"><PawPrint size={17}/>{pets[pet].name}<span>{Array.from({length:level},(_,i)=><Star key={i} size={14} fill="currentColor"/>)}</span><ChevronRight size={16}/></button>}
   </div>}
   {page===0&&<section className="palace-home">
-    <small>MÙA 01　◆　SƠN THỦY TRANH HÙNG</small>
-    <h1>Truyền Thuyết<br/><b>Sơn Thủy</b></h1>
+    <small className="season-stamp"><b>MÙA 01</b><span>Sơn Thủy Tranh Hùng</span></small>
+    <h1><span>Truyền Thuyết</span><b>Sơn Thủy</b></h1>
     <div className="palace-actions">{modes.map(([id,label,desc,Icon])=>
-      <button key={id} onClick={()=>confirm(id)}><Icon size={26}/><span>{label}<i>{desc}</i></span><ChevronRight/></button>)}</div>
+      <button key={id} onClick={()=>confirm(id)} title={desc}><Icon size={26}/><span>{label}{id==='waves'&&<i>{desc}</i>}</span>{id==='waves'&&<ChevronsRight size={27}/>}</button>)}</div>
     {document.querySelector('meta[name="duel-server"]')&&<button onClick={()=>{location.hash="duel";location.reload()}}>⚔　Đấu đôi 1v1</button>}
-    <button onClick={()=>go(2)}><Map size={16}/>{courts[court].name} · Đổi sàn</button>
+    <button className="arena-switch" onClick={()=>go(2)}><Map size={18}/>Sàn đấu <b>{courts[court].name}</b><ChevronRight size={15}/></button>
   </section>}
   {pending&&<div className="exit-lobby"><section><h2>{modes.find(m=>m[0]===pending)?.[1]}</h2>
     <p>{pets[pet].name} · Dạng {level}　◆　{courts[court].name} · Dạng {grade}</p>
@@ -92,7 +125,7 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
       <button key={id} disabled={!unlocked(season,id)} aria-pressed={pet===id} onClick={()=>{inspect(undefined);select(id);localStorage.setItem('than-thu',id)}}>
        <img src={pets[id].portrait} alt=""/><span>{pets[id].name}<i>{unlocked(season,id)?'★'.repeat(rank(season,id)):gates[id]?'Pass '+gates[id]:id==='dua'?'Thắng cả hai phe':id==='vang'?'Rương mùa':'Cửa hàng xu'}</i></span>
       </button>)}</div>
-    <p>{pets[pet].note} · {count} Tinh Hoa · {season.coins} xu</p>
+    <p>{pet==='ly'&&visible===3?'Thân rồng cuộn mây, mào lửa, râu dài và miệng ngậm ngọc':pets[pet].note} · {count} Tinh Hoa · {season.coins} xu</p>
     <div className="passActions">
     {upgrade}
     {(['banh','rua'] as PetId[]).filter(id=>!unlocked(season,id)).map(id=><button key={id} disabled={season.coins<500}
@@ -135,8 +168,12 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
     </details>)}</div>
     <button onClick={()=>show(true)}>Xem tướng 3D <ChevronRight size={16}/></button></section>}
   </div>
-  <footer><div><strong>{title(season)}</strong><i>{season.wins} thắng · {season.rounds} vòng · Lưu trên thiết bị</i></div>
-    <button onClick={()=>go(3)}>Mốc {tier}/50　·　{season.xp} XP <progress max={100} value={tier===50?100:season.xp%100}/>{ready>0&&<em>{ready} quà</em>}</button>
+  <footer>
+    <div className="traveller"><Trophy size={20}/><div><strong>{title(season)}</strong><i>{season.wins} thắng · {season.rounds} vòng</i></div></div>
+    <button className="pass-link" onClick={()=>go(3)}><Flag size={19}/><span>Battle Pass <b>{tier}/50</b></span>
+      <progress max={100} value={tier===50?100:season.xp%100}/><i>{tier===50?'Tối đa':season.xp%100+' / 100 XP'}</i>
+      {ready>0&&<em>{ready} quà</em>}<ChevronRight size={16}/>
+    </button>
   </footer>
   {gallery&&<ModelShowcaseModal open onClose={()=>show(false)}/>}
  </main>

@@ -1,3 +1,4 @@
+import {sovereign} from './LySovereign';
 import {Ascension,useRegalia,regalia} from './Ascension';
 import {rank,readSeason} from '../data/season';
 import { petDance } from './PetDance';
@@ -554,7 +555,7 @@ export function Companion({
   portrait?: boolean;
   level?: number;
   won?: boolean;
-  demo?: { time: number; step: number };
+  demo?: { time: number; step: number; flying?: boolean };
 }) {
   const pet=bases[skin]??skin;
   const bird = pet === 'phuong' || pet === 'lac',
@@ -564,8 +565,11 @@ export function Companion({
     turtle = pet === 'quy';
 
   const grade = useMemo(()=>level ?? rank(readSeason(),skin),[level,skin]);
-  const jewels=useRegalia(skin,grade);
-  const geo = useMemo(() => sculpt(pet,skin,grade), [pet,skin,grade]);
+  const royal=skin==='ly'&&grade===3;
+  const jewels=useRegalia(skin,royal?1:grade);
+  const geo = useMemo(() => royal?sovereign():sculpt(pet,skin,grade), [pet,skin,grade,royal]);
+  const tendril='whisker' in geo && geo.whisker instanceof T.BufferGeometry ? geo.whisker : null;
+  useEffect(()=>()=>{geo.body.dispose();geo.tail.dispose();geo.foot.dispose();geo.head.dispose();tendril?.dispose()},[geo,tendril]);
   const dance = useMemo(() => petDance(pet, geo.tail), [geo, pet]);
   const fx = useRef<T.InstancedMesh>(null!);
   const victory = useRef<number | null>(null);
@@ -733,14 +737,15 @@ export function Companion({
       dance.animate(t, elapsed, moving, body.current, head.current, tail.current, legs.current, fx.current);
     if (geo.fly) {
       geo.fly(
-        demo?.step ?? (portrait ? 0 : Math.min(delta, 0.1)),
+        demo?.step ?? (portrait && !royal ? 0 : Math.min(delta, 0.1)),
         body.current.rotation.y,
-        moving,
+        moving || !!demo?.flying,
         head.current,
         tail.current,
         legs.current,
       );
-      pose();
+      if(royal && demo?.flying) fx.current.visible=false;
+      else pose();
       return;
     }
     head.current.rotation.z = 0.075 * Math.cos(t * 2);
@@ -770,7 +775,7 @@ export function Companion({
         <circleGeometry args={[0.51, 18]} />
         <meshBasicMaterial transparent opacity={0.33} color="#172134" depthWrite={false} />
       </mesh>
-      <group ref={body} scale={0.88+(grade-1)*0.045}>
+      <group ref={body} scale={royal ? (demo ? .93 : .54) : 0.88+(grade-1)*0.045}>
         {jewels && <Ascension model={jewels}/>}
         <mesh geometry={geo.body} material={mat} />
         <mesh
@@ -790,6 +795,8 @@ export function Companion({
           }
           material={mat}
         >
+          {tendril&&[-1,1].map(s=><mesh key={s} geometry={tendril} material={mat}
+            position={[s*.21,-.014,.713]} scale-x={s}/>)}
           {jewels&&<mesh geometry={jewels.crown} material={mat}/>}
           {pet === 'ngua' && sparks}
         </mesh>

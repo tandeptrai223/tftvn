@@ -17,6 +17,8 @@ Mở tệp HTML độc lập bằng Chrome hoặc Edge có WebGL 2. Chọn **Đi
 
 Nhận 100 Tinh Hoa ở mỗi cấp Battle Pass miễn phí, cộng thêm thưởng của từng mốc. Mốc 45 cần chọn một trong hai linh thú. Trên cùng trình duyệt và địa chỉ, bản lưu Hội Làng cũ chuyển Linh Thạch sang Tinh Hoa 1 đổi 1 và cộng bù 100 cho mỗi cấp đã nhận. Các cấp 4 và 5 trở về dạng 3 và hoàn lại chi phí hai bước vượt mức đã mua.
 
+Mở `/#rong-ly` để xem thử **Đế Long triều Lý**. Kéo để xoay, chọn **Bay thử** để xem chuyển động hoặc **Thu mình** để rồng cuộn lại. Xem thử không trừ Tinh Hoa và không tự thay linh thú đã trang bị.
+
 ## Đấu 1v1 trên cùng máy
 
 Dùng Node.js 22.12 trở lên và npm tại thư mục có package.json. Cài phụ thuộc lần đầu cần truy cập kho npm.
@@ -48,5 +50,9 @@ python3 tests/browser_evolution.py /path/to/chromium http://127.0.0.1:5173/ ../q
 python3 tests/browser_duel.py /path/to/chromium ../qa
 python3 tests/browser_perf.py --base http://127.0.0.1:5173 --chromium /path/to/chromium --repeat 2 --out ../perf
 ```
+
+### Chân dung Hội Làng
+
+Khi Vite đang chạy, dùng `python3 scripts/portraits.py /path/to/chromium http://127.0.0.1:5173 ../chan-dung.jpg` để kiểm tra ảnh 30 tướng mới. Thêm `--write` để kết xuất lại 30 tệp JPEG 500 × 300 trong `public/assets/toon`. Các ảnh sử dụng mô hình trong trận và cấu hình khung hình tại `scripts/portraits.js`. Ảnh linh thú nằm riêng để tránh ghi đè.
 
 Xem chi tiết thay đổi, số liệu và giới hạn trong [báo cáo 1.1.0](CHANGELOG-1.1.0.md). Hai tài liệu HUONG-DAN và KIEM-TRA-TUONG lưu nội dung của phiên bản trước.
