@@ -1763,6 +1763,9 @@ export function stepCombat(
 
   // Age VFX & floating text
   state.vfx = state.vfx.filter((v) => {
+    // Aimed shots are renewed by the attacker each tick. A stun, death or
+    // change to casting cancels the trail without a phantom impact.
+    if (v.aimedShot) return false;
     const previous = v.age;
     if (state.finale && v.kind === 'signature' && v.shooter === state.finale.caster)
       v.age = executionTime(v.hero!, state.finale.age + dt);
@@ -2105,6 +2108,18 @@ export function stepCombat(
       unit.attackTimer -= dt;
       if (unit.attackTimer > 0 && unit.attackTimer <= ATTACK_WINDUP)
         unit.attackAnim = ATTACK_RECOVERY + unit.attackTimer;
+      const aimed = unit.range > 1 && isFestivalHero(unit.heroId);
+      // Keep the existing damage tick. Travel during the forward stroke, with
+      // a stable key so the missile keeps its original weapon socket in flight.
+      const flight = 0.14;
+      if (aimed && unit.attackTimer <= flight) {
+        state.vfx.push({
+          id: 'draw-' + unit.uid, kind: 'projectile', aimedShot: true,
+          hero: unit.heroId, shooter: unit.uid, color: HERO_MAP[unit.heroId].skill.color,
+          x: unit.x, z: unit.z, x2: target.x, z2: target.z,
+          age: flight - Math.max(0, unit.attackTimer), duration: flight,
+        });
+      }
       if (unit.attackTimer <= 0) {
         unit.attackTimer = 1 / attackSpeed(state, unit);
         unit.attackAnim = ATTACK_RECOVERY;
@@ -2186,7 +2201,8 @@ export function stepCombat(
           }
         }
 
-        if (unit.range > 1) {
+        if (aimed) onSfx?.('impact', unit.heroId, target.x);
+        else if (unit.range > 1) {
           state.vfx.push({
             id: nextId('vfx'),
             kind: 'projectile',
@@ -2202,7 +2218,7 @@ export function stepCombat(
           });
         }
         const early = unit.heroId !== 'dai_bang' && HERO_MAP[unit.heroId].cost <= 2;
-        if (unit.range <= 1 || early) {
+        if (unit.range <= 1 || early || aimed) {
           state.vfx.push({
             id: nextId('vfx'),
             kind: 'hit_spark',
@@ -2211,7 +2227,7 @@ export function stepCombat(
             x: target.x,
             z: target.z,
             radius: 0.5,
-            age: unit.range > 1 ? -0.22 : 0,
+            age: unit.range > 1 && !aimed ? -0.22 : 0,
             duration: early ? 0.34 : 0.18,
           });
         }

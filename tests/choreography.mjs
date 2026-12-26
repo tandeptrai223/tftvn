@@ -27,13 +27,20 @@ try {
     a.mana = 0;
     a.attackTimer = 0.25;
     b.attackTimer = 4;
+    let travelled = false;
     let windup = false,
       hit = false;
     for (let i = 0; i < 23; i++) {
       stepCombat(battle, 1 / 60);
+      const missile = battle.vfx.find(v => v.aimedShot && v.shooter === a.uid);
+      if(missile && !a.shots && missile.age>0 && missile.age<missile.duration) travelled=true;
       if (a.attackAnim > 0 && attackPhase(a.attackAnim) < 0.5) windup = true;
       if (attackPhase(a.attackAnim) === 0.5) {
         hit = true;
+        if(isFestivalHero(id) && a.range>1){
+          assert(travelled,id+' must have a wind-up projectile');
+          assert(missile && missile.age===missile.duration,id+' must reach target at hit');
+        }
         if (id !== 'ca_ong') assert.equal(a.shots, 1, id);
         if (a.range > 1)
           assert(

@@ -185,6 +185,7 @@ export interface GroundZone {
 }
 
 export interface VfxEvent {
+  aimedShot?: boolean;
   star?: number;
   shooter?: string;
   hero?: HeroId;
