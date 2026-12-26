@@ -2,7 +2,7 @@ import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 const app = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   appType: 'custom',
 });
@@ -73,7 +73,7 @@ try {
       const a = [],
         b = [];
       for (let j = 0; j < Math.max(5, tier); j++) {
-        const h = pick(H.filter((o) => !a.includes(o) && o.traits.includes(key) === j < tier));
+        const h = pick(H.filter((o) => !a.includes(o) && o.traits.includes(key) === (j < tier)));
         a.push(h);
         const other = pick(H.filter((o) => !b.includes(o) && o.cost === h.cost && !o.traits.includes(key)));
         assert(other, key);
