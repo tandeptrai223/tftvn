@@ -1,7 +1,7 @@
 {
   "name": "truyen-thuyet-son-thuy",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "bake:fx": "node scripts/bake-effects.mjs",
-    "prebuild": "npm run bake:fx"
+    "prebuild": "npm run bake:fx",
+    "duel": "node server/local.mjs",
+    "test": "node scripts/regression.mjs",
+    "balance": "node tests/balance-lab.mjs reports/replay.json 20261225 48",
+    "offline": "npm run build && python3 scripts/offline.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

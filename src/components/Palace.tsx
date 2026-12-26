@@ -60,6 +60,7 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
     <h1>Truyền Thuyết<br/><b>Sơn Thủy</b></h1>
     <div className="palace-actions">{modes.map(([id,label,desc,Icon])=>
       <button key={id} onClick={()=>confirm(id)}><Icon size={26}/><span>{label}<i>{desc}</i></span><ChevronRight/></button>)}</div>
+    {document.querySelector('meta[name="duel-server"]')&&<button onClick={()=>{location.hash="duel";location.reload()}}>⚔　Đấu đôi 1v1</button>}
     <button onClick={()=>go(2)}><Map size={16}/>{courts[court].name} · Đổi sàn</button>
   </section>}
   {pending&&<div className="exit-lobby"><section><h2>{modes.find(m=>m[0]===pending)?.[1]}</h2>

@@ -1,0 +1,173 @@
+.duelHall {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 32%, #175450, #091b23 68%);
+  color: #fff3d4;
+  display: flex;
+  flex-direction: column;
+  font: clamp(12px, 1.1vw, 17px) system-ui;
+}
+.duelHall article {
+  background: #10292d;
+  border: 1px solid #c89854;
+  box-shadow:
+    inset 0 0 0 6px #10292d,
+    inset 0 0 0 7px #7e623c,
+    0 24px 60px #0019;
+  padding: clamp(24px, 4vw, 60px);
+  max-width: min(94%, 490px);
+  margin: auto;
+  text-align: center;
+  line-height: 1.6;
+  overflow: auto;
+}
+.duelHall article h1 {
+  font:
+    700 2.5em Georgia,
+    serif;
+  margin: 0.35em 0;
+}
+.duelHall p,
+.duelHall form {
+  margin: 1.3em 0;
+}
+.duelHall b,
+.duelHall small,
+.duelHall em {
+  color: #ffda85;
+  font-style: normal;
+}
+.duelHall [data-room] {
+  font: 700 2.6em monospace;
+  letter-spacing: 0.22em;
+}
+.duelHall button,
+.duelHall input {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55em 1em;
+  border: 1px solid #c59760;
+  border-radius: 5px;
+  background: #16373c;
+  color: inherit;
+}
+.duelHall button {
+  cursor: pointer;
+}
+.duelHall input {
+  width: 9em;
+  letter-spacing: 0.16em;
+  text-align: center;
+  background: #081f24;
+  margin-right: 6px;
+}
+.duelHall .seal {
+  background: #9a3527;
+  border-color: #e8b15d;
+}
+.duelHall button:hover:enabled {
+  background: #28645e;
+}
+.duelHall button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.duelHall strong[role='status']:not(:empty) {
+  display: block;
+  background: #6b251e;
+  padding: 0.55em;
+  z-index: 4;
+  text-align: center;
+}
+.duelHall article strong:not(:empty) {
+  margin: 1em 0;
+}
+.duelHall header,
+.duelHall section,
+.duelShop,
+.duelShop button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25vw;
+}
+.duelHall header {
+  padding: 6px 1vw;
+  justify-content: space-between;
+  border-bottom: 1px solid #bb8e54;
+}
+.duelHall header b:first-of-type {
+  color: #8de0cf;
+}
+.duelHall header b:last-of-type {
+  color: #ff9880;
+}
+.duelBoard {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.duelBoard strong[role='status'] {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  transform: translateX(-50%);
+}
+.duelHall footer {
+  background: #0c2429;
+  border-top: 1px solid #c59760;
+  padding: 0.5em;
+}
+.duelShop {
+  gap: 0.6vw;
+  margin: 0.4em auto 0;
+  max-width: 1260px;
+}
+.duelShop button {
+  flex: 1;
+  gap: 0.5vw;
+  min-width: 0;
+  padding: 0.25em;
+  text-align: left;
+  line-height: 1.15;
+}
+.duelShop img {
+  width: clamp(32px, 7vh, 70px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 3px;
+}
+@media (max-width: 900px) {
+  .duelHall section span,
+  .duelHall header span {
+    display: none;
+  }
+  .duelHall button {
+    padding: 0.4em;
+  }
+  .duelShop button {
+    font-size: 11px;
+  }
+  .duelHall header,
+  .duelHall section {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 560px) {
+  .duelShop button {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.duelHall .court-rim {
+  position: absolute;
+  inset: 3px;
+}
+.duelHall .courtOptions {
+  position: absolute;
+  bottom: 9%;
+}
+.duelHall .duelShop button {
+  align-self: stretch;
+}
