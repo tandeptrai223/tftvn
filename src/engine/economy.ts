@@ -79,6 +79,7 @@ export function rollShop(
   const available = HERO_LIST.filter((h) => pool[h.id] > 0 && !capped.has(h.id));
   const odds = SHOP_ODDS[Math.min(MAX_LEVEL, Math.max(1, level))];
   const slots: ShopSlot[] = [];
+  const offered = new Map<HeroId,number>();
 
   for (let i = 0; i < count; i++) {
     // Pick cost tier
@@ -109,6 +110,11 @@ export function rollShop(
     }
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     slots.push({ heroId: picked.id, bought: false });
+    // Offers do not reserve the shared pool, but the same shop must not
+    // advertise more copies than are physically available.
+    const shown=(offered.get(picked.id)??0)+1;
+    offered.set(picked.id,shown);
+    if(shown>=pool[picked.id])available.splice(available.indexOf(picked),1);
   }
 
   return slots;

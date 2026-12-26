@@ -22,8 +22,8 @@ export function huntStage(round: number) {
 // Calibrated against each chapter's roster, including its existing star upgrades.
 // Late hunts repeat chapter 11. Taper growth once players reach the level cap.
 function huntScale(stage: number) {
-  if (stage <= 6) return [1, 1, 0.83, 0.98, 1.23, 1.27, 1.35][stage];
-  return 1.35 + 0.7 * (1 - Math.exp(-(stage - 6) / 3));
+  if (stage <= 6) return [1, 1, 0.66, 1.015, 1.23, 1.04, 1.08][stage];
+  return 1.116 + 0.43 * (1 - Math.exp(-(stage - 6) / 3));
 }
 export function tuneHunt(battle: CombatState, round: number) {
   if (round < 1 || !isHunt(round)) return;
@@ -44,11 +44,11 @@ export function tuneHunt(battle: CombatState, round: number) {
       u.maxMana = 1000;
       continue;
     }
-    const scale = u.heroId === 'thuong_luong' ? 0.5 : 0.6;
+    const scale = (u.heroId === 'thuong_luong' ? 0.5 : 0.6) * (round === 3 ? 0.69 : 1);
     if (u.heroId === 'thuong_luong') u.maxMana = Math.ceil(u.maxMana * 1.6);
     u.hp = u.maxHp = Math.round(u.maxHp * scale);
-    u.ad = Math.round(u.ad * 0.55);
-    u.ap = Math.round(u.ap * 0.5);
+    u.ad = Math.round(u.ad * (round===3 ? 0.45 : 0.55));
+    u.ap = Math.round(u.ap * (round===3 ? 0.42 : 0.5));
     u.armor = Math.round(u.armor * 0.6);
     u.mr = Math.round(u.mr * 0.6);
     u.mana = 0;

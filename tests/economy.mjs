@@ -16,10 +16,13 @@ try {
     getRoundIncome,
     battleStreak,
     xpMarks,
-    createInitialPool,
+    createInitialPool,rollShop,
   } = await server.ssrLoadModule('/src/engine/economy.ts');
   const { drawStarter, createInitialLobby } = await server.ssrLoadModule('/src/engine/lobby.ts');
   const pool = createInitialPool();
+  const rare = Object.fromEntries(Object.keys(pool).map(h=>[h,Number(h==="tam")]));
+  assert.equal(rollShop(1,rare).filter(s=>s.heroId==="tam").length,1);
+  assert.equal(rare.tam,1);
   for (const p of createInitialLobby(pool, [drawStarter(pool, 'h')]))
     assert.deepEqual([p.level, p.xp, p.gold], [1, 0, 0]);
   for (const n of [1, 2]) assert.deepEqual(SHOP_ODDS[n], [100, 0, 0, 0, 0]);
@@ -37,7 +40,8 @@ try {
   assert.equal(XP_PER_PURCHASE, 4);
   assert.deepEqual(gainXP(level, xp, XP_PER_PURCHASE), { level: 4, xp: 0 });
   assert.deepEqual(gainXP(3, 4, 4), { level: 4, xp: 2 });
-  assert.deepEqual(gainXP(8, 74, 24), { level: 9, xp: 0 });
+  assert.deepEqual(gainXP(8, 74, 24), { level: 9, xp: 22 });
+  assert.deepEqual(gainXP(9, 94, 24), { level: 10, xp: 0 });
   assert.deepEqual(xpMarks(0), []);
   assert.deepEqual(xpMarks(6), [4]);
   assert.deepEqual(xpMarks(10), [4, 8]);

@@ -938,7 +938,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   const handleBuyShopSlot = (index: number) => {
     if (!trading) return;
     const slot = shop[index];
-    if (!slot || !slot.heroId || slot.bought) return;
+    if (!slot || !slot.heroId || slot.bought || pool[slot.heroId] <= 0) return;
     const def = HERO_MAP[slot.heroId];
     if (gold < def.cost) return;
 

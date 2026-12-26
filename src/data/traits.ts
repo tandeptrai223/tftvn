@@ -147,7 +147,7 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
     "tiers": [
       {
         "count": 2,
-        "text": "Tướng Thủy Cung đầu trận lướt qua hàng trước địch, +40% tốc độ đánh trong 4 giây sau khi lướt; đòn đầu tiên làm chậm 50% trong 2,5 giây."
+        "text": "Tướng Thủy Cung đầu trận lướt qua hàng trước địch, +48% tốc độ đánh trong 4 giây sau khi lướt; đòn đầu tiên làm chậm 50% trong 2,5 giây."
       },
       {
         "count": 4,
@@ -168,11 +168,11 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
     "tiers": [
       {
         "count": 4,
-        "text": "Tướng Hội Làng +180 máu; dưới 50% máu tăng 16% tốc độ đánh."
+        "text": "Tướng Hội Làng +145 máu; dưới 50% máu tăng 16% tốc độ đánh."
       },
       {
         "count": 6,
-        "text": "+360 máu; dưới 50% máu tăng 30% tốc độ đánh."
+        "text": "+330 máu; dưới 50% máu tăng 30% tốc độ đánh."
       },
       {
         "count": 8,
@@ -331,7 +331,7 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
     "tiers": [
       {
         "count": 2,
-        "text": "Thích Khách đầu trận lướt ra hàng sau địch, +35% sát thương chí mạng."
+        "text": "Thích Khách đầu trận lướt ra hàng sau địch, +30% tỉ lệ chí mạng và +35% sát thương chí mạng."
       }
     ]
   },
@@ -346,7 +346,7 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
     "tiers": [
       {
         "count": 2,
-        "text": "Cung Thủ +20% tốc độ đánh, mỗi giây giao tranh +4% nữa (tối đa cộng thêm +32%)."
+        "text": "Cung Thủ +8% tốc độ đánh, mỗi giây giao tranh +2% nữa (tối đa cộng thêm +16%)."
       }
     ]
   },

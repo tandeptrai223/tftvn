@@ -1,0 +1,605 @@
+{
+  "seed": 20261225,
+  "N": 48,
+  "battles": 7680,
+  "meanSeconds": 29.55372395833298,
+  "timeout": 658,
+  "heroes": {
+    "kim_quy": {
+      "cost": 1,
+      "wins": 46,
+      "games": 96
+    },
+    "thach_sanh": {
+      "cost": 1,
+      "wins": 41,
+      "games": 96
+    },
+    "tam": {
+      "cost": 1,
+      "wins": 49,
+      "games": 96
+    },
+    "tao_quan": {
+      "cost": 1,
+      "wins": 60,
+      "games": 96
+    },
+    "tho_dia": {
+      "cost": 1,
+      "wins": 37,
+      "games": 96
+    },
+    "da_trang": {
+      "cost": 1,
+      "wins": 58,
+      "games": 96
+    },
+    "ngu_tinh": {
+      "cost": 1,
+      "wins": 48,
+      "games": 96
+    },
+    "au_co": {
+      "cost": 2,
+      "wins": 63,
+      "games": 96
+    },
+    "lac_long_quan": {
+      "cost": 2,
+      "wins": 68,
+      "games": 96
+    },
+    "mai_an_tiem": {
+      "cost": 2,
+      "wins": 48,
+      "games": 96
+    },
+    "my_chau": {
+      "cost": 2,
+      "wins": 36,
+      "games": 96
+    },
+    "trong_thuy": {
+      "cost": 2,
+      "wins": 47,
+      "games": 96
+    },
+    "chu_dong_tu": {
+      "cost": 2,
+      "wins": 65,
+      "games": 96
+    },
+    "tien_dung": {
+      "cost": 2,
+      "wins": 47,
+      "games": 96
+    },
+    "tinh_ve": {
+      "cost": 3,
+      "wins": 56,
+      "games": 96
+    },
+    "an_duong_vuong": {
+      "cost": 3,
+      "wins": 73,
+      "games": 96
+    },
+    "cao_lo": {
+      "cost": 3,
+      "wins": 45,
+      "games": 96
+    },
+    "ha_ba": {
+      "cost": 3,
+      "wins": 40,
+      "games": 96
+    },
+    "thuong_luong": {
+      "cost": 3,
+      "wins": 64,
+      "games": 96
+    },
+    "ho_tinh": {
+      "cost": 3,
+      "wins": 34,
+      "games": 96
+    },
+    "mau_thoai": {
+      "cost": 3,
+      "wins": 31,
+      "games": 96
+    },
+    "ca_ong": {
+      "cost": 4,
+      "wins": 25,
+      "games": 96
+    },
+    "thanh_giong": {
+      "cost": 4,
+      "wins": 45,
+      "games": 96
+    },
+    "mau_thuong_ngan": {
+      "cost": 4,
+      "wins": 66,
+      "games": 96
+    },
+    "long_vuong": {
+      "cost": 4,
+      "wins": 41,
+      "games": 96
+    },
+    "chan_tinh": {
+      "cost": 4,
+      "wins": 62,
+      "games": 96
+    },
+    "son_tinh": {
+      "cost": 5,
+      "wins": 29,
+      "games": 96
+    },
+    "thuy_tinh": {
+      "cost": 5,
+      "wins": 64,
+      "games": 96
+    },
+    "mau_thuong_thien": {
+      "cost": 5,
+      "wins": 18,
+      "games": 96
+    },
+    "lieu_hanh": {
+      "cost": 5,
+      "wins": 66,
+      "games": 96
+    },
+    "ong_ba_bi": {
+      "cost": 1,
+      "wins": 45,
+      "games": 96
+    },
+    "so_dua": {
+      "cost": 1,
+      "wins": 66,
+      "games": 96
+    },
+    "chu_teu": {
+      "cost": 1,
+      "wins": 75,
+      "games": 96
+    },
+    "banh_chung_banh_giay": {
+      "cost": 1,
+      "wins": 25,
+      "games": 96
+    },
+    "chang_ngoc_may_man": {
+      "cost": 1,
+      "wins": 32,
+      "games": 96
+    },
+    "thang_bom": {
+      "cost": 1,
+      "wins": 38,
+      "games": 96
+    },
+    "co_tien_oc": {
+      "cost": 2,
+      "wins": 60,
+      "games": 96
+    },
+    "cay_tre_tram_dot": {
+      "cost": 2,
+      "wins": 53,
+      "games": 96
+    },
+    "coc_kien_troi": {
+      "cost": 2,
+      "wins": 34,
+      "games": 96
+    },
+    "nghe_da": {
+      "cost": 2,
+      "wins": 44,
+      "games": 96
+    },
+    "ngua_chin_hong_mao": {
+      "cost": 2,
+      "wins": 37,
+      "games": 96
+    },
+    "ong_but": {
+      "cost": 2,
+      "wins": 38,
+      "games": 96
+    },
+    "than_tai": {
+      "cost": 2,
+      "wins": 45,
+      "games": 96
+    },
+    "chu_cuoi": {
+      "cost": 3,
+      "wins": 73,
+      "games": 96
+    },
+    "ong_to_ba_nguyet": {
+      "cost": 3,
+      "wins": 40,
+      "games": 96
+    },
+    "ca_chep_hoa_rong": {
+      "cost": 3,
+      "wins": 36,
+      "games": 96
+    },
+    "chim_than_an_khe": {
+      "cost": 3,
+      "wins": 48,
+      "games": 96
+    },
+    "ma_da": {
+      "cost": 3,
+      "wins": 36,
+      "games": 96
+    },
+    "ga_chin_cua": {
+      "cost": 3,
+      "wins": 49,
+      "games": 96
+    },
+    "chuc_nu": {
+      "cost": 3,
+      "wins": 49,
+      "games": 96
+    },
+    "phap_van": {
+      "cost": 4,
+      "wins": 40,
+      "games": 96
+    },
+    "phap_loi": {
+      "cost": 4,
+      "wins": 57,
+      "games": 96
+    },
+    "ho_phap": {
+      "cost": 4,
+      "wins": 25,
+      "games": 96
+    },
+    "trau_vang_ho_tay": {
+      "cost": 4,
+      "wins": 63,
+      "games": 96
+    },
+    "hon_truong_ba": {
+      "cost": 4,
+      "wins": 29,
+      "games": 96
+    },
+    "bach_ke_tinh": {
+      "cost": 4,
+      "wins": 64,
+      "games": 96
+    },
+    "chim_lac": {
+      "cost": 5,
+      "wins": 69,
+      "games": 96
+    },
+    "diem_vuong": {
+      "cost": 5,
+      "wins": 28,
+      "games": 96
+    },
+    "ky_lan": {
+      "cost": 5,
+      "wins": 56,
+      "games": 96
+    },
+    "than_tru_troi": {
+      "cost": 5,
+      "wins": 69,
+      "games": 96
+    }
+  },
+  "traits": {
+    "son_thuy": {
+      "tier": 2,
+      "wins": 62,
+      "games": 96
+    },
+    "co_loa": {
+      "tier": 2,
+      "wins": 53,
+      "games": 96
+    },
+    "co_tich": {
+      "tier": 4,
+      "wins": 36,
+      "games": 96
+    },
+    "tu_phu": {
+      "tier": 2,
+      "wins": 53,
+      "games": 96
+    },
+    "tu_bat_tu": {
+      "tier": 2,
+      "wins": 69,
+      "games": 96
+    },
+    "yeu_quai": {
+      "tier": 2,
+      "wins": 70,
+      "games": 96
+    },
+    "thuy_cung": {
+      "tier": 2,
+      "wins": 39,
+      "games": 96
+    },
+    "hoi_lang": {
+      "tier": 4,
+      "wins": 63,
+      "games": 96
+    },
+    "phuc_loc": {
+      "tier": 2,
+      "wins": 40,
+      "games": 96
+    },
+    "nguyet_duyen": {
+      "tier": 2,
+      "wins": 52,
+      "games": 96
+    },
+    "tran_trach": {
+      "tier": 2,
+      "wins": 53,
+      "games": 96
+    },
+    "am_phu": {
+      "tier": 2,
+      "wins": 31,
+      "games": 96
+    },
+    "tu_phap": {
+      "tier": 2,
+      "wins": 62,
+      "games": 96
+    },
+    "ho_ve": {
+      "tier": 2,
+      "wins": 49,
+      "games": 96
+    },
+    "dau_si": {
+      "tier": 2,
+      "wins": 55,
+      "games": 96
+    },
+    "thich_khach": {
+      "tier": 2,
+      "wins": 45,
+      "games": 96
+    },
+    "cung_thu": {
+      "tier": 2,
+      "wins": 78,
+      "games": 96
+    },
+    "thuat_si": {
+      "tier": 2,
+      "wins": 70,
+      "games": 96
+    },
+    "ky_si": {
+      "tier": 2,
+      "wins": 46,
+      "games": 96
+    },
+    "tro_chien": {
+      "tier": 2,
+      "wins": 36,
+      "games": 96
+    }
+  },
+  "shops": {
+    "1": [
+      10000,
+      0,
+      0,
+      0,
+      0
+    ],
+    "2": [
+      10000,
+      0,
+      0,
+      0,
+      0
+    ],
+    "3": [
+      7486,
+      2514,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      5503,
+      2955,
+      1542,
+      0,
+      0
+    ],
+    "5": [
+      4564,
+      3252,
+      1991,
+      193,
+      0
+    ],
+    "6": [
+      2958,
+      4029,
+      2496,
+      517,
+      0
+    ],
+    "7": [
+      1444,
+      2860,
+      3680,
+      1809,
+      207
+    ],
+    "8": [
+      1007,
+      2345,
+      3421,
+      2626,
+      601
+    ],
+    "9": [
+      719,
+      1687,
+      3023,
+      3284,
+      1287
+    ],
+    "10": [
+      454,
+      967,
+      1971,
+      4151,
+      2457
+    ]
+  },
+  "ledger": [
+    {
+      "round": 1,
+      "gold": 2,
+      "level": 2,
+      "xp": 0
+    },
+    {
+      "round": 2,
+      "gold": 5,
+      "level": 3,
+      "xp": 0
+    },
+    {
+      "round": 3,
+      "gold": 9,
+      "level": 3,
+      "xp": 2
+    },
+    {
+      "round": 4,
+      "gold": 16,
+      "level": 3,
+      "xp": 4
+    },
+    {
+      "round": 5,
+      "gold": 23,
+      "level": 4,
+      "xp": 0
+    },
+    {
+      "round": 6,
+      "gold": 31,
+      "level": 4,
+      "xp": 2
+    },
+    {
+      "round": 7,
+      "gold": 31,
+      "level": 4,
+      "xp": 2
+    },
+    {
+      "round": 8,
+      "gold": 40,
+      "level": 4,
+      "xp": 4
+    },
+    {
+      "round": 9,
+      "gold": 50,
+      "level": 4,
+      "xp": 6
+    },
+    {
+      "round": 10,
+      "gold": 60,
+      "level": 4,
+      "xp": 8
+    },
+    {
+      "round": 11,
+      "gold": 71,
+      "level": 5,
+      "xp": 0
+    },
+    {
+      "round": 12,
+      "gold": 82,
+      "level": 5,
+      "xp": 2
+    },
+    {
+      "round": 13,
+      "gold": 93,
+      "level": 5,
+      "xp": 4
+    },
+    {
+      "round": 14,
+      "gold": 93,
+      "level": 5,
+      "xp": 4
+    },
+    {
+      "round": 15,
+      "gold": 104,
+      "level": 5,
+      "xp": 6
+    },
+    {
+      "round": 16,
+      "gold": 115,
+      "level": 5,
+      "xp": 8
+    },
+    {
+      "round": 17,
+      "gold": 125,
+      "level": 5,
+      "xp": 10
+    },
+    {
+      "round": 18,
+      "gold": 136,
+      "level": 5,
+      "xp": 12
+    },
+    {
+      "round": 19,
+      "gold": 147,
+      "level": 5,
+      "xp": 14
+    },
+    {
+      "round": 20,
+      "gold": 158,
+      "level": 5,
+      "xp": 16
+    }
+  ]
+}

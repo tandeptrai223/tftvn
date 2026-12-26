@@ -644,7 +644,7 @@ function openBattle(s: CombatState) {
   }
   for (const u of s.units) {
     u.front=u.row===(u.team==='player'?4:3);
-    const hp=({4:180,6:360,8:600} as Record<number,number>)[own(s,u,'hoi_lang')]??0;
+    const hp=({4:145,6:330,8:600} as Record<number,number>)[own(s,u,'hoi_lang')]??0;
     u.hp+=hp;u.maxHp+=hp;
     const guard = own(s, u, 'ho_ve'),
       blessing = tier(s, u, 'tu_phu'),
@@ -723,8 +723,8 @@ function updateTraits(s: CombatState, u: CombatUnit, dt: number) {
 }
 function extraSpeed(s: CombatState, u: CombatUnit) {
   let bonus = u.sonThuyShieldActive && u.shield > 0 && own(s, u, 'son_thuy') >= 4 ? 0.25 : 0;
-  if (own(s, u, 'cung_thu')) bonus += 0.2 + Math.min(0.32, 0.04 * Math.floor(s.elapsed));
-  if ((u.surfUntil ?? 0) > s.elapsed) bonus += 0.4 + (core(s, u, 11) ? 0.3 : 0);
+  if (own(s, u, 'cung_thu')) bonus += 0.08 + Math.min(0.16, 0.02 * Math.floor(s.elapsed));
+  if ((u.surfUntil ?? 0) > s.elapsed) bonus += 0.48 + (core(s, u, 11) ? 0.3 : 0);
   if (has(u, 'yeu_quai') && u.hp < u.maxHp * 0.7)
     bonus += [0,0,.6,0,1.05][own(s,u,'yeu_quai')] + (core(s, u, 13) ? 0.2 : 0);
   if ((u.heaven ?? 0) > s.elapsed && u.heroId === 'thanh_giong') bonus += 0.32;
@@ -2271,7 +2271,7 @@ export function effectiveDrain(s: CombatState, u: CombatUnit) {
   );
 }
 export function critChance(s: CombatState, u: CombatUnit) {
-  return (u.crit ?? 0) + (own(s, u, 'thich_khach') ? 0.25 : 0);
+  return (u.crit ?? 0) + (own(s, u, 'thich_khach') ? 0.30 : 0);
 }
 export function attackSpeed(s: CombatState, u: CombatUnit) {
   return Math.max(
