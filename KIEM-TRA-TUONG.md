@@ -25,3 +25,16 @@ Chạy node tests/metrics.mjs với 18 tướng đầu tiên trong regalia, mộ
 Motion.ts điều khiển bước chân và tư thế của từng tướng hình người. Spirits.tsx xử lý linh vật và ngựa. Mốc contact trong actionTime.ts đồng bộ tư thế, ánh sáng ở vũ khí và hiệu ứng chính trong trận với thanh tua chậm ở Xem 3D. Các chiêu gây sát thương tức thời vẫn tính ngay khi thi triển.
 
 Chạy node tests/sync.mjs để kiểm tra mốc chiêu, node tests/grips.mjs để kiểm tra khớp tay và node tests/motionbench.mjs để đo riêng CPU điều khiển 30 tướng và ngựa sắt. Số đo này chưa bao gồm kết xuất GPU và logic trận đấu.
+
+## Bổ sung kỹ năng trau chuốt chiêu thức (MengTo/Skills)
+
+Đã tích hợp các kỹ năng từ [MengTo/Skills](https://github.com/mengto/skills) vào `.agents/skills/` để chuẩn hoá 30 tướng mở rộng (không mượn hình tượng `apparition`/hiệu ứng của 30 tướng cũ):
+
+- `game-dev-combat-skill-polish`: chuẩn nhịp tung chiêu, thu chiêu, đường bay, phản lực trúng đòn và chống hiệu ứng vay mượn.
+- `game-dev-combat-animation`: chuyển động cơ thể và điểm tiếp xúc vũ khí.
+- `build-elemental-spells`: phân tách hình thái Lửa / Sét / Băng-Nước và chuỗi sét lan.
+- `lightning-energy-skill-vfx`: tia sét nhiều nhánh (lõi trắng mảnh + quầng tím/xanh bão hoà, giáng theo nhịp).
+- `fire-smoke-skill-vfx`: thang nhiệt độ lửa đỏ-cam-vàng, tránh khối kem phẳng.
+- `water-crystal-skill-vfx`: sóng nước/pha lê trong, viền bọt trắng bạc và vòng gợn.
+- `create-game-vfx` & `game-vfx`: ngân sách vẽ, dọn dẹp hiệu ứng và phản ứng bề mặt (ướt dẫn sét).
+

@@ -5,8 +5,10 @@ import { castLight } from './CastLight';
 import * as T from 'three';
 import type { HeroId } from '../../data/heroes';
 import { dress, dark, ivory, gold, sides, jade, ruby } from './Toon';
+import { buildExpansionSpirit, isExpansionSpirit } from './ExpansionSpirits';
 import type { HeroModelProps } from './types';
 export function spirit(id: HeroId, detail: boolean, star: number) {
+  if (isExpansionSpirit(id)) return buildExpansionSpirit(id, detail, star);
   const fox = id === 'ho_tinh',
     turtle = id === 'kim_quy',
     snake = id === 'thuong_luong',

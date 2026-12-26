@@ -57,7 +57,7 @@ export function castLight(id: HeroId, parent: T.Object3D, weapon?: string, socke
     light.visible = cast && p > 0 && p < 0.72;
     if (light.visible)
       light.scale.setScalar(
-        (weapon ? 8 : 1.14) *
+        (weapon ? 4.6 : 0.52) *
           T.MathUtils.smoothstep(p, 0, 0.5) *
           (1 - T.MathUtils.smoothstep(p, 0.5, 0.72)),
       );

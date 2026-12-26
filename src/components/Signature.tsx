@@ -1,7 +1,7 @@
 import { FirstLight } from './FirstLight';
 import { CastBurst } from './CastBurst';
 import type { CombatUnit } from '../engine/types';
-import { ElementWake } from './ElementWake';
+import { ElementWake, type WakeKind } from './ElementWake';
 import { apparition, magnitude, visionMaterial } from './Apparition';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { signaturePhase, PREVIEW_CAST, CAST_SECONDS } from '../engine/actionTime';
@@ -42,36 +42,36 @@ const motifs: Record<HeroId, [string, number, number, number]> = {
   thuy_tinh: ['pool', 2.6, 2.2, -3],
   mau_thuong_thien: ['rain', 1.7, 3, 2],
   lieu_hanh: ['plume', 2.4, 3.5, 6],
-  ong_ba_bi: ['spire', 1.2, 2, -4.48],
-  so_dua: ['slash', 1.64, 1.5, 1.13],
-  chu_teu: ['spire', 0.74, 1.4, -2.29],
-  banh_chung_banh_giay: ['fire', 1.35, 1.6, 2.32],
-  chang_ngoc_may_man: ['stone', 1.35, 1.4, 3.52],
-  thang_bom: ['spire', 0.74, 1.4, -2.37],
-  co_tien_oc: ['plume', 1, 2.7, 4.79],
-  cay_tre_tram_dot: ['fire', 1.6, 2.5, -1.21],
-  coc_kien_troi: ['pool', 2, 0.5, 2.45],
-  nghe_da: ['pool', 2, 0.5, 2.47],
-  ngua_chin_hong_mao: ['fire', 1.6, 2.5, -1.25],
-  ong_but: ['spire', 0.74, 1.4, -2.53],
-  than_tai: ['fire', 1.35, 1.6, 2.55],
-  chu_cuoi: ['stone', 1.8, 2.2, 1.29],
-  ong_to_ba_nguyet: ['plume', 2.4, 3.5, 7.81],
-  ca_chep_hoa_rong: ['slash', 1.2, 1.2, -3.95],
-  chim_than_an_khe: ['rain', 1.6, 3.8, 1.33],
-  ma_da: ['veil', 1.6, 2.4, -6.71],
-  ga_chin_cua: ['rain', 1.6, 3.8, 1.35],
-  chuc_nu: ['veil', 1.2, 2.3, 6.83],
-  phap_van: ['veil', 1.35, 2.7, 4.14],
-  phap_loi: ['veil', 1, 3.5, 9.75],
-  ho_phap: ['spire', 0.9, 2.4, 0.0],
-  trau_vang_ho_tay: ['slash', 2, 1.12, -2.84],
-  hon_truong_ba: ['pool', 1.7, 0.71, 7.16],
-  bach_ke_tinh: ['rain', 1.6, 3.8, 1.45],
-  chim_lac: ['rain', 1.7, 3, 2.92],
-  diem_vuong: ['plume', 2.4, 3.5, 8.83],
-  ky_lan: ['pool', 2.6, 2.2, -4.45],
-  than_tru_troi: ['stone', 2.2, 2.3, 1.5],
+  ong_ba_bi: ['veil', 1.35, 1.9, -4.6],
+  so_dua: ['slash', 1.45, 1.35, 3.8],
+  chu_teu: ['pool', 1.8, 1.1, 3.2],
+  banh_chung_banh_giay: ['pearl', 1.42, 1.45, 2.1],
+  chang_ngoc_may_man: ['stone', 1.18, 1.15, 4.2],
+  thang_bom: ['spire', 1.24, 1.75, -3.4],
+  co_tien_oc: ['pearl', 1.15, 2.15, 3.6],
+  cay_tre_tram_dot: ['spire', 1.55, 2.65, -0.8],
+  coc_kien_troi: ['rain', 1.72, 2.95, 1.8],
+  nghe_da: ['stone', 1.62, 1.68, -1.2],
+  ngua_chin_hong_mao: ['fire', 1.92, 2.32, 3.9],
+  ong_but: ['pearl', 1.56, 2.68, 1.6],
+  than_tai: ['fire', 1.62, 1.98, 2.8],
+  chu_cuoi: ['spire', 1.68, 2.55, 1.4],
+  ong_to_ba_nguyet: ['veil', 1.75, 2.35, 5.2],
+  ca_chep_hoa_rong: ['pool', 1.86, 2.45, 4.4],
+  chim_than_an_khe: ['plume', 1.92, 2.86, -2.6],
+  ma_da: ['pool', 1.64, 2.18, -5.8],
+  ga_chin_cua: ['slash', 1.84, 1.52, 6.2],
+  chuc_nu: ['plume', 1.76, 2.64, 4.8],
+  phap_van: ['rain', 2.24, 3.42, -1.6],
+  phap_loi: ['bolt', 2.64, 2.98, 5.6],
+  ho_phap: ['spire', 1.48, 2.62, 0.9],
+  trau_vang_ho_tay: ['slash', 2.16, 1.64, -3.2],
+  hon_truong_ba: ['veil', 1.68, 2.54, -6.2],
+  bach_ke_tinh: ['bolt', 2.08, 2.24, 3.4],
+  chim_lac: ['rain', 2.32, 3.55, 2.2],
+  diem_vuong: ['spire', 2.18, 3.45, -1.4],
+  ky_lan: ['pearl', 2.28, 2.72, 3.8],
+  than_tru_troi: ['stone', 2.52, 3.25, 0.6],
   dai_bang: ['plume', 2, 2, 3],
 };
 // A continuous strip with a soft edge and a luminous, moving crest.
@@ -200,7 +200,7 @@ export function Signature({
   const full = star === 3 && HERO_MAP[id].cost === 5;
   const early = id !== 'dai_bang' && HERO_MAP[id].cost <= 2;
   const size = magnitude(id, star);
-  const ghost = useMemo(() => apparition(HERO_MAP[id].rig ?? id, board), [id, board]);
+  const ghost = useMemo(() => apparition(id, board), [id, board]);
   const sheen = useMemo(() => visionMaterial(id), [id]);
   useEffect(() => () => sheen.dispose(), [sheen]);
   const totem = useRef<T.Mesh>(null!),
@@ -217,8 +217,12 @@ export function Signature({
     ribbonCache.set(key, g);
     return g;
   }, [board, form, r, h, flower, shape]);
-  const sparks =
-    id === 'lieu_hanh' ? (thunderShapes ??= [lightning(1), lightning(3), lightning(7)]) : undefined;
+  const isThunder = ['lieu_hanh', 'phap_loi', 'coc_kien_troi', 'bach_ke_tinh'].includes(id);
+  const sparks = isThunder
+    ? (thunderShapes ??= [lightning(1), lightning(3), lightning(7)])
+    : undefined;
+  const sparkCore = id === 'phap_loi' ? '#f6ebff' : id === 'coc_kien_troi' ? '#e8faff' : id === 'bach_ke_tinh' ? '#fffbe0' : '#f5cfff';
+  const sparkGlow = id === 'phap_loi' ? '#8c3dff' : id === 'coc_kien_troi' ? '#2c8eff' : id === 'bach_ke_tinh' ? '#ff9e24' : '#c55dff';
   const uniforms = useMemo(
     () => ({
       tint: { value: new T.Color(id === 'lieu_hanh' ? '#ff63ac' : color) },
@@ -266,9 +270,10 @@ export function Signature({
     flow.uniforms.phase.value = p;
     sheen.uniforms.phase.value = p;
     const dragon = id === 'long_vuong' || id === 'lac_long_quan';
+    const spinTotem = ['thuy_tinh', 'thuong_luong', 'chu_dong_tu', 'da_trang', 'tho_dia', 'chang_ngoc_may_man', 'banh_chung_banh_giay', 'than_tai', 'ga_chin_cua', 'hon_truong_ba', 'ma_da', 'co_tien_oc'].includes(id);
     totem.current.rotation.y = dragon
       ? (p - 0.34) * -2.34
-      : ['thuy_tinh', 'thuong_luong', 'chu_dong_tu', 'da_trang', 'tho_dia'].includes(id)
+      : spinTotem
         ? p * 2.83
         : 0;
     totem.current.scale.setScalar(dragon ? 1.02 : 1);
@@ -304,13 +309,37 @@ export function Signature({
     if (light.current) light.current.intensity = 2.2 * (pulse + 2 * blast);
     if (!crowded || full) tex.offset.set((frame % 4) / 4, 0.75 - Math.floor(frame / 4) / 4);
   });
+  const wakeMap: Partial<Record<HeroId, [WakeKind, [string, string, string?]]>> = {
+    son_tinh: ['earth', ['#ff3b09', '#ffc736']],
+    than_tru_troi: ['earth', ['#1fa376', '#8affc4']],
+    nghe_da: ['earth', ['#2c9678', '#8af0cc']],
+    cay_tre_tram_dot: ['earth', ['#267d22', '#7cf048']],
+    ho_phap: ['earth', ['#cf1b1b', '#ffbc38']],
+    ngua_chin_hong_mao: ['earth', ['#b8230f', '#ffaa28']],
+    ga_chin_cua: ['earth', ['#c92818', '#ff9f2e']],
+    thuy_tinh: ['water', ['#055cff', '#17ffe0']],
+    coc_kien_troi: ['water', ['#1666d9', '#5ee0ff']],
+    phap_van: ['water', ['#1278e8', '#78f0ff']],
+    ma_da: ['water', ['#0d526e', '#4de2ed']],
+    chu_teu: ['water', ['#0f8ca8', '#5cf2eb']],
+    trau_vang_ho_tay: ['water', ['#c97b14', '#ffe066']],
+    long_vuong: ['spiral', ['#0640fa', '#38e8ff', '#ffb840']],
+    ca_chep_hoa_rong: ['spiral', ['#d96b0b', '#ffd84d', '#54ffe4']],
+    ky_lan: ['spiral', ['#0db87c', '#7fffca', '#ffd966']],
+    phap_loi: ['spiral', ['#5e22e6', '#c59eff', '#fff0ff']],
+    diem_vuong: ['spiral', ['#9e1424', '#f0a62e', '#ff5e48']],
+    chim_lac: ['spiral', ['#b86614', '#ffdc57', '#fff6cc']],
+    bach_ke_tinh: ['spiral', ['#e8781a', '#fff099', '#ffffff']],
+    chu_cuoi: ['spiral', ['#258c4d', '#8af5a8', '#fff1b5']],
+    chuc_nu: ['spiral', ['#4c57e6', '#a8b8ff', '#ffb0d8']],
+    ong_to_ba_nguyet: ['spiral', ['#d61e52', '#ff8cb0', '#ffe0e8']],
+  };
+  const wake = wakeMap[id];
   return (
     <>
       <CastBurst id={id} star={star} source={source} crowded={crowded} event={event} timeline={timeline} />
       <group ref={group} scale={size * (full ? (board ? 1.38 : 1.17) : board ? 0.83 : 1)}>
-        {['son_tinh', 'thuy_tinh', 'long_vuong'].includes(id) && (
-          <ElementWake id={id} board={board} phase={uniforms.phase} />
-        )}
+        {wake && <ElementWake kind={wake[0]} colors={wake[1]} board={board} phase={uniforms.phase} />}
         {early && !crowded && <FirstLight id={id} phase={uniforms.phase} />}
         <mesh ref={totem} geometry={ghost} material={sheen} dispose={null} renderOrder={3} />
         {full && (
@@ -348,9 +377,9 @@ export function Signature({
           {sparks?.map((g, i) => (
             <mesh key={i} geometry={g}>
               <meshBasicMaterial
-                color={i === 0 ? '#f5cfff' : '#c55dff'}
+                color={i === 0 ? sparkCore : sparkGlow}
                 transparent
-                opacity={[0.91, 0.29, 0.09][i]}
+                opacity={[0.95, 0.34, 0.12][i]}
                 depthWrite={false}
                 blending={T.AdditiveBlending}
               />

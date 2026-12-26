@@ -693,7 +693,12 @@ function openBattle(s: CombatState) {
 }
 function updateTraits(s: CombatState, u: CombatUnit, dt: number) {
   if(u.doom&&u.doom.at<=s.elapsed){
-    const {source,power}=u.doom;u.doom=undefined;dealDamage(s,source,u,power+(u.maxHp-u.hp)*.32,'true');
+    const {source,power}=u.doom;u.doom=undefined;
+    const total=power+(u.maxHp-u.hp)*.32;
+    s.vfx.push({id:nextId('vfx'),kind:'doom_burst',color:'#ff4d5a',x:u.x,z:u.z,radius:1.4,age:0,duration:0.75});
+    s.screenShake=Math.max(s.screenShake,0.28);
+    addLog(s, HERO_MAP[u.heroId].name+' chịu phán quyết Sổ Sinh Tử (-'+Math.round(total)+')', '#c29cff');
+    dealDamage(s,source,u,total,'true');
   }
   if(u.burning&&u.burning.tick<=s.elapsed){
     const fire=u.burning;fire.tick+=.5;if(fire.tick>fire.until)u.burning=undefined;
@@ -701,7 +706,11 @@ function updateTraits(s: CombatState, u: CombatUnit, dt: number) {
   }
   if(u.reach&&u.reach<=s.elapsed){u.range--;u.reach=undefined}
   if(!u.transformed&&((u.heroId==='so_dua'&&u.hp<u.maxHp*.4)||(u.scales??0)>=2)){
-    u.transformed=true;u.baseAs*=1.45;u.hp+=u.maxHp*.3;u.maxHp*=1.3;addFloat(s,'Hóa thân','#ffe182',u.x,u.z);
+    u.transformed=true;u.baseAs*=1.45;u.hp+=u.maxHp*.3;u.maxHp*=1.3;
+    s.vfx.push({id:nextId('vfx'),kind:'lotus_pulse',color:'#ffda52',x:u.x,z:u.z,radius:1.8,age:0,duration:0.65});
+    s.vfx.push({id:nextId('vfx'),kind:'hit_spark',color:'#ffed82',x:u.x,z:u.z,radius:0.9,age:0,duration:0.45});
+    addFloat(s,u.heroId==='ca_chep_hoa_rong'?'Hóa Rồng!':'Hóa thân!','#ffe182',u.x,u.z);
+    addLog(s, HERO_MAP[u.heroId].name+(u.heroId==='ca_chep_hoa_rong'?' vượt vũ môn hóa Rồng!':' biến thân!'), '#f0c54d');
   }
   const moving = u.isDashing || Math.hypot(u.targetX - u.x, u.targetZ - u.z) > 0.09;
   u.stationary = moving ? 0 : (u.stationary ?? 0) + dt;
@@ -848,17 +857,49 @@ function castSkill(
   const weak = [...allies].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
   const area = (u: CombatUnit) => enemies.filter((e) => hexDistance(u, e) <= 1);
   const hub = [...enemies].sort((a, b) => area(b).length - area(a).length)[0];
-  const focal = ['tao_quan', 'kim_quy', 'da_trang', 'chan_tinh', 'mau_thuong_thien', 'au_co'].includes(
-    unit.heroId,
-  )
+  const focal = [
+    'tao_quan',
+    'kim_quy',
+    'da_trang',
+    'chan_tinh',
+    'mau_thuong_thien',
+    'au_co',
+    'chu_teu',
+    'banh_chung_banh_giay',
+    'chang_ngoc_may_man',
+    'nghe_da',
+    'ga_chin_cua',
+    'ho_phap',
+    'bach_ke_tinh',
+    'ky_lan',
+  ].includes(unit.heroId)
     ? unit
-    : ['ca_ong', 'tien_dung', 'mau_thoai', 'chu_dong_tu', 'tam'].includes(unit.heroId)
+    : [
+          'ca_ong',
+          'tien_dung',
+          'mau_thoai',
+          'chu_dong_tu',
+          'tam',
+          'co_tien_oc',
+          'ong_but',
+          'chu_cuoi',
+          'ong_to_ba_nguyet',
+          'chuc_nu',
+        ].includes(unit.heroId)
       ? weak
-      : unit.heroId === 'mai_an_tiem'
+      : [
+            'mai_an_tiem',
+            'lieu_hanh',
+            'long_vuong',
+            'coc_kien_troi',
+            'phap_van',
+            'ngua_chin_hong_mao',
+            'trau_vang_ho_tay',
+            'chim_lac',
+            'than_tru_troi',
+          ].includes(unit.heroId)
         ? hub
-        : unit.heroId === 'lieu_hanh' || unit.heroId === 'long_vuong'
-          ? hub
-          : target;
+        : target;
   const accent = {
     id: nextId('vfx'),
     kind: 'signature' as const,
@@ -930,110 +971,264 @@ function castSkill(
   };
   const taunt=(sec:number)=>{for(const e of near(unit,2)){e.taunt=unit.uid;e.tauntEnd=state.elapsed+sec}};
   const duration=1+.5*starIdx;
+  const pushFx=(kind:CombatState['vfx'][number]['kind'],color:string,x:number,z:number,opt?:Partial<CombatState['vfx'][number]>)=>{
+    state.vfx.push({id:nextId('vfx'),kind,color,x,z,age:0,duration:0.55,...opt});
+  };
   switch (unit.heroId) {
     case 'ong_ba_bi': {
       const victim=near(unit,2).sort((a,b)=>a.hp-b.hp)[0]??target;
-      center(victim);leap(state,victim,unit.row,unit.col);fear(victim,duration);hit(victim);break;
+      center(victim);
+      pushFx('wave_tether','#d65a31',victim.x,victim.z,{x2:unit.x,z2:unit.z,duration:0.48});
+      pushFx('stun_ring','#ffb84d',victim.x,victim.z,{radius:1.1,duration:0.45});
+      leap(state,victim,unit.row,unit.col);fear(victim,duration);hit(victim);
+      addLog(state,def.name+' bỏ bao '+HERO_MAP[victim.heroId].name, '#eb8652');break;
     }
     case 'so_dua': {
       const line=[...enemies].sort((a,b)=>hexDistance(a,unit)-hexDistance(b,unit)).slice(0,3);
-      line.forEach((e,i)=>{hit(e,1-i*.23,true);center(e);});
-      const end=line[line.length-1];leap(state,unit,end.row,end.col);break;
+      let prevX=unit.x, prevZ=unit.z;
+      line.forEach((e,i)=>{
+        pushFx('fire_dash','#76c442',prevX,prevZ,{x2:e.x,z2:e.z,duration:0.42});
+        pushFx('sand_burst','#e0a954',e.x,e.z,{radius:1.05,duration:0.4});
+        prevX=e.x;prevZ=e.z;
+        hit(e,1-i*.23,true);center(e);
+      });
+      const end=line[line.length-1];leap(state,unit,end.row,end.col);
+      addLog(state,def.name+' lăn nảy qua '+line.length+' mục tiêu', '#76c442');break;
     }
     case 'chu_teu':
       center(unit);taunt(duration+.5);unit.dodge=duration+.5;
-      for(const e of near(unit,2)){e.slowRate=.25;e.slowTimer=duration+.5}break;
+      pushFx('stun_ring','#e63a2e',unit.x,unit.z,{radius:2.2,duration:0.55});
+      pushFx('surf_splash','#62f5df',unit.x,unit.z,{x2:target.x,z2:target.z,duration:0.48});
+      for(const e of near(unit,2)){e.slowRate=.25;e.slowTimer=duration+.5}
+      addLog(state,def.name+' té nước khiêu khích!', '#62f5df');break;
     case 'banh_chung_banh_giay':
-      center(unit);for (const a of allies){
+      center(unit);
+      pushFx('lotus_pulse','#5ec942',unit.x,unit.z,{radius:2.4,duration:0.6});
+      for (const a of allies){
         speed(a,[.1,.15,.25][starIdx]);
-        if((a.row-unit.row)*(unit.team==='player'?1:-1)>0)a.wall=state.elapsed+3;
-      }break;
-    case 'chang_ngoc_may_man': center(unit);unit.dodge=.45;break;
+        if((a.row-unit.row)*(unit.team==='player'?1:-1)>0){
+          a.wall=state.elapsed+3;
+          pushFx('shield_dome','#fff2a6',a.x,a.z,{radius:0.85,duration:0.55});
+        }
+      }
+      addLog(state,def.name+' dựng chắn & tăng tốc đánh!', '#f0c54d');break;
+    case 'chang_ngoc_may_man':
+      center(unit);unit.dodge=0.55+0.15*starIdx;
+      pushFx('hit_spark','#ffd242',unit.x,unit.z,{radius:0.9,duration:0.45});
+      addFloat(state,'Vấp ngã!','#ffe57f',unit.x,unit.z);
+      if(!unit.tripped && Math.random()<.28){
+        unit.fortune=Math.min(1,(unit.fortune??0)+1);
+        addFloat(state,'Lộc nhỏ!','#ffde59',unit.x,unit.z);
+      }
+      addLog(state,def.name+' vấp ngã né đòn!', '#f0c54d');break;
     case 'thang_bom':
       center(strong);speed(unit,Math.min(.55,.2+strong.asBuffAmount));
-      strong.asBuffTimer=0;strong.dmgBuffTimer=0;strong.slowRate=.35;strong.slowTimer=3;break;
+      pushFx('sand_burst','#7ec946',unit.x,unit.z,{radius:1.4,duration:0.45});
+      pushFx('wave_tether','#ffde66',strong.x,strong.z,{x2:unit.x,z2:unit.z,duration:0.48});
+      addFloat(state,'Đổi buff!','#b7ff75',strong.x,strong.z);
+      strong.asBuffTimer=0;strong.dmgBuffTimer=0;strong.slowRate=.35;strong.slowTimer=3;
+      addLog(state,def.name+' quạt mo đổi buff '+HERO_MAP[strong.heroId].name, '#8ee05e');break;
     case 'co_tien_oc':
-      unit.hiddenUntil=state.elapsed+2;unit.dodge=2;center(weak);healUnit(state,weak,power);break;
+      unit.hiddenUntil=state.elapsed+2;unit.dodge=2;center(weak);healUnit(state,weak,power);
+      pushFx('lotus_pulse','#e8a845',unit.x,unit.z,{radius:1.3,duration:0.55});
+      pushFx('wave_tether','#ffe88a',unit.x,unit.z,{x2:weak.x,z2:weak.z,duration:0.52});
+      addLog(state,def.name+' chui vỏ hồi máu '+HERO_MAP[weak.heroId].name, '#f7d06b');break;
     case 'cay_tre_tram_dot':{
       const dx=target.x-unit.x,dz=target.z-unit.z;
+      let hitCount=0, farX=target.x, farZ=target.z, maxD=0;
       for(const e of enemies){
         const x=e.x-unit.x,z=e.z-unit.z;
         if(x*dx+z*dz>0 && Math.abs(x*dz-z*dx)<.8*Math.hypot(dx,dz)){
-          e.stunTimer=duration+.5;hit(e);
+          e.stunTimer=duration+.5;hit(e);hitCount++;
+          pushFx('stun_ring','#ffe066',e.x,e.z,{radius:1.05,duration:0.5});
+          const d=Math.hypot(x,z);if(d>maxD){maxD=d;farX=e.x;farZ=e.z;}
         }
-      }break;
+      }
+      pushFx('bamboo_line','#5d9e32',unit.x,unit.z,{x2:farX,z2:farZ,duration:0.65});
+      if(hitCount)addLog(state,def.name+' Khắc Nhập trói '+hitCount+' địch', '#7ed9b2');
+      break;
     }
     case 'coc_kien_troi':
     case 'phap_van': {
       center(hub);const cloud=unit.heroId==='phap_van';
       const rain=near(hub,cloud?3:2).sort((a,b)=>a.hp-b.hp);
+      pushFx('lotus_pulse',cloud?'#4ea8ff':'#3899ff',hub.x,hub.z,{radius:cloud?3.1:2.2,duration:0.75});
       for(const e of rain){e.wet=state.elapsed+5;if(cloud){e.mist=state.elapsed+5;hit(e,.55)}}
-      if(cloud){for(const a of allies)if(hexDistance(a,hub)<=3)a.mana=Math.min(a.maxMana,a.mana+15)}
-      else if(rain[0]) hit(rain[0]);break;
+      if(cloud){
+        for(const a of allies)if(hexDistance(a,hub)<=3){
+          a.mana=Math.min(a.maxMana,a.mana+15);
+          pushFx('hit_spark','#b5ffff',a.x,a.z,{radius:0.7,duration:0.4});
+        }
+        addLog(state,def.name+' gọi mưa mây làm ướt '+rain.length+' địch', '#78b4ff');
+      } else if(rain[0]){
+        pushFx('lightning_arc','#ffe46b',hub.x,hub.z,{x2:rain[0].x,z2:rain[0].z,duration:0.45});
+        hit(rain[0]);
+        addLog(state,def.name+' kêu mưa đánh sấm!', '#78b4ff');
+      }
+      break;
     }
     case 'nghe_da':
-      center(unit);unit.anchor=state.elapsed+4;unit.guardRate=[.12,.18,.28][starIdx];break;
+      center(unit);unit.anchor=state.elapsed+4;unit.guardRate=[.12,.18,.28][starIdx];
+      pushFx('mountain_slam','#7d9e66',unit.x,unit.z,{radius:2.3,duration:0.65});
+      pushFx('shield_dome','#ffd04d',unit.x,unit.z,{radius:1.15,duration:0.7});
+      addLog(state,def.name+' Trấn Cửa Đình (-'+Math.round(unit.guardRate*100)+'% ST)', '#7ed9b2');break;
     case 'ngua_chin_hong_mao':
-      center(hub);leap(state,unit,hub.row,hub.col);unit.charge=true;
-      for(const e of near(hub,2)){e.burning={until:state.elapsed+3,source:unit,dps:power/3,tick:state.elapsed+.5}}break;
+      center(hub);
+      pushFx('fire_dash','#ff4b1a',unit.x,unit.z,{x2:hub.x,z2:hub.z,duration:0.55});
+      leap(state,unit,hub.row,hub.col);unit.charge=true;
+      state.zones.push({
+        id:nextId('zone'),kind:'fire_trail',team:unit.team,owner:unit,
+        x:hub.x,z:hub.z,radius:1.85,life:3.0,maxLife:3.0,tickTimer:0.4,
+        damagePerSec:power/3,shieldDrainPerSec:0,
+      });
+      for(const e of near(hub,2)){e.burning={until:state.elapsed+3,source:unit,dps:power/3,tick:state.elapsed+.5}}
+      addLog(state,def.name+' để lại vòng lửa hồng!', '#ff6a26');break;
     case 'ong_but':
-      center(weak);leap(state,unit,weak.row,weak.col);
+      center(weak);
+      pushFx('fire_dash','#ffd452',unit.x,unit.z,{x2:weak.x,z2:weak.z,duration:0.42});
+      leap(state,unit,weak.row,weak.col);
       weak.stunTimer=weak.knockupTimer=weak.slowTimer=weak.charm=0;weak.mana=Math.min(weak.maxMana,weak.mana+20);
-      applyShield(state,weak,power,4);break;
+      pushFx('lotus_pulse','#d4fff5',weak.x,weak.z,{radius:1.5,duration:0.6});
+      pushFx('shield_dome','#ffd452',weak.x,weak.z,{radius:0.95,duration:0.55});
+      applyShield(state,weak,power,4);
+      addLog(state,def.name+' hiện thân cứu '+HERO_MAP[weak.heroId].name, '#ffd452');break;
     case 'than_tai':
-      for(const a of friends())applyShield(state,a,power,3);target.stunTimer=1;
-      if(Math.random()<.5)unit.fortune=1;break;
+      for(const a of friends()){applyShield(state,a,power,3);pushFx('shield_dome','#ffcf48',a.x,a.z,{radius:0.85,duration:0.55});}
+      pushFx('sword_pass','#ffcf48',unit.x,unit.z,{x2:target.x,z2:target.z,duration:0.45});
+      pushFx('stun_ring','#ffe55c',target.x,target.z,{radius:1.0,duration:0.45});
+      target.stunTimer=1;
+      if(Math.random()<.5){unit.fortune=1;addFloat(state,'+Lộc vàng!','#ffe052',unit.x,unit.z);}
+      addLog(state,def.name+' rải lộc vàng!', '#f0c54d');break;
     case 'chu_cuoi':
       center(weak);pulse(state,unit,weak,power*.55,5,'marsh');
-      unit.tree={row:weak.row,col:weak.col,until:state.elapsed+5};break;
+      pushFx('lotus_pulse','#45c768',weak.x,weak.z,{radius:2.2,duration:0.7});
+      unit.tree={row:weak.row,col:weak.col,until:state.elapsed+5};
+      addLog(state,def.name+' trồng Mầm Đa gần '+HERO_MAP[weak.heroId].name, '#7ed9b2');break;
     case 'ong_to_ba_nguyet': {
       const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];center(weak);
-      if(partner)for(const a of [weak,partner]){a.link=a===weak?partner:weak;a.linkEnd=state.elapsed+4}
-      applyShield(state,weak,power,4);break;
+      if(partner){
+        for(const a of [weak,partner]){a.link=a===weak?partner:weak;a.linkEnd=state.elapsed+4}
+        pushFx('red_thread','#ff2e63',weak.x,weak.z,{x2:partner.x,z2:partner.z,duration:0.7});
+      }
+      applyShield(state,weak,power,4);
+      addLog(state,def.name+' se chỉ đỏ kết duyên!', '#ef82b1');break;
     }
-    case 'ca_chep_hoa_rong':hit(target,1,true);break;
-    case 'chim_than_an_khe':unit.prey=target.uid;hit(target,.85,true);break;
+    case 'ca_chep_hoa_rong':
+      pushFx('surf_splash','#f0a61c',unit.x,unit.z,{x2:target.x,z2:target.z,duration:0.48});
+      pushFx('hit_spark','#45fff2',target.x,target.z,{radius:1.0,duration:0.42});
+      hit(target,1,true);
+      addLog(state,def.name+(unit.transformed?' phun sóng Rồng!':' quẫy vảy vàng!'), '#f0c54d');break;
+    case 'chim_than_an_khe':
+      unit.prey=target.uid;
+      pushFx('sword_pass','#ffdc4f',unit.x,unit.z,{x2:target.x,z2:target.z,duration:0.42});
+      pushFx('stun_ring','#24b87e',target.x,target.z,{radius:1.15,duration:0.55});
+      addFloat(state,'Đánh dấu!','#ffd859',target.x,target.z);
+      hit(target,.85,true);
+      addLog(state,def.name+' đánh dấu Túi Ba Gang!', '#f0c54d');break;
     case 'ma_da':{
       const e=[...enemies].sort((a,b)=>hexDistance(unit,b)-hexDistance(unit,a))[0];center(e);
+      pushFx('wave_tether','#148ea8',e.x,e.z,{x2:unit.x,z2:unit.z,duration:0.58});
+      pushFx('surf_splash','#a0f5ff',e.x,e.z,{x2:unit.x,z2:unit.z,duration:0.52});
       if((e.shift??0)<=state.elapsed)leap(state,e,unit.row,unit.col);
-      e.shift=state.elapsed+4;e.mana=Math.max(0,e.mana-30);e.slowTimer=3;e.slowRate=.4;hit(e);break;
+      e.shift=state.elapsed+4;e.mana=Math.max(0,e.mana-30);e.slowTimer=3;e.slowRate=.4;hit(e);
+      addLog(state,def.name+' kéo '+HERO_MAP[e.heroId].name+' xuống sông!', '#70e0f0');break;
     }
     case 'ga_chin_cua':{
-      const circle=near(unit);center(unit);circle.forEach(e=>hit(e,1,true));speed(unit,.12*circle.length);break;
+      const circle=near(unit);center(unit);
+      pushFx('stun_ring','#e63a24',unit.x,unit.z,{radius:1.8,duration:0.48});
+      circle.forEach(e=>{hit(e,1,true);pushFx('hit_spark','#38e8d8',e.x,e.z,{radius:0.8,duration:0.35});});
+      speed(unit,.12*circle.length);
+      addLog(state,def.name+' Chín Cựa chém vòng ('+circle.length+' địch)', '#eb8652');break;
     }
     case 'chuc_nu':{
       const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];
       center(weak);applyShield(state,weak,power,4);
-      if(partner){swap(weak,partner);applyShield(state,partner,power,4)}break;
+      pushFx('shield_dome','#f55cb5',weak.x,weak.z,{radius:0.95,duration:0.55});
+      if(partner){
+        pushFx('red_thread','#9ee6ff',weak.x,weak.z,{x2:partner.x,z2:partner.z,duration:0.68});
+        pushFx('shield_dome','#9ee6ff',partner.x,partner.z,{radius:0.95,duration:0.55});
+        swap(weak,partner);applyShield(state,partner,power,4);
+      }
+      addLog(state,def.name+' bắc Cầu Ô Thước!', '#ef82b1');break;
     }
     case 'phap_loi':{
-      const e=enemies.filter(e=>(e.wet??0)>state.elapsed).sort((a,b)=>a.hp-b.hp)[0]??low;
-      center(e);hit(e);
-      near(e,2).filter(a=>a!==e).slice(0,own(state,unit,'tu_phap')===3?3:2).forEach(a=>hit(a,.45));break;
+      const wetTarget=enemies.filter(e=>(e.wet??0)>state.elapsed).sort((a,b)=>a.hp-b.hp)[0];
+      const e=wetTarget??low;
+      center(e);
+      pushFx('lightning_arc','#a855ff',unit.x,unit.z,{x2:e.x,z2:e.z,duration:0.55});
+      if(wetTarget)addFloat(state,'Sét x Ướt!','#ffe96b',e.x,e.z);
+      hit(e);
+      const chains=near(e,2).filter(a=>a!==e).slice(0,own(state,unit,'tu_phap')===3?3:2);
+      let chainFrom=e;
+      for(const a of chains){
+        pushFx('lightning_arc','#d099ff',chainFrom.x,chainFrom.z,{x2:a.x,z2:a.z,duration:0.5});
+        hit(a,.45);
+        chainFrom=a;
+      }
+      state.screenShake=Math.max(state.screenShake,0.22);
+      addLog(state,def.name+' giáng sét lan '+chains.length+' mục tiêu!', '#a878ff');break;
     }
-    case 'ho_phap':center(unit);taunt(3);unit.immune=state.elapsed+3;break;
+    case 'ho_phap':
+      center(unit);taunt(3);unit.immune=state.elapsed+3;
+      pushFx('mountain_slam','#d92626',unit.x,unit.z,{radius:2.2,duration:0.6});
+      pushFx('shield_dome','#ffd242',unit.x,unit.z,{radius:1.2,duration:0.65});
+      addLog(state,def.name+' trấn cổng chùa (miễn khống chế)!', '#ffcf48');break;
     case 'trau_vang_ho_tay':
-      center(hub);for(const e of near(hub,2)){knockbackUnit(state,e,unit.x,unit.z);hit(e,.8,true)}
-      leap(state,unit,hub.row,hub.col);break;
+      center(hub);
+      pushFx('fire_dash','#f0ad1c',unit.x,unit.z,{x2:hub.x,z2:hub.z,duration:0.5});
+      for(const e of near(hub,2)){
+        pushFx('surf_splash','#45e6ff',unit.x,unit.z,{x2:e.x,z2:e.z,duration:0.46});
+        knockbackUnit(state,e,unit.x,unit.z);hit(e,.8,true);
+      }
+      leap(state,unit,hub.row,hub.col);
+      state.screenShake=Math.max(state.screenShake,0.2);
+      addLog(state,def.name+' lao sóng Hồ Tây!', '#f0c54d');break;
     case 'hon_truong_ba':
-      center(strong);if((strong.shift??0)<=state.elapsed)swap(unit,strong);
+      center(strong);
+      pushFx('wave_tether','#8642ff',unit.x,unit.z,{x2:strong.x,z2:strong.z,duration:0.6});
+      pushFx('shield_dome','#78ffe8',unit.x,unit.z,{radius:0.9,duration:0.5});
+      if((strong.shift??0)<=state.elapsed)swap(unit,strong);
       strong.shift=state.elapsed+4;unit.borrow=strong.ad*.3;unit.borrowEnd=state.elapsed+4;
-      strong.borrow=-unit.borrow;strong.borrowEnd=unit.borrowEnd;hit(strong,.7);break;
+      strong.borrow=-unit.borrow;strong.borrowEnd=unit.borrowEnd;hit(strong,.7);
+      addLog(state,def.name+' hoán hồn với '+HERO_MAP[strong.heroId].name, '#c29cff');break;
     case 'bach_ke_tinh':
-      center(unit);for(const e of near(unit,2)){fear(e,duration);e.blind=state.elapsed+2;hit(e,.55)}
-      for(const a of allies){a.immune=state.elapsed+2;speed(a,.24)}break;
+      center(unit);
+      pushFx('stun_ring','#fff7dc',unit.x,unit.z,{radius:2.4,duration:0.58});
+      pushFx('lotus_pulse','#ff9d2e',unit.x,unit.z,{radius:2.6,duration:0.62});
+      for(const e of near(unit,2)){fear(e,duration);e.blind=state.elapsed+2;hit(e,.55)}
+      for(const a of allies){a.immune=state.elapsed+2;speed(a,.24)}
+      addLog(state,def.name+' gáy tan bóng đêm!', '#ffd478');break;
     case 'chim_lac':
       center(hub);unit.hiddenUntil=state.elapsed+2;unit.dodge=2;
-      for(const a of allies)speed(a,.35,2);near(hub,2).forEach(e=>hit(e,1,true));break;
+      pushFx('boulder_telegraph','#d99a26',hub.x,hub.z,{radius:2.4,duration:0.45});
+      pushFx('feather_rain','#ffdf66',hub.x,hub.z,{radius:2.5,power:8,duration:0.95});
+      for(const a of allies)speed(a,.35,2);near(hub,2).forEach(e=>hit(e,1,true));
+      addLog(state,def.name+' thả mưa lông vũ Trống Đồng!', '#ffcf48');break;
     case 'diem_vuong':
-      center(low);low.doom={source:unit,at:state.elapsed+1.8,power};break;
+      center(low);low.doom={source:unit,at:state.elapsed+1.8,power};
+      pushFx('stun_ring','#c92638',low.x,low.z,{radius:1.4,duration:0.6});
+      addFloat(state,'Sổ Sinh Tử!','#ff8896',low.x,low.z);
+      addLog(state,def.name+' ghi tên '+HERO_MAP[low.heroId].name+' vào Sổ Sinh Tử!', '#c29cff');break;
     case 'ky_lan':
       center(unit);unit.lucky=true;
-      for(const a of friends()){healUnit(state,a,power*.42);applyShield(state,a,power*.6,4)}break;
+      pushFx('lotus_pulse','#22d99a',unit.x,unit.z,{radius:2.8,duration:0.78});
+      addFloat(state,'Giáng phúc!','#ffe575',unit.x,unit.z);
+      for(const a of friends()){
+        healUnit(state,a,power*.42);applyShield(state,a,power*.6,4);
+        pushFx('shield_dome','#ffda52',a.x,a.z,{radius:0.85,duration:0.55});
+      }
+      addLog(state,def.name+' giáng phúc tăng vận may!', '#f0c54d');break;
     case 'than_tru_troi':
-      center(hub);for(const e of near(hub,2)){e.knockupTimer=e.stunTimer=1.6;hit(e)}
+      center(hub);
+      state.obstacles.push({
+        id:nextId('pillar'),pillar:true,team:unit.team,
+        row:hub.row,col:hub.col,x:hub.x,z:hub.z,life:4.0,maxLife:4.0,
+      });
+      pushFx('mountain_slam','#d9a441',hub.x,hub.z,{radius:2.6,duration:0.7});
+      for(const e of near(hub,2)){e.knockupTimer=e.stunTimer=1.6;hit(e)}
       for(const a of allies)if(hexDistance(a,hub)<=3){speed(a,.4,4);if(!a.reach)a.range++;a.reach=state.elapsed+4}
-      break;
+      state.screenShake=Math.max(state.screenShake,0.34);
+      addLog(state,def.name+' dựng Cột Chống Trời!', '#7ed9b2');break;
     case 'tao_quan':
       pulse(state, unit, unit, power, 4, 'hearth');
       break;
@@ -2023,6 +2218,18 @@ export function stepCombat(
       unit.heroId === 'son_tinh' ||
       unit.heroId === 'thuy_tinh' ||
       unit.heroId === 'tinh_ve' ||
+      unit.heroId === 'phap_van' ||
+      unit.heroId === 'phap_loi' ||
+      unit.heroId === 'diem_vuong' ||
+      unit.heroId === 'chim_lac' ||
+      unit.heroId === 'ong_but' ||
+      unit.heroId === 'chuc_nu' ||
+      unit.heroId === 'ong_to_ba_nguyet' ||
+      unit.heroId === 'ma_da' ||
+      unit.heroId === 'ngua_chin_hong_mao' ||
+      unit.heroId === 'than_tru_troi' ||
+      unit.heroId === 'ky_lan' ||
+      unit.heroId === 'chu_cuoi' ||
       dist <= unit.range;
 
     if (

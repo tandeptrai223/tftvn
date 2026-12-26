@@ -14,10 +14,10 @@ import './execution.css';
 type Film = NonNullable<CombatState['finale']>;
 type Shot = { title: string; hue: string; kind: number; angle: number; lift: number; turn: number };
 export const shots: Partial<Record<HeroId, Shot>> = {
-  chim_lac: {title:"Mưa Lông Vũ Trống Đồng", hue:"#eb8652",kind:2,angle:.6,lift:.35,turn:-1.2},
-  diem_vuong: {title:"Sổ Sinh Tử", hue:"#c29cff",kind:3,angle:.6,lift:.35,turn:-1.2},
-  ky_lan: {title:"Kỳ Lân Giáng Phúc", hue:"#f0c54d",kind:1,angle:.6,lift:.35,turn:-1.2},
-  than_tru_troi: {title:"Dựng Cột Chống Trời", hue:"#7ed9b2",kind:0,angle:.6,lift:.35,turn:-1.2},
+  chim_lac: { title: 'Mưa Lông Vũ Trống Đồng', hue: '#ffbf38', kind: 2, angle: 0.6, lift: 0.35, turn: -1.2 },
+  diem_vuong: { title: 'Sổ Sinh Tử', hue: '#e63242', kind: 3, angle: 0.6, lift: 0.35, turn: -1.2 },
+  ky_lan: { title: 'Kỳ Lân Giáng Phúc', hue: '#22d99a', kind: 1, angle: 0.6, lift: 0.35, turn: -1.2 },
+  than_tru_troi: { title: 'Dựng Cột Chống Trời', hue: '#5ee0a8', kind: 0, angle: 0.6, lift: 0.35, turn: -1.2 },
   son_tinh: { title: 'Tản Viên trấn địa', hue: '#61ffc1', kind: 0, angle: -0.62, lift: 0.44, turn: 0.91 },
   thuy_tinh: {
     title: 'Hồng thủy nuốt trời',

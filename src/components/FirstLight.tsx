@@ -1,12 +1,11 @@
 import * as T from 'three';
 import { useMemo, useEffect } from 'react';
-import { HERO_MAP, type HeroId } from '../data/heroes';
+import { type HeroId } from '../data/heroes';
 
 // Ribbons are baked once. The crest travels along each stroke on the GPU.
 type Pos = [number, number, number];
 const cache = new Map<HeroId, T.BufferGeometry>();
 export function lightPaths(id: HeroId) {
-  if(HERO_MAP[id].rig) id = HERO_MAP[id].rig!;
   const cached = cache.get(id);
   if (cached) return cached;
   const xyz: number[] = [],
@@ -152,8 +151,126 @@ export function lightPaths(id: HeroId) {
         ),
       );
       break;
+    case 'ong_ba_bi':
+      around(6, (a, i) =>
+        line(i % 2 ? '#d65a31' : '#ffb84d', 0.125, 0.03 * (i % 3), (t) =>
+          polar(a + 3.1 * t, 1.5 - 0.55 * t, 0.16 + 1.8 * t),
+        ),
+      );
+      break;
+    case 'so_dua':
+      around(5, (a, i) =>
+        line(i % 2 ? '#76c442' : '#e0a954', 0.13, 0.03 * i, (t) =>
+          polar(a + 4.8 * t, 0.45 + 1.4 * t, 0.2 + 0.9 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'chu_teu':
+      around(8, (a, i) =>
+        line(i % 2 ? '#29d9cb' : '#e63a2e', 0.115, 0.025 * (i % 4), (t) =>
+          polar(a + 1.4 * t, 0.55 + 1.35 * t, 0.15 + 1.25 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'banh_chung_banh_giay':
+      around(6, (a, i) =>
+        line(i % 2 ? '#5ec942' : '#ffdf6b', 0.12, 0.03 * (i % 2), (t) =>
+          polar(a + 2.4 * t, 1.35, 0.2 + 1.6 * t),
+        ),
+      );
+      break;
+    case 'chang_ngoc_may_man':
+      around(8, (a, i) =>
+        line(i % 2 ? gold : '#52cf46', 0.095, 0.02 * (i % 4), (t) =>
+          polar(a + 1.8 * t, 0.35 + 1.35 * t, 0.22 + 1.7 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'thang_bom':
+      around(6, (a, i) =>
+        line(i % 2 ? '#7ec946' : gold, 0.11, 0.03 * (i % 3), (t) =>
+          polar(a + 2.8 * t, 0.5 + 1.45 * t, 0.18 + 1.4 * t),
+        ),
+      );
+      break;
+    case 'co_tien_oc':
+      around(6, (a, i) =>
+        line(i % 2 ? '#e8a845' : '#7ef0e4', 0.115, 0.035 * (i % 3), (t) =>
+          polar(a - 3.6 * t, 1.25 - 0.35 * t, 0.14 + 2.0 * t),
+        ),
+      );
+      break;
+    case 'cay_tre_tram_dot':
+      around(8, (a, i) =>
+        line(i % 2 ? '#5d9e32' : '#ffe066', 0.115, 0.025 * (i % 4), (t) =>
+          polar(a + 0.12 * sin(t * 10), 1.15 + 0.35 * t, 0.1 + 2.3 * t),
+        ),
+      );
+      break;
+    case 'coc_kien_troi':
+      around(8, (a, i) =>
+        line(i % 2 ? '#3899ff' : '#ffe066', 0.11, 0.03 * (i % 4), (t) =>
+          polar(a + 0.35 * t, 1.1 + 0.45 * (i % 2), 2.35 - 2.15 * t),
+        ),
+      );
+      break;
+    case 'nghe_da':
+      around(6, (a, i) =>
+        line(i % 2 ? '#7d9e66' : gold, 0.13, 0.035 * (i % 3), (t) =>
+          polar(a + 0.2 * t, 1.48, 0.12 + 1.55 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'ngua_chin_hong_mao':
+      around(9, (a, i) =>
+        line(i % 2 ? '#ff2e18' : gold, 0.135, 0.025 * (i % 3), (t) =>
+          polar(a + 2.5 * t, 0.85 + 0.9 * t, 0.18 + 1.15 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'ong_but':
+      around(8, (a, i) =>
+        line(i % 2 ? '#d4fff5' : gold, 0.105, 0.025 * (i % 4), (t) =>
+          polar(a + 1.1 * t, 1.25 * sin(t * Math.PI) + 0.3, 0.15 + 2.4 * t),
+        ),
+      );
+      break;
+    case 'than_tai':
+      around(8, (a, i) =>
+        line(i % 2 ? '#e62e24' : gold, 0.125, 0.02 * (i % 4), (t) =>
+          polar(a + 1.9 * t, 0.45 + 1.4 * t, 0.18 + 1.9 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'thanh_giong':
+      around(8, (a, i) =>
+        line(i % 2 ? '#ff4818' : gold, 0.145, 0.03 * (i % 4), (t) =>
+          polar(a + 2.1 * t, 0.55 + 1.45 * t, 0.16 + sin(t * Math.PI) * 1.9 + 0.45 * t),
+        ),
+      );
+      break;
+    case 'mau_thuong_ngan':
+      around(8, (a, i) =>
+        line(i % 2 ? '#68d94c' : gold, 0.125, 0.03 * (i % 4), (t) =>
+          polar(a + 0.45 * sin(t * tau), 0.4 + 1.5 * t, 0.12 + 2.4 * t),
+        ),
+      );
+      break;
+    case 'son_tinh':
+      around(6, (a, i) =>
+        line(i % 2 ? '#6cd48c' : gold, 0.14, 0.035 * (i % 3), (t) =>
+          polar(a + 0.25 * t, 0.65 + 1.35 * t, 0.1 + 1.75 * sin(t * Math.PI)),
+        ),
+      );
+      break;
+    case 'thuy_tinh':
     default:
-      throw new Error('Missing light paths for ' + id);
+      around(6, (a, i) =>
+        line(i % 2 ? blue : jade, 0.12, 0.035 * (i % 3), (t) =>
+          polar(a + 3.4 * t, 1.5 - 0.45 * t, 0.14 + 2.05 * t),
+        ),
+      );
+      break;
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));

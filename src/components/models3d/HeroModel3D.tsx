@@ -5,7 +5,7 @@ import { SonTinhModel } from './SonTinhModel';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { HERO_MAP, type HeroId } from '../../data/heroes';
+import type { HeroId } from '../../data/heroes';
 import type { HeroModelProps } from './types';
 
 export const starSize = [0, 1, 1.1, 1.18];
@@ -50,16 +50,6 @@ function Radiance() {
 }
 
 export function HeroModel3D(props: HeroModelProps & { heroId: HeroId; preview?: boolean; scrub?: number }) {
-  const original = HERO_MAP[props.heroId];
-  if (original.rig) {
-    const scale = .84 + original.cost*.045;
-    return <group scale={scale}>
-      <HeroModel3D {...props} heroId={original.rig} />
-      <mesh position={[0,.075,0]} rotation={[-Math.PI/2,0,0]}>
-        <ringGeometry args={[.33,.364,6]}/><meshBasicMaterial color={original.accentColor}/>
-      </mesh>
-    </group>;
-  }
   const id = props.heroId;
   return (
     <>

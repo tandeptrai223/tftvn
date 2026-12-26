@@ -143,7 +143,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Chui Vào Bao Bị",
       "shortDesc": "Kéo kẻ địch yếu máu nhất gần đó vào bao, gây sợ hãi 1/1.5/2 giây và sát thương phép; sợ hãi giảm dần khi chồng với nguồn sợ hãi khác.",
-      "color": "#eb8652",
+      "color": "#c95d24",
       "tag": "Sát thủ dọa trẻ",
       "values": [
         155,
@@ -182,7 +182,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Lăn Nảy Biến Hình",
       "shortDesc": "Lăn nảy qua tối đa 3 kẻ địch gây sát thương vật lý, mỗi lần nảy giảm dần; khi xuống thấp máu biến hình thành chàng trai khỏe mạnh, tăng máu và tốc đánh một lần/vòng.",
-      "color": "#eb8652",
+      "color": "#c98838",
       "tag": "Đấu sĩ lăn nảy",
       "values": [
         148,
@@ -221,7 +221,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Té Nước Khiêu Khích",
       "shortDesc": "Khiêu khích kẻ địch xung quanh 1.5/2/2.5 giây, né đòn trong lúc khiêu khích và té nước làm chậm 25%.",
-      "color": "#eb8652",
+      "color": "#2bb8d6",
       "tag": "Tank rối nước",
       "values": [
         90,
@@ -260,7 +260,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Vuông Tròn Sum Vầy",
       "shortDesc": "Bánh Chưng dựng khối chắn giảm sát thương cho đồng minh phía sau; Bánh Giầy lăn quanh đội tăng 10/15/25% tốc độ đánh trong 3 giây.",
-      "color": "#f0c54d",
+      "color": "#58c958",
       "tag": "Mascot hỗ trợ",
       "values": [
         125,
@@ -269,7 +269,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Bánh vuông tượng đất, bánh tròn tượng trời, lễ vật Lang Liêu dâng vua Hùng.",
-    "rig": "tao_quan",
+    "rig": "tho_dia",
     "guide": "Điểm mạnh\nMascot vuông/tròn vừa chắn vừa buff tốc đánh; mảnh Phúc Lộc rẻ nhất.\nĐiểm yếu\nChắn chỉ một hướng, bản thân yếu.\nTình huống nên chọn\nKhi cần mảnh Phúc Lộc và buff tốc đánh rẻ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Bánh Chưng Bánh Giầy kịp cứu; giảm hồi máu và ám sát Bánh Chưng Bánh Giầy sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Hội Làng reroll"
   },
   {
@@ -299,7 +299,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Vấp Ngã Tránh Chiêu",
       "shortDesc": "Vấp ngã né kỹ năng định hướng đầu tiên nhắm vào mình, đồng thời có cơ hội rơi 1 vàng hoặc mảnh nhỏ (có trần mỗi vòng).",
-      "color": "#f0c54d",
+      "color": "#ffc436",
       "tag": "Sát thủ vận may",
       "values": [
         95,
@@ -338,7 +338,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Quạt Mo Đổi Buff",
       "shortDesc": "Phẩy quạt mo biến một hiệu ứng có lợi của kẻ địch mạnh nhất thành bất lợi tương ứng và trộm một phần tốc độ đánh của hắn trong 3 giây.",
-      "color": "#eb8652",
+      "color": "#58b847",
       "tag": "Hỗ trợ quạt mo",
       "values": [
         120,
@@ -377,7 +377,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Chui Vỏ Hồi Máu",
       "shortDesc": "Chui vào vỏ ốc vàng nâu, không bị chọn mục tiêu trong 2 giây, đồng thời hồi máu cho đồng minh thấp máu nhất; hồi máu có trần khi chồng Nguyệt Duyên.",
-      "color": "#eb8652",
+      "color": "#f2b94e",
       "tag": "Hỗ trợ vỏ ốc",
       "values": [
         240,
@@ -416,7 +416,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Khắc Nhập Khắc Xuất",
       "shortDesc": "Trói mọi kẻ địch trên một đường thẳng 1.5/2/2.5 giây và gây sát thương phép; bản thân cứng cáp như tre già.",
-      "color": "#7ed9b2",
+      "color": "#48bf3f",
       "tag": "Tank trói đường thẳng",
       "values": [
         175,
@@ -425,7 +425,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Cây tre trăm đốt nghe câu thần chú liền khắc nhập thành một, khắc xuất rời ra.",
-    "rig": "thanh_giong",
+    "rig": "mau_thuong_ngan",
     "guide": "Điểm mạnh\nKhống chế đường thẳng mạnh khi xếp đúng góc; mảnh Trấn Trạch.\nĐiểm yếu\nĐường thẳng dễ tránh bằng xếp lệch góc.\nTình huống nên chọn\nKhi địch xếp thẳng hàng sau carry.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Cây Tre Trăm Đốt: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Cổ Loa pháo đài"
   },
   {
@@ -455,7 +455,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Kêu Mưa Làm Ướt",
       "shortDesc": "Kêu mưa làm ướt kẻ địch trong vùng 5 giây (ướt không cộng dồn) rồi gọi một tia sấm nhỏ đánh kẻ bị ướt thấp máu nhất.",
-      "color": "#78b4ff",
+      "color": "#3d9eff",
       "tag": "Pháp sư gọi mưa",
       "values": [
         245,
@@ -464,7 +464,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Cóc nghiến răng lên kiện trời, trời phải làm mưa cho hạ giới.",
-    "rig": "kim_quy",
+    "rig": "thuy_tinh",
     "guide": "Điểm mạnh\nNguồn làm ướt rẻ nhất cho Tứ Pháp/Thủy Cung.\nĐiểm yếu\nSát thương thấp nếu không có Pháp Lôi đi cùng.\nTình huống nên chọn\nKhi chơi Tứ Pháp hoặc Thủy Cung ướt–sấm.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Cóc Kiện Trời bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nTứ Pháp ướt–sấm · Thủy Cung phá tuyến sau"
   },
   {
@@ -494,7 +494,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Trấn Cửa Đình",
       "shortDesc": "Dựng vùng trấn cửa quanh mình 4 giây: đồng minh trong vùng giảm 12/18/28% sát thương nhận; Nghê Đá không di chuyển trong lúc trấn.",
-      "color": "#7ed9b2",
+      "color": "#5dd9b0",
       "tag": "Tank trấn cửa",
       "values": [
         110,
@@ -503,7 +503,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Nghê đá ngồi trấn cửa đình, xua tà giữ làng bình yên.",
-    "rig": "kim_quy",
+    "rig": "son_tinh",
     "guide": "Điểm mạnh\nVùng giảm sát thương cho hàng trước Cổ Loa/Trấn Trạch.\nĐiểm yếu\nĐứng yên dễ bị vòng qua, vùng nhỏ.\nTình huống nên chọn\nKhi hàng trước cần đứng vững giữ vị trí.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Nghê Đá: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Cổ Loa pháo đài"
   },
   {
@@ -533,7 +533,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Chạy Vòng Lửa Hồng",
       "shortDesc": "Chạy vòng quanh đội địch để lại vệt lửa hồng 3 giây gây sát thương phép theo thời gian; đòn đầu tiên khi chạm đất làm choáng ngắn.",
-      "color": "#eb8652",
+      "color": "#ff5a1f",
       "tag": "Kỵ sĩ vệt lửa",
       "values": [
         185,
@@ -572,7 +572,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Bụt Hiện Cứu Người",
       "shortDesc": "Hiện cạnh đồng minh thấp máu nhất: thanh tẩy khống chế, dựng khiên và hồi một ít năng lượng; khiên có trần, không cộng dồn vô hạn.",
-      "color": "#eb8652",
+      "color": "#ffd257",
       "tag": "Hỗ trợ hiện hình",
       "values": [
         260,
@@ -611,7 +611,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Rải Lộc Vàng",
       "shortDesc": "Rải lộc vàng: đồng minh quanh mình nhận khiên vàng nhỏ, ném thỏi vàng gây choáng 1 giây kẻ địch gần nhất; thắng vòng có cơ hội thêm lộc (trần Phúc Lộc).",
-      "color": "#f0c54d",
+      "color": "#ffb822",
       "tag": "Hỗ trợ rải lộc",
       "values": [
         145,
@@ -650,7 +650,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Mầm Đa Hồi Sinh",
       "shortDesc": "Trồng cây đa hồi máu nhẹ cho đồng minh quanh gốc; đồng minh đầu tiên ngã xuống gần cây đa hồi sinh 1 lần với ít máu (chỉ một lần/vòng).",
-      "color": "#ef82b1",
+      "color": "#42c982",
       "tag": "Cung thủ gốc đa",
       "values": [
         105,
@@ -689,7 +689,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Chỉ Đỏ Se Duyên",
       "shortDesc": "Hai chibi một unit: chỉ đỏ nối hai đồng minh, chia đều một phần sát thương và khiên giữa hai người trong 4 giây (có trần chia).",
-      "color": "#ef82b1",
+      "color": "#ff5286",
       "tag": "Hỗ trợ chỉ đỏ",
       "values": [
         180,
@@ -698,7 +698,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Ông Tơ Bà Nguyệt se chỉ đỏ, buộc duyên hai người thành đôi.",
-    "rig": "lieu_hanh",
+    "rig": "tien_dung",
     "guide": "Điểm mạnh\nChia sát thương cứu carry; lõi Nguyệt Duyên.\nĐiểm yếu\nHai người cùng thấp máu thì chia cũng nguy.\nTình huống nên chọn\nKhi carry bị dồn sát thương một mình.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Ông Tơ Bà Nguyệt kịp cứu; giảm hồi máu và ám sát Ông Tơ Bà Nguyệt sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nNguyệt Duyên se duyên · Tứ Phủ Mẫu late-game"
   },
   {
@@ -728,7 +728,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Tích Vảy Hóa Rồng",
       "shortDesc": "Mỗi lần hạ gục tích một vảy vàng; đủ ngưỡng vảy hóa rồng trong phần còn lại của vòng: tăng máu, tốc đánh và đòn đánh gây thêm sát thương phép.",
-      "color": "#f0c54d",
+      "color": "#ffaa24",
       "tag": "Đấu sĩ tích vảy",
       "values": [
         235,
@@ -767,7 +767,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Túi Ba Gang",
       "shortDesc": "Đánh dấu mục tiêu; hạ mục tiêu bị đánh dấu có cơ hội rơi vàng (trần Phúc Lộc). Đòn đánh vào mục tiêu đánh dấu tăng sát thương.",
-      "color": "#f0c54d",
+      "color": "#f5b82e",
       "tag": "Cung thủ túi ba gang",
       "values": [
         285,
@@ -807,7 +807,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Kéo Xuống Sông",
       "shortDesc": "Lặn xuống rồi trồi lên kéo kẻ địch xa nhất về phía mình, gây đuối nước đốt năng lượng và làm chậm; kéo/hoán vị có giảm dần khi chồng Hồn Trương Ba.",
-      "color": "#c29cff",
+      "color": "#4de2ed",
       "tag": "Sát thủ kéo xuống sông",
       "values": [
         225,
@@ -816,7 +816,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Ma da dưới sông kéo người thế mạng, nghe tiếng gọi thì đừng đáp.",
-    "rig": "ho_tinh",
+    "rig": "mau_thoai",
     "guide": "Điểm mạnh\nBắt carry hàng sau địch; tướng duy nhất có 2 tộc cũ + Âm Phủ.\nĐiểm yếu\nKéo nhầm tank là tự hại đội.\nTình huống nên chọn\nKhi carry địch đứng góc xa không ai chạm được.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDao Găm Hà Bá\nGăng Tay Chí Mạng\nÁo Choàng Tàng Hình\nCách khắc chế\nXếp carry vào góc, kẹp hai tướng cạnh bên chặn đường lướt của Ma Da; khiên đầu trận và khống chế diện rộng khóa sát thủ trước khi kịp dồn sát thương.\nHướng chơi phù hợp\nÂm Phủ thu hồn · Yêu Quái đổi máu"
   },
   {
@@ -846,7 +846,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Chín Cựa Chém Vòng",
       "shortDesc": "Xoay vòng chém bằng chín cựa gây sát thương vật lý quanh mình, mỗi kẻ địch trúng đòn tăng tốc đánh cho Gà Chín Cựa trong 3 giây.",
-      "color": "#eb8652",
+      "color": "#e84828",
       "tag": "Đấu sĩ chín cựa",
       "values": [
         245,
@@ -855,7 +855,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Gà chín cựa là sính lễ Thủy Tinh dâng vua Hùng.",
-    "rig": "tinh_ve",
+    "rig": "thanh_giong",
     "guide": "Điểm mạnh\nSát thương vòng quanh mạnh khi bị vây; mảnh Hội Làng 3 tiền.\nĐiểm yếu\nPhải đứng giữa địch mới mạnh, dễ bị dồn.\nTình huống nên chọn\nKhi địch đông quân lao vào hàng trước.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Gà Chín Cựa không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nHội Làng reroll"
   },
   {
@@ -885,7 +885,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Cầu Ô Thước",
       "shortDesc": "Dựng cầu Ô Thước nối hai đồng minh: hai người có thể dịch chuyển đổi chỗ cho nhau một lần và nhận khiên; khiên có trần chia Nguyệt Duyên.",
-      "color": "#ef82b1",
+      "color": "#7c8eff",
       "tag": "Hỗ trợ cầu Ô Thước",
       "values": [
         320,
@@ -924,7 +924,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Mưa Pháp Vân",
       "shortDesc": "Gọi mưa mây xanh ngọc làm ướt vùng địch lớn 5 giây, giảm kháng phép của kẻ bị ướt và hồi năng lượng cho đồng minh trong mưa.",
-      "color": "#78b4ff",
+      "color": "#2ea8ff",
       "tag": "Pháp sư mây mưa",
       "values": [
         270,
@@ -963,7 +963,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Sấm Đánh Kẻ Ướt",
       "shortDesc": "Giáng sét tím đen vào kẻ địch bị ướt thấp máu nhất gây sát thương phép lớn, lan sang mục tiêu gần; mốc Tứ Pháp 3 lan thêm 1 mục tiêu.",
-      "color": "#78b4ff",
+      "color": "#9e4fff",
       "tag": "Pháp sư sấm sét",
       "values": [
         510,
@@ -1002,7 +1002,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Giữ Cổng Chùa",
       "shortDesc": "Khiêu khích kẻ địch xung quanh, miễn khống chế ngắn; đòn thứ ba gây choáng. Giáp đỏ, đứng càng lâu càng cứng.",
-      "color": "#7ed9b2",
+      "color": "#e6392e",
       "tag": "Tank giữ cổng chùa",
       "values": [
         215,
@@ -1041,7 +1041,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Lao Sóng Hồ Tây",
       "shortDesc": "Lao theo sóng đẩy lùi kẻ địch trên đường; càng ít máu giáp càng dày. Hạ gục có cơ hội rơi lộc (trần Phúc Lộc).",
-      "color": "#f0c54d",
+      "color": "#ffb428",
       "tag": "Tank sóng hồ",
       "values": [
         350,
@@ -1050,7 +1050,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Trâu vàng nghe tiếng chuông đồng, lồng lên chạy xuống Hồ Tây.",
-    "rig": "chan_tinh",
+    "rig": "son_tinh",
     "guide": "Điểm mạnh\nTank đẩy lùi + càng yếu càng trâu; cầu nối Thủy Cung/Phúc Lộc.\nĐiểm yếu\nĐẩy lùi có thể cứu địch khỏi vùng sát thương của đội mình.\nTình huống nên chọn\nKhi cần tank phá đội hình địch.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Trâu Vàng Hồ Tây: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Thủy Cung phá tuyến sau"
   },
   {
@@ -1080,7 +1080,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Hoán Hồn Đổi Xác",
       "shortDesc": "Hoán đổi vị trí và một phần chỉ số với kẻ địch mạnh nhất trong vài giây; kéo/hoán vị giảm dần khi chồng Ma Da.",
-      "color": "#c29cff",
+      "color": "#a86bff",
       "tag": "Pháp sư hoán hồn",
       "values": [
         315,
@@ -1119,7 +1119,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Gáy Tan Bóng Đêm",
       "shortDesc": "Gáy vang làm mù và sợ hãi kẻ địch xung quanh (sợ hãi giảm dần khi chồng Ông Ba Bị), đội mình tăng tốc đánh và kháng khống chế ngắn.",
-      "color": "#eb8652",
+      "color": "#ffaa33",
       "tag": "Đấu sĩ gáy sáng",
       "values": [
         265,
@@ -1128,7 +1128,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Bạch Kê Tinh gáy một tiếng, bóng đêm tan, yêu ma lộ hình.",
-    "rig": "tinh_ve",
+    "rig": "au_co",
     "guide": "Điểm mạnh\nKhống chế + buff đội; mảnh Hội Làng 4 tiền.\nĐiểm yếu\nPhải đứng gần địch mới gáy trúng.\nTình huống nên chọn\nKhi đội Hội Làng cần mở giao tranh.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Bạch Kê Tinh không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nHội Làng reroll · Yêu Quái đổi máu"
   },
   {
@@ -1158,7 +1158,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Mưa Lông Vũ Trống Đồng",
       "shortDesc": "Bay lên không bị chọn mục tiêu trong thời gian ngắn, thả mưa lông vũ hoa văn trống đồng xuống vùng địch; toàn đội tăng tốc đánh khi Chim Lạc còn bay.",
-      "color": "#eb8652",
+      "color": "#ffbf38",
       "tag": "Cung thủ trống đồng",
       "values": [
         510,
@@ -1197,7 +1197,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Sổ Sinh Tử",
       "shortDesc": "Ghi tên kẻ địch thấp máu nhất vào Sổ Sinh Tử: sau thời gian chờ, gây sát thương chuẩn theo máu đã mất của hắn; khiên/hồi máu kịp thời khắc chế được.",
-      "color": "#c29cff",
+      "color": "#e8a832",
       "tag": "Pháp sư sổ sinh tử",
       "values": [
         380,
@@ -1206,7 +1206,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Diêm Vương giữ Sổ Sinh Tử nơi âm phủ, ghi thọ mệnh muôn loài.",
-    "rig": "lieu_hanh",
+    "rig": "long_vuong",
     "guide": "Điểm mạnh\nKết liễu xuyên khiên theo máu đã mất; chốt Âm Phủ. Thể hiện trang trọng.\nĐiểm yếu\nCó thời gian chờ, bị khiên/hồi máu cứu kịp là hụt.\nTình huống nên chọn\nKhi địch nhiều khiên/hồi máu câu giờ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Diêm Vương bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nÂm Phủ thu hồn · Tứ Phủ Mẫu late-game"
   },
   {
@@ -1236,7 +1236,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Kỳ Lân Giáng Phúc",
       "shortDesc": "Giáng phúc chỉnh vận: tăng cơ hội shop xuất hiện tướng đội đang cần trong các lần roll tiếp theo (có trần), đồng thời hồi máu và khiên nhẹ cho đồng minh quanh mình.",
-      "color": "#f0c54d",
+      "color": "#22e09d",
       "tag": "Hỗ trợ chỉnh vận",
       "values": [
         385,
@@ -1245,7 +1245,7 @@ export const EXPANSION: HeroDef[] = [
       ]
     },
     "lore": "Kỳ Lân xuất hiện nơi có thánh nhân, mang điềm lành thái bình.",
-    "rig": "thuy_tinh",
+    "rig": "lac_long_quan",
     "guide": "Điểm mạnh\nChỉnh shop độc nhất; chốt Phúc Lộc. Kinh tế có trần, không phá pool.\nĐiểm yếu\nKhông gánh sát thương, giá trị phụ thuộc roll sau đó.\nTình huống nên chọn\nKhi đội thiếu một mảnh chốt và còn vàng roll.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Kỳ Lân kịp cứu; giảm hồi máu và ám sát Kỳ Lân sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Sơn Thủy cứu nguy"
   },
   {
@@ -1275,7 +1275,7 @@ export const EXPANSION: HeroDef[] = [
     "skill": {
       "name": "Dựng Cột Chống Trời",
       "shortDesc": "Dựng cột chống trời hất tung kẻ địch quanh cột; đồng minh gần cột tăng tầm đánh và tốc độ đánh trong lúc cột còn đứng.",
-      "color": "#7ed9b2",
+      "color": "#48dba2",
       "tag": "Tank dựng cột trời",
       "values": [
         490,

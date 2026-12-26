@@ -121,7 +121,8 @@ export const Unit3D: React.FC<Unit3DProps> = ({
     }
 
     const scalePulse = selected ? 1.06 + Math.sin(t * 6) * 0.025 : 1;
-    groupRef.current.scale.setScalar(scaleBase * scalePulse * reveal);
+    const transformBoost = combatUnit?.transformed ? 1.18 : 1;
+    groupRef.current.scale.setScalar(scaleBase * scalePulse * transformBoost * reveal);
 
     if (pebblesRef.current) {
       pebblesRef.current.rotation.y += delta * 1.9;

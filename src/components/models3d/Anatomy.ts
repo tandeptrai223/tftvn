@@ -28,6 +28,25 @@ export const character: Record<string, number[]> = {
   long_vuong: [0.96, 1.16, 1.12, 1, -0.1, -0.12, 0.16],
   mau_thuong_thien: [0.94, 0.87, 0.94, 0.86, -0.08, 0.14, 0.2],
   lieu_hanh: [0.89, 0.83, 0.81, 0.76, -0.09, -0.22, 0.26],
+  ong_ba_bi: [1.04, 1.18, 1.18, 0.92, 0.12, 0.22, 0.18],
+  so_dua: [1.18, 0.74, 1.06, 0.84, 0.04, 0.12, 0.1],
+  chu_teu: [1.24, 0.82, 1.56, 1.06, -0.08, 0.18, 0.14],
+  chang_ngoc_may_man: [1.04, 0.9, 0.94, 0.84, 0.08, 0.18, 0.12],
+  thang_bom: [1.08, 0.94, 0.98, 0.86, 0.06, 0.2, 0.13],
+  co_tien_oc: [1.04, 0.72, 0.84, 0.78, 0.02, -0.1, 0.22],
+  cay_tre_tram_dot: [1.02, 0.84, 0.94, 0.92, 0.02, 0.12, 0.08],
+  ong_but: [1.02, 1.06, 1.16, 0.9, -0.06, 0.1, 0.24],
+  than_tai: [1.16, 0.96, 1.38, 1.02, -0.04, 0.16, 0.16],
+  chu_cuoi: [1.02, 0.88, 0.92, 0.86, 0.06, 0.14, 0.12],
+  ong_to_ba_nguyet: [1.06, 1.04, 1.12, 0.88, 0.02, 0.1, 0.2],
+  chuc_nu: [1.0, 0.72, 0.82, 0.76, -0.04, -0.14, 0.29],
+  ma_da: [0.94, 0.76, 0.8, 0.75, 0.06, 0.18, 0.3],
+  phap_van: [0.96, 0.98, 1.06, 0.96, -0.06, -0.08, 0.22],
+  phap_loi: [1.02, 1.14, 1.16, 1.18, -0.04, -0.22, 0.16],
+  ho_phap: [1.06, 1.16, 1.24, 1.22, 0.02, -0.2, 0.14],
+  hon_truong_ba: [0.9, 1.08, 0.9, 0.82, 0.04, 0.14, 0.26],
+  diem_vuong: [1.02, 1.12, 1.2, 1.06, -0.08, -0.1, 0.18],
+  than_tru_troi: [1.04, 1.06, 1.12, 1.24, -0.02, -0.14, 0.18],
 };
 const smooth = T.MathUtils.smoothstep;
 export function tailor(id: string, points: Float32Array, colors: Float32Array) {
@@ -35,7 +54,7 @@ export function tailor(id: string, points: Float32Array, colors: Float32Array) {
     [fabric, accent, , tone, hat, , width, , jaw] = regalia[id];
   const [span, factor, hem, , cuff] = cut[id],
     f = lady(id),
-    bare = id === 'thach_sanh' || id === 'chu_dong_tu';
+    bare = ['thach_sanh', 'chu_dong_tu', 'chu_teu', 'than_tru_troi', 'so_dua'].includes(id);
   const skin = new T.Color('#' + tone).lerp(new T.Color('#ffe0b5'), f ? 0.175 : 0.075);
   const tunic = new T.Color('#' + fabric),
     trim = new T.Color('#' + accent),

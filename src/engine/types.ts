@@ -154,6 +154,7 @@ export interface CombatUnit {
 
 export interface MountainObstacle {
   broken?: boolean;
+  pillar?: boolean;
   id: string;
   team: Team;
   row: number;
@@ -205,7 +206,12 @@ export interface VfxEvent {
     | 'sand_burst'
     | 'surf_splash'
     | 'hit_spark'
-    | 'stun_ring';
+    | 'stun_ring'
+    | 'lightning_arc'
+    | 'feather_rain'
+    | 'red_thread'
+    | 'doom_burst'
+    | 'bamboo_line';
   color: string;
   x: number;
   z: number;

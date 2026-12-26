@@ -28,6 +28,55 @@ export function contact(id: string) {
     case 'an_duong_vuong':
     case 'mau_thuong_ngan':
       return 0.235;
+    // Expansion cast timings calibrated to each skill's anticipation & impact weight
+    case 'chang_ngoc_may_man':
+      return 0.19;
+    case 'so_dua':
+      return 0.21;
+    case 'ong_ba_bi':
+    case 'ca_chep_hoa_rong':
+      return 0.22;
+    case 'ga_chin_cua':
+    case 'chim_than_an_khe':
+      return 0.23;
+    case 'thang_bom':
+    case 'trau_vang_ho_tay':
+      return 0.24;
+    case 'chu_teu':
+    case 'ngua_chin_hong_mao':
+      return 0.25;
+    case 'banh_chung_banh_giay':
+    case 'than_tai':
+    case 'ho_phap':
+      return 0.27;
+    case 'co_tien_oc':
+    case 'nghe_da':
+      return 0.28;
+    case 'ong_but':
+    case 'hon_truong_ba':
+      return 0.29;
+    case 'chu_cuoi':
+    case 'ma_da':
+      return 0.3;
+    case 'cay_tre_tram_dot':
+    case 'chuc_nu':
+    case 'bach_ke_tinh':
+      return 0.31;
+    case 'ong_to_ba_nguyet':
+    case 'ky_lan':
+      return 0.32;
+    case 'coc_kien_troi':
+      return 0.33;
+    case 'phap_loi':
+      return 0.34;
+    case 'phap_van':
+      return 0.35;
+    case 'chim_lac':
+      return 0.38;
+    case 'than_tru_troi':
+      return 0.31;
+    case 'diem_vuong':
+      return 0.33;
     default:
       return 0.265;
   }

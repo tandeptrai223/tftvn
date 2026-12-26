@@ -88,35 +88,58 @@ void main(){
 `;
 const fragment = `
 uniform float element, strength;
+uniform vec3 cLow, cHigh, cAccent;
 varying float edge,fade,seed,ring;
 void main(){
  float d=abs(edge);
  float core=1.-smoothstep(.04,.32,d);
- vec3 tint=element<.5?mix(vec3(1.,.23,.035),vec3(1.,.78,.21),seed):
- element<1.5?mix(vec3(.02,.36,1.),vec3(.09,1.,.88),seed):
- mix(vec3(.025,.25,.98),vec3(.22,.91,1.),seed);
- if(element>1.5 && seed>.87)tint=vec3(1.,.72,.25);
+ vec3 tint=mix(cLow,cHigh,seed);
+ if(element>1.5 && seed>.87)tint=cAccent;
  vec3 color=mix(tint,vec3(1.,.99,.83),core*.71);
  gl_FragColor=vec4(color,strength*fade*(.62*core+.54*pow(1.-d,2.))*(1.-ring*.19));
 }
 `;
+export type WakeKind = 'earth' | 'water' | 'spiral';
 export function ElementWake({
   id,
+  kind,
+  colors,
   board,
   phase,
 }: {
-  id: HeroId;
+  id?: HeroId;
+  kind?: WakeKind;
+  colors?: [string, string, string?];
   board: boolean;
   phase: { value: number };
 }) {
-  const uniforms = useMemo(
-    () => ({
+  const elem = kind
+    ? kind === 'earth'
+      ? 0
+      : kind === 'water'
+        ? 1
+        : 2
+    : id === 'son_tinh'
+      ? 0
+      : id === 'thuy_tinh'
+        ? 1
+        : 2;
+  const c0 = colors?.[0];
+  const c1 = colors?.[1];
+  const c2 = colors?.[2];
+  const uniforms = useMemo(() => {
+    const defLow = elem === 0 ? '#ff3b09' : elem === 1 ? '#055cff' : '#0640fa';
+    const defHigh = elem === 0 ? '#ffc736' : elem === 1 ? '#17ffe0' : '#38e8ff';
+    const defAcc = elem === 2 ? '#ffb840' : defHigh;
+    return {
       phase,
-      element: { value: id === 'son_tinh' ? 0 : id === 'thuy_tinh' ? 1 : 2 },
+      element: { value: elem },
+      cLow: { value: new T.Color(c0 ?? defLow) },
+      cHigh: { value: new T.Color(c1 ?? defHigh) },
+      cAccent: { value: new T.Color(c2 ?? defAcc) },
       strength: { value: board ? 0.78 : 1 },
-    }),
-    [phase, id, board],
-  );
+    };
+  }, [phase, elem, board, c0, c1, c2]);
   return (
     <mesh geometry={strips(board)} frustumCulled={false} renderOrder={4}>
       <shaderMaterial

@@ -8,6 +8,7 @@ import { Ridge, Tide } from './Elements';
 import React, { useMemo } from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { oddRToWorld } from '../engine/hex';
 import type { CombatState, GroundZone, MountainObstacle, VfxEvent } from '../engine/types';
 
 interface VfxLayer3DProps {
@@ -18,6 +19,35 @@ const MountainMesh: React.FC<{ obs: MountainObstacle }> = ({ obs }) => {
   const grow = Math.min(1, (obs.maxLife - obs.life) / 0.28);
   const fade = obs.life < 0.6 ? Math.max(0.05, obs.life / 0.6) : 1;
   const heightScale = grow * fade;
+
+  if (obs.pillar) {
+    return (
+      <group position={[obs.x, 0, obs.z]} scale={[1, heightScale, 1]}>
+        <mesh position={[0, 2.25, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.42, 0.56, 4.5, 12]} />
+          <meshStandardMaterial color="#8c8672" roughness={0.62} metalness={0.18} />
+        </mesh>
+        <mesh position={[0, 0.25, 0]}>
+          <cylinderGeometry args={[0.62, 0.78, 0.5, 12]} />
+          <meshStandardMaterial color="#615d4d" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 4.55, 0]}>
+          <cylinderGeometry args={[0.74, 0.44, 0.45, 12]} />
+          <meshStandardMaterial color="#d9a441" emissive="#a87318" emissiveIntensity={0.35} roughness={0.35} metalness={0.55} />
+        </mesh>
+        {[1.1, 2.2, 3.3].map((y) => (
+          <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.51, 0.045, 6, 20]} />
+            <meshBasicMaterial color="#ffe28a" transparent opacity={0.85 * fade} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.7, 2.8, 32]} />
+          <meshBasicMaterial color="#7ed9b2" transparent opacity={0.28 * fade} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+    );
+  }
 
   return (
     <group position={[obs.x, 0, obs.z]} scale={[1.05, heightScale * 1.32, 1.05]}>
@@ -58,17 +88,32 @@ const ZoneMesh: React.FC<{ zone: GroundZone }> = ({ zone }) => {
     return (
       <group position={[zone.x, 0.05, zone.z]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[zone.radius, 20]} />
-          <meshBasicMaterial color="#f97316" transparent opacity={0.38 * alpha} />
+          <circleGeometry args={[zone.radius, 24]} />
+          <meshBasicMaterial color="#9e1b10" transparent opacity={0.34 * alpha} />
         </mesh>
-        <mesh position={[0, 0.25, 0]}>
-          <coneGeometry args={[0.38, 0.65, 7]} />
-          <meshBasicMaterial color="#fbbf24" transparent opacity={0.62 * alpha} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+          <ringGeometry args={[zone.radius * 0.72, zone.radius, 24]} />
+          <meshBasicMaterial color="#ff5e14" transparent opacity={0.65 * alpha} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0.25, 0.18, -0.18]}>
-          <coneGeometry args={[0.24, 0.45, 6]} />
-          <meshBasicMaterial color="#ef4444" transparent opacity={0.55 * alpha} />
-        </mesh>
+        {[
+          [0, 0.34, 0, 0.34, 0.85, '#ff4d12'],
+          [0, 0.24, 0, 0.19, 0.56, '#ffd242'],
+          [0.36, 0.24, -0.22, 0.24, 0.62, '#d92814'],
+          [-0.38, 0.2, 0.28, 0.22, 0.54, '#ff7d14'],
+          [0.2, 0.18, 0.42, 0.18, 0.46, '#ff9e24'],
+          [-0.3, 0.22, -0.34, 0.2, 0.52, '#c71f14'],
+        ].map(([fx, fy, fz, fr, fh, fc], i) => (
+          <mesh key={i} position={[fx as number, fy as number, fz as number]}>
+            <coneGeometry args={[fr as number, fh as number, 6]} />
+            <meshBasicMaterial
+              color={fc as string}
+              transparent
+              opacity={(i === 1 ? 0.88 : 0.68) * alpha}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+        ))}
       </group>
     );
   }
@@ -359,6 +404,127 @@ const VfxItem: React.FC<{ v: VfxEvent; combat: CombatState; crowded: boolean }> 
       );
     }
 
+    case 'lightning_arc': {
+      const x2 = v.x2 ?? v.x,
+        z2 = v.z2 ?? v.z;
+      const pts = [0, 0.2, 0.4, 0.6, 0.8, 1].map((s, i) => {
+        const j = i === 0 || i === 5 ? 0 : (i % 2 ? 0.36 : -0.34) * (1 - t * 0.25);
+        return new THREE.Vector3(
+          x2 * s + v.x * (1 - s) + j * (0.65 + 0.18 * Math.sin(t * 28 + i * 2.1)),
+          0.95 + Math.sin(s * Math.PI) * 1.48 + (i === 2 ? 0.22 : i === 3 ? -0.16 : 0),
+          z2 * s + v.z * (1 - s) - j * 0.42,
+        );
+      });
+      const forkMid = pts[2].clone();
+      const forkEnd = forkMid.clone().add(new THREE.Vector3(0.55, -0.58, 0.42));
+      const forkPts = [forkMid, forkMid.clone().lerp(forkEnd, 0.5).add(new THREE.Vector3(-0.18, 0.14, 0.1)), forkEnd];
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const haloGeo = new THREE.TubeGeometry(curve, 20, 0.115 * inv + 0.03, 5, false);
+      const coreGeo = new THREE.TubeGeometry(curve, 20, 0.032 * inv + 0.012, 4, false);
+      const forkGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forkPts), 8, 0.026 * inv + 0.008, 4, false);
+      return (
+        <group>
+          <mesh geometry={haloGeo}>
+            <meshBasicMaterial color={v.color} transparent opacity={inv * 0.58} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh geometry={coreGeo}>
+            <meshBasicMaterial color="#ffffff" transparent opacity={inv * 0.96} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh geometry={forkGeo}>
+            <meshBasicMaterial color="#dcd6ff" transparent opacity={inv * 0.85} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh position={[x2, 0.1, z2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.18 + t * 0.85, 0.34 + t * 1.1, 20]} />
+            <meshBasicMaterial color={v.color} transparent opacity={inv * 0.88} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      );
+    }
+
+    case 'feather_rain': {
+      const rad = v.radius ?? 2.4;
+      const count = 12;
+      return (
+        <group position={[v.x, 0, v.z]}>
+          <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[t * rad * 0.5, t * rad * 1.05 + 0.2, 28]} />
+            <meshBasicMaterial color="#ffcf48" transparent opacity={inv * 0.85} side={THREE.DoubleSide} />
+          </mesh>
+          {Array.from({ length: count }).map((_, i) => {
+            const ang = (i / count) * Math.PI * 2;
+            const d = ((i * 0.37) % 1) * (rad * 0.82);
+            const y = Math.max(0.15, (1 - Math.min(1, t * 1.35)) * 5.6 + (i % 3) * 0.6);
+            return (
+              <mesh
+                key={i}
+                position={[Math.cos(ang) * d, y, Math.sin(ang) * d]}
+                rotation={[0.45 + t * 2.5, ang, t * 3 + i]}
+              >
+                <coneGeometry args={[0.14, 0.72, 4]} />
+                <meshBasicMaterial color={i % 2 ? '#ffe575' : '#d99a26'} transparent opacity={inv * 0.95} />
+              </mesh>
+            );
+          })}
+        </group>
+      );
+    }
+
+    case 'red_thread':
+      return (
+        <group>
+          <TetherArc
+            x1={v.x}
+            z1={v.z}
+            x2={v.x2 ?? v.x}
+            z2={v.z2 ?? v.z}
+            color={v.color}
+            height={1.85}
+            opacity={inv * 0.95}
+            thickness={0.075}
+          />
+          <mesh position={[(v.x + (v.x2 ?? v.x)) / 2, 1.55, (v.z + (v.z2 ?? v.z)) / 2]} scale={0.6 + t * 0.7}>
+            <octahedronGeometry args={[0.24, 0]} />
+            <meshBasicMaterial color="#ff9ec2" transparent opacity={inv} />
+          </mesh>
+        </group>
+      );
+
+    case 'doom_burst':
+      return (
+        <group position={[v.x, 0, v.z]}>
+          <mesh position={[0, 2.1, 0]} scale={[1 - t * 0.4, 1 + t * 0.4, 1 - t * 0.4]}>
+            <cylinderGeometry args={[0.22, 0.92, 4.2, 10]} />
+            <meshBasicMaterial color="#c92638" transparent opacity={inv * 0.85} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.3 + t * 1.1, 0.58 + t * 1.55, 24]} />
+            <meshBasicMaterial color="#ffd052" transparent opacity={inv * 0.95} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      );
+
+    case 'bamboo_line': {
+      const x2 = v.x2 ?? v.x,
+        z2 = v.z2 ?? v.z;
+      const steps = 6;
+      return (
+        <group>
+          {Array.from({ length: steps }).map((_, i) => {
+            const s = (i + 1) / steps;
+            const bx = v.x + (x2 - v.x) * s;
+            const bz = v.z + (z2 - v.z) * s;
+            const h = Math.sin(Math.min(1, t * 2) * Math.PI * 0.5) * (1.2 + (i % 2) * 0.45) * (1 - Math.max(0, t - 0.65) * 2.2);
+            return (
+              <mesh key={i} position={[bx, Math.max(0.1, h * 0.5), bz]}>
+                <cylinderGeometry args={[0.07, 0.14, Math.max(0.12, h), 6]} />
+                <meshBasicMaterial color={i % 2 ? '#8ed144' : '#4ba82e'} transparent opacity={inv * 0.95} />
+              </mesh>
+            );
+          })}
+        </group>
+      );
+    }
+
     case 'flood_sweep':
       return null;
     case 'hit_spark':
@@ -425,6 +591,63 @@ export const VfxLayer3D: React.FC<VfxLayer3DProps> = ({ combat }) => {
           </Html>
         ) : null,
       )}
+      {combat.units.map((u) => {
+        const items: React.ReactNode[] = [];
+        // Persistent Sổ Sinh Tử shrinking seal ring on doomed enemy
+        if (u.alive && u.doom && u.doom.at > combat.elapsed) {
+          const left = Math.max(0.05, Math.min(1, (u.doom.at - combat.elapsed) / 1.8));
+          items.push(
+            <group key={u.uid + '-doom'} position={[u.x, 0.14, u.z]}>
+              <mesh rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.72, 0.9, 24]} />
+                <meshBasicMaterial color="#c92638" transparent opacity={0.9} side={THREE.DoubleSide} />
+              </mesh>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+                <ringGeometry args={[Math.max(0.08, left * 0.72 - 0.08), Math.max(0.16, left * 0.72), 24]} />
+                <meshBasicMaterial color="#ffd052" transparent opacity={0.95} side={THREE.DoubleSide} />
+              </mesh>
+            </group>,
+          );
+        }
+        // Persistent glowing red thread between linked allies (Ông Tơ Bà Nguyệt)
+        if (u.alive && u.link && u.link.alive && (u.linkEnd ?? 0) > combat.elapsed && u.uid < u.link.uid) {
+          items.push(
+            <TetherArc
+              key={u.uid + '-link'}
+              x1={u.x}
+              z1={u.z}
+              x2={u.link.x}
+              z2={u.link.z}
+              color="#ff2e63"
+              height={1.35}
+              opacity={0.78}
+              thickness={0.045}
+            />,
+          );
+        }
+        // Persistent Mầm Đa banyan tree marker (Chú Cuội)
+        if (u.tree && u.tree.until > combat.elapsed) {
+          const [tx, tz] = oddRToWorld(u.tree.row, u.tree.col);
+          const fade = Math.min(1, u.tree.until - combat.elapsed);
+          items.push(
+            <group key={u.uid + '-tree'} position={[tx, 0, tz]} scale={0.9}>
+              <mesh position={[0, 0.65, 0]}>
+                <cylinderGeometry args={[0.14, 0.24, 1.3, 8]} />
+                <meshStandardMaterial color="#6e482b" transparent opacity={fade} />
+              </mesh>
+              <mesh position={[0, 1.45, 0]}>
+                <dodecahedronGeometry args={[0.72, 1]} />
+                <meshStandardMaterial color="#45a858" emissive="#2c7a38" emissiveIntensity={0.28} transparent opacity={fade * 0.92} />
+              </mesh>
+              <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[1.45, 1.75, 28]} />
+                <meshBasicMaterial color="#8fffb8" transparent opacity={fade * 0.42} side={THREE.DoubleSide} />
+              </mesh>
+            </group>,
+          );
+        }
+        return items;
+      })}
       {combat.obstacles.map((obs) => (
         <MountainMesh key={obs.id} obs={obs} />
       ))}

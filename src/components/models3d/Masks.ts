@@ -28,9 +28,29 @@ export const looks: Record<string, [number, number, number, string, number, numb
   mai_an_tiem: [0.11, 0.84, 0.31, '75311e', 0.14, -0.27, 0.97],
   trong_thuy: [0.19, 0.82, -0.16, '384d88', 0.3, 0.02, 0.94],
   thanh_giong: [0.15, 0.9, 0.23, 'b34411', 0.18, -0.39, 0.95],
+  ong_ba_bi: [-0.08, 1.12, 0.62, '402a1d', 0.08, 0.24, 1.05],
+  so_dua: [0.02, 0.98, 0.92, '5b2e16', -0.02, 0.16, 1.04],
+  chu_teu: [0.01, 0.48, 1.05, '6b2919', -0.08, 0.28, 1.06],
+  chang_ngoc_may_man: [-0.05, 0.96, 0.84, '6b3d1e', 0.12, 0.14, 1.02],
+  thang_bom: [-0.04, 0.88, 0.94, '6e391b', 0.08, 0.22, 1.04],
+  co_tien_oc: [0.04, 0.94, 0.46, '8a4e26', 0.26, 0.08, 0.96],
+  cay_tre_tram_dot: [0.02, 1.06, 0.88, '4c3818', 0.06, 0.12, 1.03],
+  ong_but: [-0.06, 0.56, 0.78, '5d7b8c', 0.14, 0.22, 1.02],
+  than_tai: [0.02, 0.58, 1.02, '8f4318', -0.04, 0.18, 1.04],
+  chu_cuoi: [0.06, 0.92, 0.64, '6e3a1f', 0.14, -0.1, 0.98],
+  ong_to_ba_nguyet: [-0.04, 0.54, 0.86, '7b4628', 0.08, 0.2, 1.02],
+  chuc_nu: [0.08, 0.98, 0.42, '7b3878', 0.3, 0.02, 0.95],
+  ma_da: [0.16, 0.96, -0.22, 'e8ffff', 0.34, -0.16, 0.98],
+  phap_van: [0.05, 0.78, 0.08, '1a86c7', 0.2, -0.18, 0.98],
+  phap_loi: [0.24, 0.76, -0.26, 'c478ff', 0.1, -0.48, 0.94],
+  ho_phap: [0.22, 0.74, -0.18, 'b8421a', 0.04, -0.46, 0.96],
+  hon_truong_ba: [-0.06, 0.88, 0.16, '8cf2e6', 0.24, 0.06, 0.99],
+  diem_vuong: [0.18, 0.68, -0.28, 'e69d2c', 0.08, -0.42, 0.98],
+  than_tru_troi: [0.14, 0.82, 0.34, '8a521b', 0.06, -0.34, 0.98],
 };
 export const lady = (id: string) =>
-  ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh'].includes(id) || id.startsWith('mau_');
+  ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh', 'co_tien_oc', 'chuc_nu', 'ma_da'].includes(id) ||
+  id.startsWith('mau_');
 export function mask(k: Kit, id: HeroId, head: T.Object3D, features: T.Object3D[]) {
   const { ball, point, ring, link, band, jewel, path, detail } = k;
   const [cloth, trim, locks, tone, hat] = regalia[id],

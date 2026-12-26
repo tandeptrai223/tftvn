@@ -56,7 +56,8 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
 
   const [detail, zoom] = useState(() => new URLSearchParams(location.search).has('can-canh'));
   const female = (id: HeroId) =>
-    ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh'].includes(id) || id.startsWith('mau_');
+    ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh', 'co_tien_oc', 'chuc_nu', 'ma_da'].includes(id) ||
+    id.startsWith('mau_');
   const near = detail && anim !== 'cast';
   const scale = regalia[heroId]?.[7];
   const focus =

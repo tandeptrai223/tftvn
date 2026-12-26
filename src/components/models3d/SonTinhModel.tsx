@@ -3,6 +3,7 @@ import { hands, shafts, facing } from './Gestures';
 import { cut, drape, trim as hemTrim, weaponTrim } from './Vestments';
 import { hasTrail, axeTrail } from './AxeTrail';
 import { sculpt } from './TanVien';
+import { buildExpansionProps } from './ExpansionProps';
 import { castLight } from './CastLight';
 import { dress, gold, dark, ivory, jade, ruby } from './Toon';
 import { mask, lady } from './Masks';
@@ -113,7 +114,7 @@ export function createHeroRig(star: number, id: HeroId, detail: boolean) {
       set(head);
       mask(k, id, head, features);
       set(body);
-      const bare = id === 'thach_sanh' || id === 'chu_dong_tu',
+      const bare = ['thach_sanh', 'chu_dong_tu', 'chu_teu', 'than_tru_troi', 'so_dua'].includes(id),
         robes = woman || ['coral', 'cap', 'wings', 'emperor', 'fin'].includes(hat);
       const [bulk, , hem, flare] = cut[id];
       band(silk, 5.234, 1.01, 1.31, 0.393, 0.91);
@@ -365,8 +366,13 @@ export function createHeroRig(star: number, id: HeroId, detail: boolean) {
         gem(gold, [0, 0.08, 1.61], [0.44, 0.34, 0.52]);
       }
       set(axe);
-      weaponTrim(k, weapon, silk);
-      if (weapon === 'cleaver') {
+      const customWeapon = id === 'diem_vuong' || id === 'thang_bom' || id === 'than_tru_troi';
+      if (!customWeapon) {
+        weaponTrim(k, weapon, silk);
+      }
+      if (customWeapon) {
+        band(hide, 0, 0.14, 0.16, 1.8);
+      } else if (weapon === 'cleaver') {
         band(hide, 1.92, 0.174, 0.18, 6.72);
         band(brass, -1.4, 0.23, 0.21, 0.21);
         for (let j = 0; j < 18; j++) band(j % 3 ? hide : brass, -1.23 + j * 0.241, 0.188, 0.19, 0.072);
@@ -546,6 +552,7 @@ export function createHeroRig(star: number, id: HeroId, detail: boolean) {
         add(new T.CylinderGeometry(0.05, 0.05, 5.36, 7), rim, [2.68, 0, 0], [0, 0, pi / 2]);
         gem(rim, [5.35, 0, 0], [0.54, 0.18, 0.12]);
       }
+      buildExpansionProps(k, id, body, head, arms, legs, axe);
     },
   );
   const down = new T.Vector3(0, -1, 0);
