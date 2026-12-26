@@ -51,3 +51,17 @@
 .palace-wrap .exit-lobby{position:fixed;z-index:20}
 .palace-wrap .exit-lobby section{width:min(530px,94vw)}
 .palace-wrap .exit-lobby .passActions{justify-content:center}
+
+.palace .altar.study{width:43%;right:2%;height:79%;top:1%}
+.study .pedestal{width:70%;left:15%;top:66%}
+.form-view{position:absolute;top:99%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;white-space:nowrap;text-shadow:0 2px 5px #000}
+.form-view strong{font:700 clamp(18px,2vw,27px) var(--font-display);color:#ffedbf}
+.form-view div{display:flex;gap:6px;padding:5px;border-radius:7px;background:#061e29ed;border:1px solid #b8945b}
+.form-view button{background:#133a46;padding:6px 19px;gap:9px;font-weight:700}
+.form-view button[aria-pressed=true]{background:#92351f;border-color:#ffce77;color:#ffecb2}
+.palace .mastered,.palace .essence{display:flex;align-items:center;gap:6px;color:#8df5d5;font-weight:700}
+.palace .mastered{font-size:14px}
+@media(max-width:740px){
+ .palace .altar.study{width:100%;height:235px;top:auto;right:auto;flex:none;margin-bottom:96px}
+ .form-view{top:96%}
+}

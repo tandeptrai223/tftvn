@@ -286,7 +286,7 @@ export function HueCourt({ lite }: { lite: boolean }) {
  gl_Position=projectionMatrix*mv;
  float flash=.74+.26*sin(t*2.7+seed);
  hue=glow.rgb*(.7+.3*flash)*mix(1.,flash*flash,fly);
- gl_PointSize=height*1.4*glow.a/(-mv.z);
+ gl_PointSize=height*1.4*glow.a*length(modelMatrix[0].xyz)/(-mv.z);
  }`}
           fragmentShader={`
  varying vec3 hue;varying float fly;

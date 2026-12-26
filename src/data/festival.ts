@@ -1,7 +1,7 @@
 export const tracks=[
   [
-    "30 Linh Thạch",
-    "60 Linh Thạch"
+    "30 Tinh Hoa",
+    "60 Tinh Hoa"
   ],
   [
     "100 Xu Hội Làng",
@@ -13,15 +13,15 @@ export const tracks=[
   ],
   [
     "Biểu cảm linh thú",
-    "Biểu cảm linh thú + 40 Linh Thạch"
+    "Biểu cảm linh thú + 40 Tinh Hoa"
   ],
   [
     "Sàn Làng Chài Nghinh Ông",
-    "Sàn Làng Chài Nghinh Ông + 100 Linh Thạch"
+    "Sàn Làng Chài Nghinh Ông + 100 Tinh Hoa"
   ],
   [
-    "50 Linh Thạch",
-    "100 Linh Thạch"
+    "50 Tinh Hoa",
+    "100 Tinh Hoa"
   ],
   [
     "Vé làm mới shop ×2",
@@ -32,8 +32,8 @@ export const tracks=[
     "Hộp quà Hội Làng + khung avatar"
   ],
   [
-    "30 Linh Thạch",
-    "60 Linh Thạch"
+    "30 Tinh Hoa",
+    "60 Tinh Hoa"
   ],
   [
     "Linh thú Cóc Vàng",
@@ -45,15 +45,15 @@ export const tracks=[
   ],
   [
     "Biểu cảm linh thú",
-    "Biểu cảm linh thú + 40 Linh Thạch"
+    "Biểu cảm linh thú + 40 Tinh Hoa"
   ],
   [
     "Mảnh sàn đấu ×5",
     "Mảnh sàn đấu ×15"
   ],
   [
-    "50 Linh Thạch",
-    "100 Linh Thạch"
+    "50 Tinh Hoa",
+    "100 Tinh Hoa"
   ],
   [
     "Vé làm mới shop ×2",
@@ -64,8 +64,8 @@ export const tracks=[
     "Hộp quà Hội Làng + khung avatar"
   ],
   [
-    "30 Linh Thạch",
-    "60 Linh Thạch"
+    "30 Tinh Hoa",
+    "60 Tinh Hoa"
   ],
   [
     "100 Xu Hội Làng (bản vừa)",
@@ -77,15 +77,15 @@ export const tracks=[
   ],
   [
     "Sàn Cổ Loa Pháo Đài",
-    "Sàn Cổ Loa Pháo Đài + 200 Linh Thạch"
+    "Sàn Cổ Loa Pháo Đài + 200 Tinh Hoa"
   ],
   [
     "Mảnh sàn đấu ×5 (bản vừa)",
     "Mảnh sàn đấu ×15 (bản vừa)"
   ],
   [
-    "50 Linh Thạch (bản vừa)",
-    "100 Linh Thạch (bản vừa)"
+    "50 Tinh Hoa (bản vừa)",
+    "100 Tinh Hoa (bản vừa)"
   ],
   [
     "Vé làm mới shop ×2 (bản vừa)",
@@ -96,8 +96,8 @@ export const tracks=[
     "Hộp quà Hội Làng + khung avatar (bản vừa)"
   ],
   [
-    "30 Linh Thạch (bản vừa)",
-    "60 Linh Thạch (bản vừa)"
+    "30 Tinh Hoa (bản vừa)",
+    "60 Tinh Hoa (bản vừa)"
   ],
   [
     "100 Xu Hội Làng (bản vừa)",
@@ -109,7 +109,7 @@ export const tracks=[
   ],
   [
     "Biểu cảm linh thú (bản vừa)",
-    "Biểu cảm linh thú + 40 Linh Thạch (bản vừa)"
+    "Biểu cảm linh thú + 40 Tinh Hoa (bản vừa)"
   ],
   [
     "Mảnh sàn đấu ×5 (bản vừa)",
@@ -128,8 +128,8 @@ export const tracks=[
     "Hộp quà Hội Làng + khung avatar (bản vừa)"
   ],
   [
-    "30 Linh Thạch (bản vừa)",
-    "60 Linh Thạch (bản vừa)"
+    "30 Tinh Hoa (bản vừa)",
+    "60 Tinh Hoa (bản vừa)"
   ],
   [
     "100 Xu Hội Làng (bản vừa)",
@@ -141,15 +141,15 @@ export const tracks=[
   ],
   [
     "Biểu cảm linh thú (bản lớn)",
-    "Biểu cảm linh thú + 40 Linh Thạch (bản lớn)"
+    "Biểu cảm linh thú + 40 Tinh Hoa (bản lớn)"
   ],
   [
     "Mảnh sàn đấu ×5 (bản lớn)",
     "Mảnh sàn đấu ×15 (bản lớn)"
   ],
   [
-    "50 Linh Thạch (bản lớn)",
-    "100 Linh Thạch (bản lớn)"
+    "50 Tinh Hoa (bản lớn)",
+    "100 Tinh Hoa (bản lớn)"
   ],
   [
     "Vé làm mới shop ×2 (bản lớn)",
@@ -160,8 +160,8 @@ export const tracks=[
     "Sàn Tứ Phủ Điện + hiệu ứng roll Sóng Dữ"
   ],
   [
-    "30 Linh Thạch (bản lớn)",
-    "60 Linh Thạch (bản lớn)"
+    "30 Tinh Hoa (bản lớn)",
+    "60 Tinh Hoa (bản lớn)"
   ],
   [
     "100 Xu Hội Làng (bản lớn)",
@@ -173,15 +173,15 @@ export const tracks=[
   ],
   [
     "Biểu cảm linh thú (bản lớn)",
-    "Biểu cảm linh thú + 40 Linh Thạch (bản lớn)"
+    "Biểu cảm linh thú + 40 Tinh Hoa (bản lớn)"
   ],
   [
     "Chọn linh thú Bạch Kê Con hoặc Trâu Vàng Con",
-    "Chọn linh thú Bạch Kê Con hoặc Trâu Vàng Con + 300 Linh Thạch"
+    "Chọn linh thú Bạch Kê Con hoặc Trâu Vàng Con + 300 Tinh Hoa"
   ],
   [
-    "50 Linh Thạch (bản lớn)",
-    "100 Linh Thạch (bản lớn)"
+    "50 Tinh Hoa (bản lớn)",
+    "100 Tinh Hoa (bản lớn)"
   ],
   [
     "Vé làm mới shop ×2 (bản lớn)",
@@ -192,8 +192,8 @@ export const tracks=[
     "Hộp quà Hội Làng + khung avatar (bản lớn)"
   ],
   [
-    "30 Linh Thạch (bản lớn)",
-    "60 Linh Thạch (bản lớn)"
+    "30 Tinh Hoa (bản lớn)",
+    "60 Tinh Hoa (bản lớn)"
   ],
   [
     "Linh thú Kỳ Lân Con + sàn Sơn Thủy Tranh Hùng",

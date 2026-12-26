@@ -1,4 +1,4 @@
-import {Ascension} from './Ascension';
+import {Ascension,useRegalia,regalia} from './Ascension';
 import {rank,readSeason} from '../data/season';
 import { petDance } from './PetDance';
 import { dragonFlight } from './DragonFlight';
@@ -59,7 +59,8 @@ function sculpt(pet: PetId,skin:PetId,grade:number) {
     if(skin==='vang' && c!==ink)c=c===snow?cream:gold;
     if(skin==='ke' && c!==ink && c!==gold && c!==ruby)c=snow;
     if(skin==='rua' && c===jade)c=gold;
-    if(grade>=2&&c===gold)c=grade===2?'#ffce64':grade===3?'#ffdf73':'#fff3ac';
+    if(grade===3&&(c===jade||c===red||c===violet))c=regalia[skin][1];
+    if(grade>=2&&c===gold)c=grade===2?'#ffce64':'#fff3ac';
     const a = g.index ? g.toNonIndexed() : g;
     a.translate(x, y, z);
     const data = new Float32Array(a.attributes.position.count * 3),
@@ -563,6 +564,7 @@ export function Companion({
     turtle = pet === 'quy';
 
   const grade = useMemo(()=>level ?? rank(readSeason(),skin),[level,skin]);
+  const jewels=useRegalia(skin,grade);
   const geo = useMemo(() => sculpt(pet,skin,grade), [pet,skin,grade]);
   const dance = useMemo(() => petDance(pet, geo.tail), [geo, pet]);
   const fx = useRef<T.InstancedMesh>(null!);
@@ -769,8 +771,7 @@ export function Companion({
         <meshBasicMaterial transparent opacity={0.33} color="#172134" depthWrite={false} />
       </mesh>
       <group ref={body} scale={0.88+(grade-1)*0.045}>
-        {grade>=3&&<mesh position={[0,1.41,0]} rotation={[0,0,.22]}><torusGeometry args={[.245,.028,6,20]}/><meshBasicMaterial color="#ffe290"/></mesh>}
-        {grade>1 && <Ascension level={grade}/>}
+        {jewels && <Ascension model={jewels}/>}
         <mesh geometry={geo.body} material={mat} />
         <mesh
           key={pet}
@@ -789,6 +790,7 @@ export function Companion({
           }
           material={mat}
         >
+          {jewels&&<mesh geometry={jewels.crown} material={mat}/>}
           {pet === 'ngua' && sparks}
         </mesh>
         {pet !== 'ngua' && sparks}

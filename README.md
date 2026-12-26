@@ -6,6 +6,17 @@ Game cờ tự động 3D lấy cảm hứng từ truyện dân gian Việt Nam.
 
 Mở tệp HTML độc lập bằng Chrome hoặc Edge có WebGL 2. Chọn **Điện Thần Việt**, chọn tướng và **Tung chiêu**, rồi kéo thanh thời gian để xem động tác. Chế độ **Đồ họa nhẹ** là mặc định. Trình duyệt lưu tiến trình theo địa chỉ mở game. Một tên tệp hay địa chỉ mới có thể có vùng lưu khác. Giữ bản cũ nếu có tiến trình quan trọng.
 
+## Tiến hóa linh thú và sàn đấu
+
+Ở sảnh, mở **Linh thú** hoặc **Sàn đấu**, chọn mục đã sở hữu và bấm 1, 2, 3 dưới mô hình để xem thử miễn phí. Chỉ nút **Tiến hóa** mới trừ Tinh Hoa. Dạng cao nhất đã mở tự áp dụng khi vào trận. Các thay đổi chỉ ảnh hưởng ngoại hình.
+
+| Loại | Lên dạng 2 | Lên dạng 3 |
+| --- | ---: | ---: |
+| Linh thú | 100 | 200 |
+| Sàn đấu | 150 | 300 |
+
+Nhận 100 Tinh Hoa ở mỗi cấp Battle Pass miễn phí, cộng thêm thưởng của từng mốc. Mốc 45 cần chọn một trong hai linh thú. Trên cùng trình duyệt và địa chỉ, bản lưu Hội Làng cũ chuyển Linh Thạch sang Tinh Hoa 1 đổi 1 và cộng bù 100 cho mỗi cấp đã nhận. Các cấp 4 và 5 trở về dạng 3 và hoàn lại chi phí hai bước vượt mức đã mua.
+
 ## Đấu 1v1 trên cùng máy
 
 Dùng Node.js 22.12 trở lên và npm tại thư mục có package.json. Cài phụ thuộc lần đầu cần truy cập kho npm.
@@ -33,6 +44,7 @@ Máy chủ chỉ lắng nghe trên loopback. Không mở cổng ra Internet. Gia
 
 ```sh
 python3 tests/browser_offline.py /path/to/chromium ../qa ../Son-Thuy-Hoi-Lang-v1.1.0.html
+python3 tests/browser_evolution.py /path/to/chromium http://127.0.0.1:5173/ ../qa-forms
 python3 tests/browser_duel.py /path/to/chromium ../qa
 python3 tests/browser_perf.py --base http://127.0.0.1:5173 --chromium /path/to/chromium --repeat 2 --out ../perf
 ```

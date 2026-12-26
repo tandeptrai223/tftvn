@@ -1,3 +1,4 @@
+import {CourtEvolution,courtPalette} from './CourtEvolution';
 import {openCourt,readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
 import { CourtFrame } from './CourtFrame';
@@ -262,7 +263,8 @@ const CameraRig: React.FC<{ combat: CombatState | null }> = ({ combat }) => {
   return null;
 };
 
-const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
+const ArenaBoard: React.FC<Pick<ArenaSceneProps,'equipment'|'phase'|'roster'|'waveEnemies'|'combat'|'selectedUid'|'isScouting'|'onSelectUnit'|'onInspectEnemy'> & { id: number; grade:number }> = ({
+  grade,
   id,
   equipment,
   phase,
@@ -301,7 +303,7 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
 
   const bodies = useRef<THREE.InstancedMesh>(null!),
     rims = useRef<THREE.InstancedMesh>(null!);
-  const palette = courts[id].colors;
+  const palette = useMemo(()=>courtPalette(id,grade),[id,grade]);
   React.useLayoutEffect(() => {
     const mat = new THREE.Matrix4(),
       color = new THREE.Color();
@@ -516,7 +518,7 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
         >
           {courts.map((c, i) => (
             <option key={i} value={i} disabled={!openCourt(season,i)}>
-              {c.name}
+              {c.name} · {season.courts[i]??1}★
             </option>
           ))}
         </select>
@@ -570,13 +572,7 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
               {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
             </>
           )}
-          {grade>=2&&[-1,1].map(side=><group key={side}>
-            {Array.from({length:grade+1},(_,i)=><group key={i} position={[side*5.56,1,8*i/grade-4]}>
-              <mesh><cylinderGeometry args={[.045,.06,1.75,6]}/><meshStandardMaterial color="#803626"/></mesh>
-              <mesh position={[0,1,0]}><sphereGeometry args={[.21,10,8]}/><meshBasicMaterial color={grade>=4?'#ffdd7d':'#ff5638'}/></mesh>
-            </group>)}
-            {grade>=3&&<mesh position={[side*5.28,.17,0]}><boxGeometry args={[.065,.065,10]}/><meshBasicMaterial color={grade===5?'#fff0a1':'#73fff5'}/></mesh>}
-          </group>)}
+          {grade>=2&&<CourtEvolution id={id} grade={grade}/>}
           {!film && !props.isScouting && (
             <Companion
               won={props.phase === 'round_end' && props.combat?.winner === 'player'}
@@ -586,7 +582,7 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
               battle={props.phase === 'combat' ? props.combat : null}
             />
           )}
-          <ArenaBoard id={id} {...props} />
+          <ArenaBoard id={id} grade={grade} {...props} />
           {!film &&
             (props.phase === 'prep' || props.phase === 'combat') &&
             !props.paused &&
@@ -618,3 +614,20 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
     </div>
   );
 };
+
+
+// Reuse the live board and scenery inside the lobby diorama.
+export function CourtStudy({id,grade}:{id:number;grade:number}){
+  return <>
+    <hemisphereLight args={['#fff8e8','#9280b1',1.85]}/>
+    <directionalLight position={[3,5,4]} intensity={2.1}/>
+    <group position={[0,-.12,0]} scale={.137} rotation={[.42,-.22,0]}>
+      {id===HUE_COURT?<HueCourt lite/>:id===0?<RiverCourt/>:<CourtDecor id={id}/>}
+      {grade>=2&&<CourtEvolution id={id} grade={grade}/>}
+      <ArenaBoard id={id} grade={grade} equipment={{}} phase="prep" roster={[]} waveEnemies={[]} combat={null}
+        selectedUid={null} onSelectUnit={()=>{}} onInspectEnemy={()=>{}}/>
+    </group>
+    <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={.98} maxPolarAngle={1.42}
+      minAzimuthAngle={-.65} maxAzimuthAngle={.65}/>
+  </>;
+}

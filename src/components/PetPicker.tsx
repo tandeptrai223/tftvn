@@ -1,13 +1,14 @@
-import {unlocked,readSeason} from '../data/season';
+import {rank,unlocked,readSeason} from '../data/season';
 import { Finale } from './Finale';
 import { arts, labels, savedArt, equipArt, type Art, type Selection } from '../data/finishers';
 import { HERO_MAP } from '../data/heroes';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import { pets, type PetId } from '../data/pets';
 
 export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => void }) {
+  const progress=useMemo(readSeason,[]);
   const [open, toggle] = useState(false);
   const [finish, tab] = useState(false);
   const [current, select] = useState<Selection>(savedArt);
@@ -30,9 +31,9 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
   return (
     <>
       <button
-        className="pet-picker"
+        className="pet-picker" data-form={rank(progress,pet)}
         ref={trigger}
-        title={'Thần thú và kết liễu · ' + pets[pet].name}
+        title={'Thần thú và kết liễu · ' + pets[pet].name+' · Dạng '+rank(progress,pet)}
         aria-label="Chọn thần thú"
         onClick={() => {
           select(savedArt());
@@ -129,7 +130,7 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                       chuột phải để nhặt.
                     </p>
                     <div>
-                      {(Object.keys(pets) as PetId[]).filter(id=>unlocked(readSeason(),id)).map((id) => (
+                      {(Object.keys(pets) as PetId[]).filter(id=>unlocked(progress,id)).map((id) => (
                         <button
                           key={id}
                           data-pet={id}
@@ -140,7 +141,7 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                           }}
                         >
                           <img src={pets[id].portrait} alt="" />
-                          <strong>{pets[id].name}</strong>
+                          <strong>{pets[id].name} · {'★'.repeat(rank(progress,id))}</strong>
                           <span>{pets[id].note}</span>
                           {id === pet && <Check size={22} />}
                         </button>

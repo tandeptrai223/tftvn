@@ -1,3 +1,4 @@
+import {rank as petForm,readSeason} from '../data/season';
 import { isHunt, isMarket, roundLabel } from '../engine/calendar';
 import React from 'react';
 import { Crosshair, Crown, Eye, Flame, Flower2, Shield, Skull, Swords, Waves } from 'lucide-react';
@@ -33,6 +34,7 @@ export const LeaderboardRail: React.FC<LeaderboardRailProps> = ({
   currentOpponentId,
   onSelectPlayer,
 }) => {
+  const season=React.useMemo(readSeason,[]);
   const ranked = sortLeaderboard(players);
   const next = round + (isMarket(round + 1) ? 2 : 1);
   const huntNext = isHunt(next);
@@ -88,7 +90,7 @@ export const LeaderboardRail: React.FC<LeaderboardRailProps> = ({
                 {rank === 1 && p.alive ? <Crown size={15} fill="currentColor" /> : rank}
               </div>
 
-              <div className="lb-avatar-wrap" style={{ borderColor: p.alive ? p.accentColor : '#57534e' }}>
+              <div className="lb-avatar-wrap" data-form={p.isHuman?petForm(season,pet):1} style={{ borderColor: p.alive ? p.accentColor : '#57534e' }}>
                 <img src={pets[familiar(p, pet)].portrait} alt={p.name} />
                 <span
                   className="lb-emblem"

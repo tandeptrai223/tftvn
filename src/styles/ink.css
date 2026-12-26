@@ -487,3 +487,26 @@
 .trait-guide .trait-effects .tt-tier{line-height:1.45;padding:3px 0}
 .sc-trait-chip{cursor:help}
 .sc-trait-chip:hover{color:#ffdf93;background:#a773382e}
+
+.game-shell :is(.pet-picker,.lb-avatar-wrap)[data-form="2"] {
+  box-shadow:0 0 0 2px #63edd4,0 0 9px #12a292;
+}
+.game-shell :is(.pet-picker,.lb-avatar-wrap)[data-form="3"] {
+  box-shadow:0 0 0 2px #ffe28c,0 0 0 4px #b45524,0 0 13px #ffc256;
+}
+.game-shell :is(.pet-picker,.lb-avatar-wrap):is([data-form="2"],[data-form="3"])::before {
+  content:"◆◆";
+  position:absolute;
+  left:50%;
+  top:-8px;
+  transform:translateX(-50%);
+  color:#7dffea;
+  font:700 9px/1 system-ui;
+  text-shadow:0 1px 2px #00191a,0 -1px 2px #031012;
+}
+.game-shell :is(.pet-picker,.lb-avatar-wrap)[data-form="3"]::before {
+  content:"✦♛✦";
+  font-size:12px;
+  top:-10px;
+  color:#ffdb74;
+}

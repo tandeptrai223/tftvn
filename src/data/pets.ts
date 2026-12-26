@@ -11,7 +11,7 @@ export const pets = {
   ong: {name:'Cá Ông Con', portrait:'/assets/toon/ca_ong.jpg',note:'Xanh ngọc, phun nước hình tim và cầu vồng khi đồng minh được cứu; biểu cảm cứu nạn.'},
   coc: {name:'Cóc Vàng', portrait:'/assets/toon/coc_kien_troi.jpg',note:'Cóc vàng ngậm tiền, kêu mưa tiền xu khi nhận thưởng Battle Pass.'},
   hac: {name:'Hạc Tiên', portrait:'/assets/toon/chim_lac.jpg',note:'Hạc trắng mào đỏ, bay vòng quanh sàn khi thắng trận.'},
-  ke: {name:'Bạch Kê Con', portrait:'/assets/toon/bach_ke_tinh.jpg',note:'Gà trắng mini gáy sáng khi vào trận, lông đuôi cầu vồng ở cấp 5.'},
+  ke: {name:'Bạch Kê Con', portrait:'/assets/toon/bach_ke_tinh.jpg',note:'Gà trắng mini gáy sáng khi vào trận, lông đuôi cầu vồng ở dạng 3.'},
   trau: {name:'Trâu Vàng Con', portrait:'/assets/toon/trau_vang_ho_tay.jpg',note:'Trâu vàng mini lội sóng quanh sàn, chuông đồng kêu khi chợ phiên mở.'},
   lan: {name:'Kỳ Lân Con', portrait:'/assets/toon/ky_lan.jpg',note:'Kỳ lân con vảy ngọc, hào quang giáng phúc khi roll ra tướng 5 tiền.'},
   rua: {name:'Rùa Kim Quy Con', portrait:'/assets/toon/kim_quy.jpg',note:'Rùa vàng mini mang gươm nhỏ trên mai, lặn nổi quanh sàn.'},
