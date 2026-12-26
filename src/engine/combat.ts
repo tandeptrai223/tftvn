@@ -9,7 +9,7 @@ import {
   EXECUTION_HIT,
   executionTime,
 } from './actionTime';
-import { HERO_MAP, STAR_MULTIPLIERS, type TraitId, type HeroId } from '../data/heroes';
+import { isFestivalHero, HERO_MAP, STAR_MULTIPLIERS, type TraitId, type HeroId } from '../data/heroes';
 import { computeActiveTraits } from './economy';
 import {
   BOARD_COLS,
@@ -20,7 +20,7 @@ import {
   oddRToWorld,
   worldDistance,
 } from './hex';
-import type { Field, ActiveTrait, CombatState, CombatUnit, RosterUnit, SoundEffect, Team } from './types';
+import type { FestivalStrike, Field, ActiveTrait, CombatState, CombatUnit, RosterUnit, SoundEffect, Team } from './types';
 import type { WaveUnitPlacement } from '../data/waves';
 
 let seq = 1;
@@ -822,6 +822,156 @@ function updateFields(s: CombatState, dt: number) {
       }
   }
 }
+// Target selection happens when the caster pays mana. Do not turn back
+// towards the nearest enemy while aiming at a support or back-line target.
+function aimFestival(state: CombatState, unit: CombatUnit, target: CombatUnit, enemies: CombatUnit[], weak: CombatUnit, hub: CombatUnit) {
+  const byHealth=(a:CombatUnit,b:CombatUnit)=>a.hp-b.hp;
+  switch(unit.heroId){
+    case 'chu_teu': case 'banh_chung_banh_giay': case 'chang_ngoc_may_man': case 'nghe_da':
+    case 'ga_chin_cua': case 'ho_phap': case 'bach_ke_tinh': case 'ky_lan': return unit;
+    case 'ong_ba_bi': return enemies.filter(e=>hexDistance(e,unit)<=2).sort(byHealth)[0]??target;
+    case 'thang_bom':case 'hon_truong_ba': return [...enemies].sort((a,b)=>b.ad-a.ad)[0];
+    case 'co_tien_oc':case 'ong_but':case 'chu_cuoi':case 'ong_to_ba_nguyet':case 'chuc_nu':return weak;
+    case 'coc_kien_troi':case 'phap_van':case 'ngua_chin_hong_mao':case 'trau_vang_ho_tay':case 'chim_lac':case 'than_tru_troi':return hub;
+    case 'ma_da':return [...enemies].sort((a,b)=>hexDistance(unit,b)-hexDistance(unit,a))[0];
+    case 'phap_loi':return enemies.filter(e=>(e.wet??0)>state.elapsed).sort(byHealth)[0]??[...enemies].sort(byHealth)[0];
+    case 'diem_vuong':return [...enemies].sort(byHealth)[0];
+    default:return target;
+  }
+}
+function resolveFestival(state:CombatState, strike:FestivalStrike){
+  const {caster:unit,focus,event:accent,power}=strike;
+  const allies=state.units.filter(a=>a.alive&&a.team===unit.team);
+  const enemies=state.units.filter(e=>e.alive&&e.team!==unit.team&&(e.hiddenUntil??0)<=state.elapsed);
+  if(!unit.alive||!enemies.length)return;
+  const target=enemies.includes(strike.target)?strike.target:enemies[0];
+  const weak=allies.includes(focus)?focus:[...allies].sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+  const hub=enemies.includes(focus)?focus:target;
+  const strong=hub,low=hub,starIdx=unit.star-1;
+  const center=(u:CombatUnit)=>{accent.x=u.x;accent.z=u.z};
+  const near = (u:CombatUnit,n=1)=>enemies.filter(e=>e.alive && hexDistance(u,e)<=n);
+  const friends = (n=2)=>allies.filter(a=>hexDistance(a,unit)<=n);
+
+
+  const speed=(u:CombatUnit,f:number,t=3)=>{u.asBuffTimer=t;u.asBuffAmount=f};
+  const hit=(e:CombatUnit,m=1,physical=false)=>dealDamage(state,unit,e,power*m,physical?'physical':'magic');
+  const fear=(e:CombatUnit,t:number)=>{
+    e.stunTimer=Math.max(e.stunTimer,t*((e.scared??0)>state.elapsed?.5:1));
+    e.scared=state.elapsed+5;if(unit.heroId!=='ong_ba_bi')knockbackUnit(state,e,unit.x,unit.z);
+  };
+  const swap=(a:CombatUnit,b:CombatUnit)=>{
+    const {row,col}=a;
+    startDash(a,b.row,b.col,.3,.52);startDash(b,row,col,.3,.52);
+  };
+  const taunt=(sec:number)=>{for(const e of near(unit,2)){e.taunt=unit.uid;e.tauntEnd=state.elapsed+sec}};
+  const duration=1+.5*starIdx;
+  switch (unit.heroId) {
+    case 'ong_ba_bi': {
+      const victim=hub;
+      center(victim);leap(state,victim,unit.row,unit.col);fear(victim,duration);hit(victim);break;
+    }
+    case 'so_dua': {
+      const line=[...enemies].sort((a,b)=>hexDistance(a,unit)-hexDistance(b,unit)).slice(0,3);
+      line.forEach((e,i)=>{hit(e,1-i*.23,true);center(e);});
+      const end=line[line.length-1];leap(state,unit,end.row,end.col);break;
+    }
+    case 'chu_teu':
+      center(unit);taunt(duration+.5);unit.dodge=duration+.5;
+      for(const e of near(unit,2)){e.slowRate=.25;e.slowTimer=duration+.5}break;
+    case 'banh_chung_banh_giay':
+      center(unit);for (const a of allies){
+        speed(a,[.1,.15,.25][starIdx]);
+        if((a.row-unit.row)*(unit.team==='player'?1:-1)>0)a.wall=state.elapsed+3;
+      }break;
+    case 'chang_ngoc_may_man': center(unit);unit.dodge=.45;break;
+    case 'thang_bom':
+      center(strong);speed(unit,Math.min(.55,.2+strong.asBuffAmount));
+      strong.asBuffTimer=0;strong.dmgBuffTimer=0;strong.slowRate=.35;strong.slowTimer=3;break;
+    case 'co_tien_oc':
+      unit.hiddenUntil=state.elapsed+2;unit.dodge=2;center(weak);healUnit(state,weak,power);break;
+    case 'cay_tre_tram_dot':{
+      const dx=target.x-unit.x,dz=target.z-unit.z;
+      for(const e of enemies){
+        const x=e.x-unit.x,z=e.z-unit.z;
+        if(x*dx+z*dz>0 && Math.abs(x*dz-z*dx)<.8*Math.hypot(dx,dz)){
+          e.stunTimer=duration+.5;hit(e);
+        }
+      }break;
+    }
+    case 'coc_kien_troi':
+    case 'phap_van': {
+      center(hub);const cloud=unit.heroId==='phap_van';
+      const rain=near(hub,cloud?3:2).sort((a,b)=>a.hp-b.hp);
+      for(const e of rain){e.wet=state.elapsed+5;if(cloud){e.mist=state.elapsed+5;hit(e,.55)}}
+      if(cloud){for(const a of allies)if(hexDistance(a,hub)<=3)a.mana=Math.min(a.maxMana,a.mana+15)}
+      else if(rain[0]) hit(rain[0]);break;
+    }
+    case 'nghe_da':
+      center(unit);unit.anchor=state.elapsed+4;unit.guardRate=[.12,.18,.28][starIdx];break;
+    case 'ngua_chin_hong_mao':
+      center(hub);leap(state,unit,hub.row,hub.col);unit.charge=true;
+      for(const e of near(hub,2)){e.burning={until:state.elapsed+3,source:unit,dps:power/3,tick:state.elapsed+.5}}break;
+    case 'ong_but':
+      center(weak);leap(state,unit,weak.row,weak.col);
+      weak.stunTimer=weak.knockupTimer=weak.slowTimer=weak.charm=0;weak.mana=Math.min(weak.maxMana,weak.mana+20);
+      applyShield(state,weak,power,4);break;
+    case 'than_tai':
+      for(const a of friends())applyShield(state,a,power,3);target.stunTimer=1;
+      if(Math.random()<.5)unit.fortune=1;break;
+    case 'chu_cuoi':
+      center(weak);pulse(state,unit,weak,power*.55,5,'marsh');
+      unit.tree={row:weak.row,col:weak.col,until:state.elapsed+5};break;
+    case 'ong_to_ba_nguyet': {
+      const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];center(weak);
+      if(partner)for(const a of [weak,partner]){a.link=a===weak?partner:weak;a.linkEnd=state.elapsed+4}
+      applyShield(state,weak,power,4);break;
+    }
+    case 'ca_chep_hoa_rong':hit(target,1,true);break;
+    case 'chim_than_an_khe':unit.prey=target.uid;hit(target,.85,true);break;
+    case 'ma_da':{
+      const e=hub;center(e);
+      if((e.shift??0)<=state.elapsed)leap(state,e,unit.row,unit.col);
+      e.shift=state.elapsed+4;e.mana=Math.max(0,e.mana-30);e.slowTimer=3;e.slowRate=.4;hit(e);break;
+    }
+    case 'ga_chin_cua':{
+      const circle=near(unit);center(unit);circle.forEach(e=>hit(e,1,true));speed(unit,.12*circle.length);break;
+    }
+    case 'chuc_nu':{
+      const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];
+      center(weak);applyShield(state,weak,power,4);
+      if(partner){swap(weak,partner);applyShield(state,partner,power,4)}break;
+    }
+    case 'phap_loi':{
+      const e=hub;
+      center(e);hit(e);
+      near(e,2).filter(a=>a!==e).slice(0,own(state,unit,'tu_phap')===3?3:2).forEach(a=>hit(a,.45));break;
+    }
+    case 'ho_phap':center(unit);taunt(3);unit.immune=state.elapsed+3;break;
+    case 'trau_vang_ho_tay':
+      center(hub);for(const e of near(hub,2)){knockbackUnit(state,e,unit.x,unit.z);hit(e,.8,true)}
+      leap(state,unit,hub.row,hub.col);break;
+    case 'hon_truong_ba':
+      center(strong);if((strong.shift??0)<=state.elapsed)swap(unit,strong);
+      strong.shift=state.elapsed+4;unit.borrow=strong.ad*.3;unit.borrowEnd=state.elapsed+4;
+      strong.borrow=-unit.borrow;strong.borrowEnd=unit.borrowEnd;hit(strong,.7);break;
+    case 'bach_ke_tinh':
+      center(unit);for(const e of near(unit,2)){fear(e,duration);e.blind=state.elapsed+2;hit(e,.55)}
+      for(const a of allies){a.immune=state.elapsed+2;speed(a,.24)}break;
+    case 'chim_lac':
+      center(hub);unit.hiddenUntil=state.elapsed+2;unit.dodge=2;
+      for(const a of allies)speed(a,.35,2);near(hub,2).forEach(e=>hit(e,1,true));break;
+    case 'diem_vuong':
+      center(low);low.doom={source:unit,at:state.elapsed+1.8,power};break;
+    case 'ky_lan':
+      center(unit);unit.lucky=true;
+      for(const a of friends()){healUnit(state,a,power*.42);applyShield(state,a,power*.6,4)}break;
+    case 'than_tru_troi':
+      center(hub);for(const e of near(hub,2)){e.knockupDuration=e.knockupTimer=1.6;e.stunTimer=Math.max(e.stunTimer,1.6);hit(e)}
+      for(const a of allies)if(hexDistance(a,hub)<=3){speed(a,.4,4);if(!a.reach)a.range++;a.reach=state.elapsed+4}
+      break;
+  }
+}
+
 function castSkill(
   state: CombatState,
   unit: CombatUnit,
@@ -914,126 +1064,17 @@ function castSkill(
     }
   if (own(state, unit, 'thuat_si') === 4 && unit.heroId !== 'mau_thoai')
     for (const e of area(focal)) e.shred = true;
-  const near = (u:CombatUnit,n=1)=>enemies.filter(e=>e.alive && hexDistance(u,e)<=n);
-  const friends = (n=2)=>allies.filter(a=>hexDistance(a,unit)<=n);
-  const low = [...enemies].sort((a,b)=>a.hp-b.hp)[0];
-  const strong = [...enemies].sort((a,b)=>b.ad-a.ad)[0];
-  const speed=(u:CombatUnit,f:number,t=3)=>{u.asBuffTimer=t;u.asBuffAmount=f};
-  const hit=(e:CombatUnit,m=1,physical=false)=>dealDamage(state,unit,e,power*m,physical?'physical':'magic');
-  const fear=(e:CombatUnit,t:number)=>{
-    e.stunTimer=Math.max(e.stunTimer,t*((e.scared??0)>state.elapsed?.5:1));
-    e.scared=state.elapsed+5;knockbackUnit(state,e,unit.x,unit.z);
-  };
-  const swap=(a:CombatUnit,b:CombatUnit)=>{
-    const {row,col}=a;
-    startDash(a,b.row,b.col,.3,.52);startDash(b,row,col,.3,.52);
-  };
-  const taunt=(sec:number)=>{for(const e of near(unit,2)){e.taunt=unit.uid;e.tauntEnd=state.elapsed+sec}};
-  const duration=1+.5*starIdx;
-  switch (unit.heroId) {
-    case 'ong_ba_bi': {
-      const victim=near(unit,2).sort((a,b)=>a.hp-b.hp)[0]??target;
-      center(victim);leap(state,victim,unit.row,unit.col);fear(victim,duration);hit(victim);break;
-    }
-    case 'so_dua': {
-      const line=[...enemies].sort((a,b)=>hexDistance(a,unit)-hexDistance(b,unit)).slice(0,3);
-      line.forEach((e,i)=>{hit(e,1-i*.23,true);center(e);});
-      const end=line[line.length-1];leap(state,unit,end.row,end.col);break;
-    }
-    case 'chu_teu':
-      center(unit);taunt(duration+.5);unit.dodge=duration+.5;
-      for(const e of near(unit,2)){e.slowRate=.25;e.slowTimer=duration+.5}break;
-    case 'banh_chung_banh_giay':
-      center(unit);for (const a of allies){
-        speed(a,[.1,.15,.25][starIdx]);
-        if((a.row-unit.row)*(unit.team==='player'?1:-1)>0)a.wall=state.elapsed+3;
-      }break;
-    case 'chang_ngoc_may_man': center(unit);unit.dodge=.45;break;
-    case 'thang_bom':
-      center(strong);speed(unit,Math.min(.55,.2+strong.asBuffAmount));
-      strong.asBuffTimer=0;strong.dmgBuffTimer=0;strong.slowRate=.35;strong.slowTimer=3;break;
-    case 'co_tien_oc':
-      unit.hiddenUntil=state.elapsed+2;unit.dodge=2;center(weak);healUnit(state,weak,power);break;
-    case 'cay_tre_tram_dot':{
-      const dx=target.x-unit.x,dz=target.z-unit.z;
-      for(const e of enemies){
-        const x=e.x-unit.x,z=e.z-unit.z;
-        if(x*dx+z*dz>0 && Math.abs(x*dz-z*dx)<.8*Math.hypot(dx,dz)){
-          e.stunTimer=duration+.5;hit(e);
-        }
-      }break;
-    }
-    case 'coc_kien_troi':
-    case 'phap_van': {
-      center(hub);const cloud=unit.heroId==='phap_van';
-      const rain=near(hub,cloud?3:2).sort((a,b)=>a.hp-b.hp);
-      for(const e of rain){e.wet=state.elapsed+5;if(cloud){e.mist=state.elapsed+5;hit(e,.55)}}
-      if(cloud){for(const a of allies)if(hexDistance(a,hub)<=3)a.mana=Math.min(a.maxMana,a.mana+15)}
-      else if(rain[0]) hit(rain[0]);break;
-    }
-    case 'nghe_da':
-      center(unit);unit.anchor=state.elapsed+4;unit.guardRate=[.12,.18,.28][starIdx];break;
-    case 'ngua_chin_hong_mao':
-      center(hub);leap(state,unit,hub.row,hub.col);unit.charge=true;
-      for(const e of near(hub,2)){e.burning={until:state.elapsed+3,source:unit,dps:power/3,tick:state.elapsed+.5}}break;
-    case 'ong_but':
-      center(weak);leap(state,unit,weak.row,weak.col);
-      weak.stunTimer=weak.knockupTimer=weak.slowTimer=weak.charm=0;weak.mana=Math.min(weak.maxMana,weak.mana+20);
-      applyShield(state,weak,power,4);break;
-    case 'than_tai':
-      for(const a of friends())applyShield(state,a,power,3);target.stunTimer=1;
-      if(Math.random()<.5)unit.fortune=1;break;
-    case 'chu_cuoi':
-      center(weak);pulse(state,unit,weak,power*.55,5,'marsh');
-      unit.tree={row:weak.row,col:weak.col,until:state.elapsed+5};break;
-    case 'ong_to_ba_nguyet': {
-      const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];center(weak);
-      if(partner)for(const a of [weak,partner]){a.link=a===weak?partner:weak;a.linkEnd=state.elapsed+4}
-      applyShield(state,weak,power,4);break;
-    }
-    case 'ca_chep_hoa_rong':hit(target,1,true);break;
-    case 'chim_than_an_khe':unit.prey=target.uid;hit(target,.85,true);break;
-    case 'ma_da':{
-      const e=[...enemies].sort((a,b)=>hexDistance(unit,b)-hexDistance(unit,a))[0];center(e);
-      if((e.shift??0)<=state.elapsed)leap(state,e,unit.row,unit.col);
-      e.shift=state.elapsed+4;e.mana=Math.max(0,e.mana-30);e.slowTimer=3;e.slowRate=.4;hit(e);break;
-    }
-    case 'ga_chin_cua':{
-      const circle=near(unit);center(unit);circle.forEach(e=>hit(e,1,true));speed(unit,.12*circle.length);break;
-    }
-    case 'chuc_nu':{
-      const partner=allies.filter(a=>a!==weak).sort((a,b)=>b.hp-a.hp)[0];
-      center(weak);applyShield(state,weak,power,4);
-      if(partner){swap(weak,partner);applyShield(state,partner,power,4)}break;
-    }
-    case 'phap_loi':{
-      const e=enemies.filter(e=>(e.wet??0)>state.elapsed).sort((a,b)=>a.hp-b.hp)[0]??low;
-      center(e);hit(e);
-      near(e,2).filter(a=>a!==e).slice(0,own(state,unit,'tu_phap')===3?3:2).forEach(a=>hit(a,.45));break;
-    }
-    case 'ho_phap':center(unit);taunt(3);unit.immune=state.elapsed+3;break;
-    case 'trau_vang_ho_tay':
-      center(hub);for(const e of near(hub,2)){knockbackUnit(state,e,unit.x,unit.z);hit(e,.8,true)}
-      leap(state,unit,hub.row,hub.col);break;
-    case 'hon_truong_ba':
-      center(strong);if((strong.shift??0)<=state.elapsed)swap(unit,strong);
-      strong.shift=state.elapsed+4;unit.borrow=strong.ad*.3;unit.borrowEnd=state.elapsed+4;
-      strong.borrow=-unit.borrow;strong.borrowEnd=unit.borrowEnd;hit(strong,.7);break;
-    case 'bach_ke_tinh':
-      center(unit);for(const e of near(unit,2)){fear(e,duration);e.blind=state.elapsed+2;hit(e,.55)}
-      for(const a of allies){a.immune=state.elapsed+2;speed(a,.24)}break;
-    case 'chim_lac':
-      center(hub);unit.hiddenUntil=state.elapsed+2;unit.dodge=2;
-      for(const a of allies)speed(a,.35,2);near(hub,2).forEach(e=>hit(e,1,true));break;
-    case 'diem_vuong':
-      center(low);low.doom={source:unit,at:state.elapsed+1.8,power};break;
-    case 'ky_lan':
-      center(unit);unit.lucky=true;
-      for(const a of friends()){healUnit(state,a,power*.42);applyShield(state,a,power*.6,4)}break;
-    case 'than_tru_troi':
-      center(hub);for(const e of near(hub,2)){e.knockupTimer=e.stunTimer=1.6;hit(e)}
-      for(const a of allies)if(hexDistance(a,hub)<=3){speed(a,.4,4);if(!a.reach)a.range++;a.reach=state.elapsed+4}
-      break;
+  if(isFestivalHero(unit.heroId)){
+    const visible = enemies.filter(e=>e.alive&&(e.hiddenUntil??0)<=state.elapsed);
+    if(!visible.length)return;
+    const cluster = visible.reduce((best,e)=>area(e).length>area(best).length?e:best);
+    const focus = aimFestival(state,unit,target,visible,weak,cluster);
+    center(focus);
+    if(focus!==unit)unit.yaw=Math.atan2(focus.x-unit.x,focus.z-unit.z);
+    (state.strikes??=[]).push({caster:unit,target,focus,event:accent,power});
+    return;
+  }
+  switch(unit.heroId){
     case 'tao_quan':
       pulse(state, unit, unit, power, 4, 'hearth');
       break;
@@ -1829,6 +1870,19 @@ export function stepCombat(
     return z.life > 0;
   });
 
+  // The event and the rig use a single simulation clock, including hit-stop.
+  // Resolve before the next decision even if a large frame crosses the cast lock.
+  if(state.strikes?.length){
+    state.strikes=state.strikes.filter(strike=>{
+      if(!strike.caster.alive){strike.event.age=strike.event.duration;return false}
+      if(strike.focus.alive){
+        strike.event.x=strike.focus.x;strike.event.z=strike.focus.z;
+      }
+      if(strike.event.age<contact(strike.caster.heroId))return true;
+      resolveFestival(state,strike);
+      return false;
+    });
+  }
   // Update units
   for (const unit of state.units) {
     if (!unit.alive) {
@@ -1866,7 +1920,8 @@ export function stepCombat(
 
     if (unit.knockupTimer > 0) {
       unit.knockupTimer = Math.max(0, unit.knockupTimer - dt);
-      unit.y = Math.sin((unit.knockupTimer / 1.1) * Math.PI) * 1.45;
+      unit.y = Math.sin(Math.min(1,unit.knockupTimer / (unit.knockupDuration ?? 1.1)) * Math.PI) * 1.45;
+      if(!unit.knockupTimer)unit.knockupDuration=undefined;
     } else if (!unit.isDashing) {
       unit.y = 0;
     }

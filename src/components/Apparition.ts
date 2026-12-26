@@ -261,6 +261,125 @@ export function apparition(id: HeroId, board: boolean) {
     }
   }
   switch (id) {
+    case 'ong_ba_bi':
+      oval('#8d5126',[0,1,0],.62,.74,.51);
+      hoop(gold,[0,1.57,0],.36,.069,pi/2);
+      orbit(5,a=>spike('#ff733b',polar(a,.33,1.56),polar(a,.56,1.96),.138,.075));break;
+    case 'so_dua':
+      for(let i=-1;i<=1;i++){
+        hoop(i?gold:white,[i*.88,1.28-.36*Math.abs(i),0],.426,.075);
+        spike(leaf,[i*.88,1.3,0],[i*.88+.21,1.62,0],.131);
+      }break;
+    case 'chu_teu':
+      orbit(7,(a,i)=>{line(i%2?blue:ice,.052,[0,.12,0],polar(a,.76,1.29),polar(a,1.58,.31));oval(ice,polar(a,1.66,.285),.094)});
+      break;
+    case 'banh_chung_banh_giay':
+      for(const s of [-1,1]){
+        spike(leaf,[s*.93,.22,0],[s*.93,2.03,0],.091,.091);
+        spike(gold,[-.94,1.12+s*.9,0],[.94,1.12+s*.9,0],.077,.077);
+      }
+      hoop(white,[0,1.12,.04],.653,.111);break;
+    case 'chang_ngoc_may_man':
+      orbit(4,(a,i)=>hoop(gold,polar(a,.81,.51+i*.39),.25,.063));break;
+    case 'thang_bom':
+      for(let i=-4;i<=4;i++)blade(t=>[i*.348*t,.2+(1.89-.059*i*i)*t,0],.199,'#f48529',white);break;
+    case 'co_tien_oc':
+      for(let i=0;i<20;i++){
+        const spiral=(x:number):V=>[.058*x*Math.cos(x*.62),1.34+.058*x*Math.sin(x*.62),0];
+        spike(gold,spiral(i),spiral(i+1),.049,.066);
+      }
+      hoop(aqua,[0,.165,0],1.26,.063,pi/2);break;
+    case 'cay_tre_tram_dot':
+      for(let i=-2;i<=2;i++)for(let j=0;j<3;j++){
+        const x=i*.437,y=j*.617;
+        spike(j%2?leaf:'#a2e944',[x,y,0],[x,y+.606,0],.108,.086);
+        spike(gold,[x,y+.534,0],[x,y+.604,0],.122,.122);
+      }break;
+    case 'coc_kien_troi':
+      spike(gold,[0,1.05,0],[0,2.18,0],.611,.268);
+      oval(white,[0,.916,0],.154);
+      orbit(8,a=>spike(ice,polar(a,1.29,1.971),polar(a,1.29,.13),.037));break;
+    case 'nghe_da':
+    case 'ho_phap':{
+      const temple=id==='ho_phap',color=temple?red:leaf;
+      for(const s of [-1,1]){
+        spike(color,[s*.862,0,0],[s*.862,2.02,0],.133,.126);
+        spike(gold,[s*.872,1.92,0],[s*1.49,2.24,0],.171,.022);
+      }
+      spike(gold,[-1,1.89,0],[1,1.89,0],.111,.111);
+      if(temple)spike(white,[0,.19,0],[0,2.79,0],.146);
+      else hoop(aqua,[0,.994,0],.616,.079);
+      break;
+    }
+    case 'ngua_chin_hong_mao':
+      orbit(9,a=>blade(t=>polar(a+t,1.25-.43*t,.096+1.452*t),.144,red,pink));break;
+    case 'ong_but':
+      hoop(gold,[0,1.63,0],.914,.07);
+      orbit(8,a=>blade(t=>polar(a,1.321*t,.122+.806*t*t),.25,pink,white));break;
+    case 'than_tai':
+      oval(gold,[0,.841,0],.878,.245,.511);
+      oval(white,[0,.976,0],.322,.263,.234);
+      for(const s of [-1,1])spike(gold,[s*.596,.862,0],[s*.922,1.456,0],.302,.106);
+      break;
+    case 'chu_cuoi':
+      spike('#cf8444',[0,.08,0],[0,1.97,0],.213,.111);
+      orbit(7,(a,i)=>{line(gold,.035,[0,1.171,0],polar(a,.431,1.761),polar(a,.931,1.839));
+        oval(i%2?leaf:aqua,polar(a,.813,1.945),.419,.256,.451);
+        spike(leaf,polar(a,.73,1.76),polar(a,.846,.31),.021)});
+      break;
+    case 'ong_to_ba_nguyet':
+      for(const s of [-1,1])line(s<0?red:pink,.065,[0,.331,0],[s*1.183,1.643,0],
+        [s*.694,2.049,0],[0,1.652,0]);
+      break;
+    case 'ca_chep_hoa_rong':
+      orbit(8,(a,i)=>oval(i%2?gold:white,polar(a,.681,.44+i*.218),.192,.272,.093,-a,a));
+      for(const s of [-1,1])spike(gold,[s*.118,1.96,0],[s*.441,2.571,0],.088);break;
+    case 'chim_than_an_khe':
+      orbit(5,a=>spike(gold,[0,1.542,0],[1.132*Math.sin(a),1.542+1.132*Math.cos(a),0],.324));
+      hoop(leaf,[0,.23,0],1.236,.048,pi/2);break;
+    case 'ma_da':
+      orbit(5,(a,i)=>line(i%2?ice:blue,.061,polar(a,1.677,.069),polar(a+.666,1.211,.831),polar(a+1,.416,1.385),polar(a+1.32,.237,.977)));break;
+    case 'ga_chin_cua':
+      orbit(9,a=>blade(t=>polar(a+.91*t,.774+.877*t,.283+.627*t),.111,red,white));break;
+    case 'chuc_nu':
+      for(let i=-2;i<=2;i++)line(i%2?pink:ice,.051,[-1.75,.12,i*.22],[-.85,1.34,i*.22],[0,1.58,i*.22],[.85,1.34,i*.22],[1.75,.12,i*.22]);
+      for(let i=-4;i<=4;i++)spike(gold,[i*.38,1.62-.066*i*i,-.6],[i*.38,1.62-.066*i*i,.6],.022,.022);break;
+    case 'phap_van':
+      orbit(8,(a,i)=>{oval(i%2?ice:aqua,polar(a,.882,2.317),.532,.209,.431);
+        spike(blue,polar(a,1.11,2.179),polar(a,1.067,.177),.045)});break;
+    case 'phap_loi':
+      for(const s of [-1,0,1])line(s?'#9554f8':white,s?.061:.095,[s*.683,3.529,0],[s*.812-.376,2.115,0],[s*.744+.203,2.016,0],[s*.496,.147,0]);
+      break;
+    case 'trau_vang_ho_tay':
+      for(const s of [-1,1])line(gold,.121,[0,.677,0],[s*1.137,.966,0],[s*1.331,1.591,0],[s*.997,2.079,0]);
+      hoop(ice,[0,.233,0],1.64,.063,pi/2);break;
+    case 'hon_truong_ba':
+      for(let i=-2;i<=2;i++){
+        spike(aqua,[i*.49,.279,-1],[i*.49,.279,1],.02,.02);
+        spike(aqua,[-1,.279,i*.49],[1,.279,i*.49],.02,.02);
+      }
+      for(const s of [-1,1])oval(s<0?white:red,[.53*s,.693,-.46*s],.347,.172,.347);break;
+    case 'bach_ke_tinh':
+      for(let i=0;i<3;i++)hoop(i===1?red:white,[0,1.112,i*.353],.444+i*.342,.058);
+      orbit(7,a=>spike(gold,polar(a,.761,.133),polar(a,1.527,.621),.082));break;
+    case 'chim_lac':
+      hoop(gold,[0,.239,0],1.417,.065,pi/2);
+      orbit(12,a=>spike(gold,[0,.238,0],polar(a,1.12,.239),.172));
+      orbit(8,a=>blade(t=>polar(a+.32*t,1.711-t*.68,2.953-2.625*t),.12,white,'#da7127'));break;
+    case 'diem_vuong':
+      for(const s of [-1,1]){
+        for(let i=0;i<6;i++)spike(i===3?red:gold,[s*.119,.583+i*.234,.072],[s*.912,.777+i*.234,0],.031,.031);
+        spike(gold,[s*1,.41,0],[s*1,2.118,0],.069,.069);
+      }
+      line(red,.092,[-.539,1.713,.161],[0,.882,.229],[1.16,2.519,.232]);break;
+    case 'ky_lan':
+      spike(gold,[0,.466,0],[0,2.794,0],.206);
+      orbit(6,a=>blade(t=>polar(a+.6*t,1.414*t,.252+1.723*t),.168,leaf,white));
+      break;
+    case 'than_tru_troi':
+      spike('#467476',[0,.094,0],[0,3.01,0],.526,.423);
+      for(const y of [.188,.487,2.521,2.912])hoop(gold,[0,y,0],.526,.082,pi/2);
+      orbit(6,a=>spike(gold,polar(a,.58,.25),polar(a,.47,2.854),.023,.023));break;
     case 'long_vuong':
     case 'lac_long_quan':
       dragon();
@@ -598,7 +717,7 @@ export function visionMaterial(id: HeroId) {
               ? 2
               : id === 'an_duong_vuong' || id === 'cao_lo'
                 ? 3
-                : id === 'son_tinh'
+                : id === 'son_tinh' || id==='than_tru_troi' || id==='cay_tre_tram_dot'
                   ? 5
                   : id === 'thuy_tinh'
                     ? 6

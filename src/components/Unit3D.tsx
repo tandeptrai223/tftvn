@@ -5,7 +5,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { HERO_MAP, type HeroId } from '../data/heroes';
+import { isFestivalHero, HERO_MAP, type HeroId } from '../data/heroes';
 import type { CombatUnit } from '../engine/types';
 import { HeroModel3D, starSize } from './models3d/HeroModel3D';
 import { type AnimState } from './models3d/types';
@@ -104,6 +104,8 @@ export const Unit3D: React.FC<Unit3DProps> = ({
       const recoil = push?.age ? 0.148 * Math.sin(Math.PI * Math.sqrt(push.age / 0.2)) : 0;
       modelRef.current.position.set((push?.x ?? 0) * recoil, 0.165, (push?.z ?? 0) * recoil);
       const desired = combatUnit?.yaw ?? (combatUnit && team === 'player' ? Math.PI : 0);
+      if (combatUnit && isFestivalHero(heroId) && (combatUnit.castAnim > 0 || combatUnit.attackAnim > 0))
+        modelRef.current.rotation.y = desired;
       const deltaYaw = desired - modelRef.current.rotation.y;
       modelRef.current.rotation.y +=
         Math.atan2(Math.sin(deltaYaw), Math.cos(deltaYaw)) * (1 - Math.exp(-18 * delta));

@@ -111,7 +111,6 @@ export interface HeroDef {
     tag: string;
   };
   lore: string;
-  rig?: HeroId;
   guide?: string;
 }
 
@@ -152,7 +151,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Ông Ba Bị xách bao đi dọa trẻ con không chịu ngủ trưa.",
-    "rig": "ha_ba",
     "guide": "Điểm mạnh\nKhống chế rẻ, bắt lẻ carry yếu máu; mảnh Hội Làng/Yêu Quái 1 tiền.\nĐiểm yếu\nMáu giấy, sợ hãi bị giảm dần khi đội đã có Bạch Kê Tinh.\nTình huống nên chọn\nKhi cần khống chế rẻ và mảnh Hội Làng sớm.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDao Găm Hà Bá\nGăng Tay Chí Mạng\nÁo Choàng Tàng Hình\nCách khắc chế\nXếp carry vào góc, kẹp hai tướng cạnh bên chặn đường lướt của Ông Ba Bị; khiên đầu trận và khống chế diện rộng khóa sát thủ trước khi kịp dồn sát thương.\nHướng chơi phù hợp\nHội Làng reroll · Yêu Quái đổi máu"
   },
   {
@@ -191,7 +189,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Sọ Dừa lăn đi chăn bò, đêm về hóa chàng trai thổi sáo.",
-    "rig": "thach_sanh",
     "guide": "Điểm mạnh\nCơ động, dọn hàng sau tốt ở giá 1 tiền; hợp reroll Hội Làng/Cổ Tích.\nĐiểm yếu\nĐường lăn dễ đoán, sợ khống chế cứng giữa chừng.\nTình huống nên chọn\nKhi reroll 1 tiền và cần đấu sĩ cơ động.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Sọ Dừa không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nHội Làng reroll · Cổ Tích reroll phụ"
   },
   {
@@ -230,7 +227,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chú Tễu múa rối nước, bụng phệ cười tươi mở màn hội làng.",
-    "rig": "tho_dia",
     "guide": "Điểm mạnh\nTank 1 tiền có khiêu khích + né đòn, giữ carry rất tốt đầu trận.\nĐiểm yếu\nSát thương thấp, hết khiêu khích là mỏng.\nTình huống nên chọn\nKhi carry hay bị lao vào và cần tank rẻ giữ chân địch.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Chú Tễu: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nHội Làng reroll · Cổ Loa pháo đài"
   },
   {
@@ -269,7 +265,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Bánh vuông tượng đất, bánh tròn tượng trời, lễ vật Lang Liêu dâng vua Hùng.",
-    "rig": "tao_quan",
     "guide": "Điểm mạnh\nMascot vuông/tròn vừa chắn vừa buff tốc đánh; mảnh Phúc Lộc rẻ nhất.\nĐiểm yếu\nChắn chỉ một hướng, bản thân yếu.\nTình huống nên chọn\nKhi cần mảnh Phúc Lộc và buff tốc đánh rẻ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Bánh Chưng Bánh Giầy kịp cứu; giảm hồi máu và ám sát Bánh Chưng Bánh Giầy sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Hội Làng reroll"
   },
   {
@@ -308,7 +303,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chàng ngốc đi đâu cũng gặp may, ngã cũng ngã vào chỗ có lộc.",
-    "rig": "da_trang",
     "guide": "Điểm mạnh\nNé chiêu + kinh tế nhỏ; hợp đội Phúc Lộc chồng lộc có trần.\nĐiểm yếu\nSát thương không ổn định, né chỉ một lần.\nTình huống nên chọn\nKhi đội Phúc Lộc cần thêm nguồn lộc và sát thủ rẻ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDao Găm Hà Bá\nGăng Tay Chí Mạng\nÁo Choàng Tàng Hình\nCách khắc chế\nXếp carry vào góc, kẹp hai tướng cạnh bên chặn đường lướt của Chàng Ngốc May Mắn; khiên đầu trận và khống chế diện rộng khóa sát thủ trước khi kịp dồn sát thương.\nHướng chơi phù hợp\nPhúc Lộc kinh tế"
   },
   {
@@ -347,7 +341,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Thằng Bờm có cái quạt mo, phú ông đổi ba bò chín trâu cũng không lấy.",
-    "rig": "tho_dia",
     "guide": "Điểm mạnh\nKhắc chế đội buff nhiều; cơ chế đổi buff thành debuff không ai khác có.\nĐiểm yếu\nGặp đội không buff là mất nửa giá trị.\nTình huống nên chọn\nKhi địch dựa vào buff tốc đánh/khiên để thắng.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Thằng Bờm kịp cứu; giảm hồi máu và ám sát Thằng Bờm sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nHội Làng reroll · Phúc Lộc kinh tế"
   },
   {
@@ -386,7 +379,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Cô Tiên Ốc bước ra từ vỏ ốc, quét nhà nấu cơm giúp chàng trai nghèo.",
-    "rig": "tam",
     "guide": "Điểm mạnh\nTự bảo vệ + hồi máu cứu người; mảnh Hội Làng 2 tiền.\nĐiểm yếu\nTrong vỏ không đánh được, hồi chiêu dài.\nTình huống nên chọn\nKhi carry cần cứu và đội thiếu hồi máu.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Cô Tiên Ốc kịp cứu; giảm hồi máu và ám sát Cô Tiên Ốc sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nHội Làng reroll · Sơn Thủy cứu nguy"
   },
   {
@@ -425,7 +417,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Cây tre trăm đốt nghe câu thần chú liền khắc nhập thành một, khắc xuất rời ra.",
-    "rig": "thanh_giong",
     "guide": "Điểm mạnh\nKhống chế đường thẳng mạnh khi xếp đúng góc; mảnh Trấn Trạch.\nĐiểm yếu\nĐường thẳng dễ tránh bằng xếp lệch góc.\nTình huống nên chọn\nKhi địch xếp thẳng hàng sau carry.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Cây Tre Trăm Đốt: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Cổ Loa pháo đài"
   },
   {
@@ -464,7 +455,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Cóc nghiến răng lên kiện trời, trời phải làm mưa cho hạ giới.",
-    "rig": "kim_quy",
     "guide": "Điểm mạnh\nNguồn làm ướt rẻ nhất cho Tứ Pháp/Thủy Cung.\nĐiểm yếu\nSát thương thấp nếu không có Pháp Lôi đi cùng.\nTình huống nên chọn\nKhi chơi Tứ Pháp hoặc Thủy Cung ướt–sấm.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Cóc Kiện Trời bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nTứ Pháp ướt–sấm · Thủy Cung phá tuyến sau"
   },
   {
@@ -503,7 +493,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Nghê đá ngồi trấn cửa đình, xua tà giữ làng bình yên.",
-    "rig": "kim_quy",
     "guide": "Điểm mạnh\nVùng giảm sát thương cho hàng trước Cổ Loa/Trấn Trạch.\nĐiểm yếu\nĐứng yên dễ bị vòng qua, vùng nhỏ.\nTình huống nên chọn\nKhi hàng trước cần đứng vững giữ vị trí.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Nghê Đá: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Cổ Loa pháo đài"
   },
   {
@@ -542,7 +531,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Ngựa chín hồng mao là sính lễ Sơn Tinh dâng vua Hùng.",
-    "rig": "thanh_giong",
     "guide": "Điểm mạnh\nĐột kích diện rộng, vệt lửa ép địch đổi vị trí.\nĐiểm yếu\nMáu mỏng, vệt lửa dễ bị bước ra.\nTình huống nên chọn\nKhi địch đứng cụm và cần ép tản đội hình.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nThương Tre Ngà\nGiáp Đồng Cổ Loa\nDao Găm Hà Bá\nCách khắc chế\nĐặt một Hộ Vệ mồi ở hàng sau cùng góc carry để Ngựa Chín Hồng Mao lao vào nhầm mục tiêu; khống chế cứng ngay khi Ngựa Chín Hồng Mao vừa chạm đất.\nHướng chơi phù hợp\nHội Làng reroll"
   },
   {
@@ -581,7 +569,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Ông Bụt hiền từ hiện lên mỗi khi người hiền gặp nạn.",
-    "rig": "tho_dia",
     "guide": "Điểm mạnh\nCứu người + thanh tẩy ở 2 tiền; mảnh Hội Làng.\nĐiểm yếu\nHồi chiêu dài, chỉ cứu được một người.\nTình huống nên chọn\nKhi carry hay bị khống chế dồn sát thương.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Ông Bụt kịp cứu; giảm hồi máu và ám sát Ông Bụt sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nHội Làng reroll · Sơn Thủy cứu nguy"
   },
   {
@@ -620,7 +607,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Thần Tài gõ cửa đầu năm, rải lộc cho nhà nào mở cửa đón.",
-    "rig": "tao_quan",
     "guide": "Điểm mạnh\nKhiên + choáng + kinh tế; cầu nối Tứ Phủ/Phúc Lộc.\nĐiểm yếu\nKhiên nhỏ, choáng ngắn.\nTình huống nên chọn\nKhi đội Phúc Lộc cần thêm khống chế và khiên.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Thần Tài kịp cứu; giảm hồi máu và ám sát Thần Tài sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Tứ Phủ Mẫu late-game"
   },
   {
@@ -659,7 +645,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chú Cuội ngồi gốc cây đa trên cung trăng, ngóng về trần gian.",
-    "rig": "mai_an_tiem",
     "guide": "Điểm mạnh\nHồi sinh một lần đổi cục diện; mảnh Nguyệt Duyên.\nĐiểm yếu\nHồi sinh ít máu dễ bị hạ tiếp, cây đa cố định vị trí.\nTình huống nên chọn\nKhi đội Nguyệt Duyên cần bảo hiểm cho carry.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nCung Tre Thánh Gióng\nGăng Tay Chí Mạng\nMũi Tên Lông Ngỗng\nCách khắc chế\nLao thẳng vào hàng sau bằng Kỵ Sĩ/Thích Khách trước khi Chú Cuội kịp tăng tốc đánh; xếp đội hình lệch góc để Chú Cuội phải đổi mục tiêu và mất thế giữ vị trí.\nHướng chơi phù hợp\nNguyệt Duyên se duyên · Hội Làng reroll"
   },
   {
@@ -698,7 +683,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Ông Tơ Bà Nguyệt se chỉ đỏ, buộc duyên hai người thành đôi.",
-    "rig": "lieu_hanh",
     "guide": "Điểm mạnh\nChia sát thương cứu carry; lõi Nguyệt Duyên.\nĐiểm yếu\nHai người cùng thấp máu thì chia cũng nguy.\nTình huống nên chọn\nKhi carry bị dồn sát thương một mình.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Ông Tơ Bà Nguyệt kịp cứu; giảm hồi máu và ám sát Ông Tơ Bà Nguyệt sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nNguyệt Duyên se duyên · Tứ Phủ Mẫu late-game"
   },
   {
@@ -737,7 +721,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Cá chép vượt vũ môn, hóa rồng bay lên trời.",
-    "rig": "ngu_tinh",
     "guide": "Điểm mạnh\nCarry tích lũy càng đánh càng hóa rồng; cầu nối Thủy Cung/Phúc Lộc.\nĐiểm yếu\nChưa đủ vảy thì yếu, sợ bị hạ sớm.\nTình huống nên chọn\nKhi đội cần carry giữa trận tự lớn dần.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Cá Chép Hóa Rồng không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Thủy Cung phá tuyến sau"
   },
   {
@@ -776,7 +759,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chim thần ăn một quả khế, trả một cục vàng, may túi ba gang mang đi mà đựng.",
-    "rig": "tinh_ve",
     "guide": "Điểm mạnh\nCarry cung thủ kèm kinh tế; hợp Phúc Lộc.\nĐiểm yếu\nLộc có trần, sát thương phụ thuộc dấu.\nTình huống nên chọn\nKhi chơi Phúc Lộc và cần carry tầm xa.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nCung Tre Thánh Gióng\nGăng Tay Chí Mạng\nMũi Tên Lông Ngỗng\nCách khắc chế\nLao thẳng vào hàng sau bằng Kỵ Sĩ/Thích Khách trước khi Chim Thần Ăn Khế kịp tăng tốc đánh; xếp đội hình lệch góc để Chim Thần Ăn Khế phải đổi mục tiêu và mất thế giữ vị trí.\nHướng chơi phù hợp\nPhúc Lộc kinh tế"
   },
   {
@@ -816,7 +798,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Ma da dưới sông kéo người thế mạng, nghe tiếng gọi thì đừng đáp.",
-    "rig": "ho_tinh",
     "guide": "Điểm mạnh\nBắt carry hàng sau địch; tướng duy nhất có 2 tộc cũ + Âm Phủ.\nĐiểm yếu\nKéo nhầm tank là tự hại đội.\nTình huống nên chọn\nKhi carry địch đứng góc xa không ai chạm được.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDao Găm Hà Bá\nGăng Tay Chí Mạng\nÁo Choàng Tàng Hình\nCách khắc chế\nXếp carry vào góc, kẹp hai tướng cạnh bên chặn đường lướt của Ma Da; khiên đầu trận và khống chế diện rộng khóa sát thủ trước khi kịp dồn sát thương.\nHướng chơi phù hợp\nÂm Phủ thu hồn · Yêu Quái đổi máu"
   },
   {
@@ -855,7 +836,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Gà chín cựa là sính lễ Thủy Tinh dâng vua Hùng.",
-    "rig": "tinh_ve",
     "guide": "Điểm mạnh\nSát thương vòng quanh mạnh khi bị vây; mảnh Hội Làng 3 tiền.\nĐiểm yếu\nPhải đứng giữa địch mới mạnh, dễ bị dồn.\nTình huống nên chọn\nKhi địch đông quân lao vào hàng trước.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Gà Chín Cựa không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nHội Làng reroll"
   },
   {
@@ -894,7 +874,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chức Nữ dệt vải bên sông Ngân, mỗi năm một lần cầu Ô Thước bắc qua gặp Ngưu Lang.",
-    "rig": "tien_dung",
     "guide": "Điểm mạnh\nĐổi vị trí cứu carry + khiên; cầu nối Tứ Bất Tử/Nguyệt Duyên.\nĐiểm yếu\nDịch chuyển sai lúc là đưa carry vào chỗ chết.\nTình huống nên chọn\nKhi cần cứu carry bị bắt lẻ bằng đổi chỗ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Chức Nữ kịp cứu; giảm hồi máu và ám sát Chức Nữ sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nNguyệt Duyên se duyên · Tứ Bất Tử late phá thế"
   },
   {
@@ -933,7 +912,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Pháp Vân trong Tứ Pháp, mây mưa tưới mát ruộng đồng.",
-    "rig": "mau_thoai",
     "guide": "Điểm mạnh\nLàm ướt diện rộng + giảm kháng phép, mở đường cho Pháp Lôi.\nĐiểm yếu\nSát thương trực tiếp thấp, cần Pháp Lôi kết hợp.\nTình huống nên chọn\nKhi chơi Tứ Pháp ướt–sấm hoặc đội phép.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Pháp Vân bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nTứ Pháp ướt–sấm · Tứ Phủ Mẫu late-game"
   },
   {
@@ -972,7 +950,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Pháp Lôi trong Tứ Pháp, sấm rền vang trời mùa mưa.",
-    "rig": "long_vuong",
     "guide": "Điểm mạnh\nKết liễu kẻ bị ướt, sát thương bùng nổ của đội ướt–sấm.\nĐiểm yếu\nKhông ai bị ướt thì sét yếu hẳn.\nTình huống nên chọn\nKhi đã có Cóc Kiện Trời/Pháp Vân làm ướt.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Pháp Lôi bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nTứ Pháp ướt–sấm"
   },
   {
@@ -1011,7 +988,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Hộ Pháp giáp đỏ đứng giữ cổng chùa, mặt dữ mà lòng hiền.",
-    "rig": "cao_lo",
     "guide": "Điểm mạnh\nTank 4 tiền khiêu khích + miễn khống chế; lõi Trấn Trạch.\nĐiểm yếu\nChậm, sợ sát thương chuẩn và vòng qua.\nTình huống nên chọn\nKhi hàng trước cần một bức tường thật sự.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Hộ Pháp: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Tứ Phủ Mẫu late-game"
   },
   {
@@ -1050,7 +1026,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Trâu vàng nghe tiếng chuông đồng, lồng lên chạy xuống Hồ Tây.",
-    "rig": "chan_tinh",
     "guide": "Điểm mạnh\nTank đẩy lùi + càng yếu càng trâu; cầu nối Thủy Cung/Phúc Lộc.\nĐiểm yếu\nĐẩy lùi có thể cứu địch khỏi vùng sát thương của đội mình.\nTình huống nên chọn\nKhi cần tank phá đội hình địch.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Trâu Vàng Hồ Tây: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Thủy Cung phá tuyến sau"
   },
   {
@@ -1089,7 +1064,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Hồn Trương Ba nhập xác anh hàng thịt, sống tiếp một đời dang dở.",
-    "rig": "chu_dong_tu",
     "guide": "Điểm mạnh\nĐảo vị trí carry địch vào giữa đội mình; lõi Âm Phủ.\nĐiểm yếu\nHoán nhầm lúc là tự đưa mình vào hàng sau địch.\nTình huống nên chọn\nKhi một carry địch gánh cả đội hắn.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Hồn Trương Ba bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nÂm Phủ thu hồn"
   },
   {
@@ -1128,7 +1102,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Bạch Kê Tinh gáy một tiếng, bóng đêm tan, yêu ma lộ hình.",
-    "rig": "tinh_ve",
     "guide": "Điểm mạnh\nKhống chế + buff đội; mảnh Hội Làng 4 tiền.\nĐiểm yếu\nPhải đứng gần địch mới gáy trúng.\nTình huống nên chọn\nKhi đội Hội Làng cần mở giao tranh.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nRìu Đá Sơn Tinh\nGiáp Đồng Cổ Loa\nNgọc Hút Máu\nCách khắc chế\nKéo dài giao tranh bằng khiên và hồi máu, làm chậm để Bạch Kê Tinh không chạm được carry; giảm hồi máu để cắt hút máu Đấu Sĩ.\nHướng chơi phù hợp\nHội Làng reroll · Yêu Quái đổi máu"
   },
   {
@@ -1167,7 +1140,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Chim Lạc trên mặt trống đồng Đông Sơn, biểu tượng của người Việt cổ.",
-    "rig": "mau_thuong_thien",
     "guide": "Điểm mạnh\nCarry 5 tiền bay tránh bị bắt, buff tốc đánh cả đội.\nĐiểm yếu\nHết bay là mục tiêu mỏng manh, mana cao.\nTình huống nên chọn\nKhi đội Hội Làng/Sơn Thủy cần carry chốt late.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nCung Tre Thánh Gióng\nGăng Tay Chí Mạng\nMũi Tên Lông Ngỗng\nCách khắc chế\nLao thẳng vào hàng sau bằng Kỵ Sĩ/Thích Khách trước khi Chim Lạc kịp tăng tốc đánh; xếp đội hình lệch góc để Chim Lạc phải đổi mục tiêu và mất thế giữ vị trí.\nHướng chơi phù hợp\nHội Làng reroll · Sơn Thủy cứu nguy"
   },
   {
@@ -1206,7 +1178,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Diêm Vương giữ Sổ Sinh Tử nơi âm phủ, ghi thọ mệnh muôn loài.",
-    "rig": "lieu_hanh",
     "guide": "Điểm mạnh\nKết liễu xuyên khiên theo máu đã mất; chốt Âm Phủ. Thể hiện trang trọng.\nĐiểm yếu\nCó thời gian chờ, bị khiên/hồi máu cứu kịp là hụt.\nTình huống nên chọn\nKhi địch nhiều khiên/hồi máu câu giờ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nGậy Trúc Tinh Vệ\nMũ Vua Thủy Cung\nNgọc Hút Máu\nCách khắc chế\nDồn kháng phép và khiên cho hàng trước, ám sát Diêm Vương bằng Thích Khách trước khi đủ mana; xếp đội hình tản ra để kỹ năng diện rộng trúng ít người.\nHướng chơi phù hợp\nÂm Phủ thu hồn · Tứ Phủ Mẫu late-game"
   },
   {
@@ -1245,7 +1216,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Kỳ Lân xuất hiện nơi có thánh nhân, mang điềm lành thái bình.",
-    "rig": "thuy_tinh",
     "guide": "Điểm mạnh\nChỉnh shop độc nhất; chốt Phúc Lộc. Kinh tế có trần, không phá pool.\nĐiểm yếu\nKhông gánh sát thương, giá trị phụ thuộc roll sau đó.\nTình huống nên chọn\nKhi đội thiếu một mảnh chốt và còn vàng roll.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nDây Chuyền Cá Ông\nChuông Chùa Hồi Mana\nKhiên Mai Rùa\nCách khắc chế\nDồn sát thương bùng nổ hạ một mục tiêu trước khi Kỳ Lân kịp cứu; giảm hồi máu và ám sát Kỳ Lân sớm để đội địch mất nguồn câu giờ.\nHướng chơi phù hợp\nPhúc Lộc kinh tế · Sơn Thủy cứu nguy"
   },
   {
@@ -1284,7 +1254,6 @@ export const EXPANSION = [
       ]
     },
     "lore": "Thần Trụ Trời dựng cột đá chống trời, đất trời phân định từ đó.",
-    "rig": "son_tinh",
     "guide": "Điểm mạnh\nĐịa hình + buff tầm/tốc đánh; chốt Trấn Trạch/Sơn Thủy.\nĐiểm yếu\nCột cố định, đội phải đứng quanh cột mới hưởng lợi.\nTình huống nên chọn\nKhi đội tầm xa cần điểm tựa giữ vị trí.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Thần Trụ Trời: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Sơn Thủy cứu nguy"
   }
 ] satisfies HeroDef[];

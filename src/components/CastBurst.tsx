@@ -64,7 +64,7 @@ export const designs: Record<HeroId, Design> = {
   lieu_hanh: ['chord', 6, 2.38, 2.57, '#a643ff', '#ff84ce'],
   ong_ba_bi: ['coil', 3, 5.43, 1.64, '#eb8652', '#37ffaf'],
   so_dua: ['cut', 2, -1.58, 1.37, '#eb8652', '#fff797'],
-  chu_teu: ['fan', 9, -0.11, 0.84, '#eb8652', '#ffec58'],
+  chu_teu: ['surge', 9, -0.11, 0.84, '#2198fa', '#bcffff'],
   banh_chung_banh_giay: ['flame', 7, 3.18, 1.74, '#f0c54d', '#ffb120'],
   chang_ngoc_may_man: ['surge', 12, -2.35, 0.46, '#f0c54d', '#45dffe'],
   thang_bom: ['fan', 9, 0.1, 0.84, '#eb8652', '#ffec58'],
@@ -83,7 +83,7 @@ export const designs: Record<HeroId, Design> = {
   ga_chin_cua: ['rain', 7, 0.63, 2.52, '#eb8652', '#ffc64c'],
   chuc_nu: ['silk', 3, 4.57, 1.65, '#ef82b1', '#9e89ff'],
   phap_van: ['gate', 3, -0.33, 2.55, '#78b4ff', '#66ffef'],
-  phap_loi: ['coil', 5, -4.58, 2.73, '#78b4ff', '#fcce4a'],
+  phap_loi: ['rain', 5, -.23, 3.24, '#9b45ff', '#f2dfff'],
   ho_phap: ['forge', 8, 1.77, 1.39, '#7ed9b2', '#74ceff'],
   trau_vang_ho_tay: ['forge', 5, 0.73, 1.82, '#f0c54d', '#fc8a15'],
   hon_truong_ba: ['shell', 8, -0.89, 0.58, '#c29cff', '#f5b835'],
@@ -97,6 +97,11 @@ export const designs: Record<HeroId, Design> = {
 
 // Match trails to the actual weapon carried by the rig.
 export function releaseStyle(id: HeroId) {
+  if(['phap_loi','ho_phap','cay_tre_tram_dot','ga_chin_cua','than_tru_troi'].includes(id))return 1;
+  if(['chim_lac','chim_than_an_khe','diem_vuong'].includes(id))return 2;
+  if(['ong_to_ba_nguyet','chuc_nu','so_dua'].includes(id))return 3;
+  if(['thang_bom','phap_van','ma_da'].includes(id))return 4;
+  if(['than_tai','chang_ngoc_may_man','co_tien_oc'].includes(id))return 6;
   const weapon = regalia[id]?.[5];
   if (['axe', 'sword', 'sabre', 'cleaver', 'hammer', 'hook', 'shovel', 'bamboo'].includes(weapon)) return 1;
   if (['bow', 'longbow', 'crossbow'].includes(weapon)) return 2;

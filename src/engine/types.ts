@@ -18,6 +18,7 @@ export interface ActiveTrait {
 }
 
 export interface CombatUnit {
+  knockupDuration?:number;
   wet?:number; mist?:number; scared?:number; blind?:number; taunt?:string; tauntEnd?:number;
   wall?:number; anchor?:number; guardRate?:number; shift?:number; borrow?:number; borrowEnd?:number;
   fortune?:number; lucky?:boolean; prey?:string; link?:CombatUnit; linkEnd?:number; reach?:number;
@@ -245,7 +246,15 @@ export interface Field {
   tick: number;
   style: 'tide' | 'spirit' | 'forest' | 'hearth' | 'marsh';
 }
+export interface FestivalStrike {
+  caster: CombatUnit;
+  target: CombatUnit;
+  focus: CombatUnit;
+  event: VfxEvent;
+  power: number;
+}
 export interface CombatState {
+  strikes?: FestivalStrike[];
   soul?:Partial<Record<Team,number>>;
   revived?:Partial<Record<Team,boolean>>;
   finale?: { caster: string; age: number; struck: boolean; targets: { x: number; z: number }[] };

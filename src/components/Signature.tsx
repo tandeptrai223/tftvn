@@ -167,7 +167,7 @@ const ribbonCache = new Map<string, T.BufferGeometry>();
 const lightning = (width: number) =>
   mergeGeometries(Array.from({ length: 4 }, (_, i) => discharge(i, width)));
 let thunderShapes: T.BufferGeometry[] | undefined;
-export function Signature({
+function FullSignature({
   id,
   event,
   timeline,
@@ -200,7 +200,7 @@ export function Signature({
   const full = star === 3 && HERO_MAP[id].cost === 5;
   const early = id !== 'dai_bang' && HERO_MAP[id].cost <= 2;
   const size = magnitude(id, star);
-  const ghost = useMemo(() => apparition(HERO_MAP[id].rig ?? id, board), [id, board]);
+  const ghost = useMemo(() => apparition(id, board), [id, board]);
   const sheen = useMemo(() => visionMaterial(id), [id]);
   useEffect(() => () => sheen.dispose(), [sheen]);
   const totem = useRef<T.Mesh>(null!),
@@ -360,4 +360,27 @@ export function Signature({
       </group>
     </>
   );
+}
+
+
+// In a crowded fight retain the weapon trail and individual impact mesh.
+// Skip texture clones, ribbons and additional lights altogether.
+type SignatureProps = Parameters<typeof FullSignature>[0];
+function LightSignature({id,event,star=1,source}:SignatureProps){
+  const mat=useMemo(()=>visionMaterial(id),[id]);
+  const obj=useRef<T.Mesh>(null!);
+  useEffect(()=>()=>mat.dispose(),[mat]);
+  useFrame(()=>{
+    const f=signaturePhase(id,event!.age,event!.duration);
+    obj.current.visible=f>=0&&f<1;
+    if(obj.current.material instanceof T.ShaderMaterial)obj.current.material.uniforms.phase.value=f;
+  });
+  return <>
+    <CastBurst id={id} star={star} event={event} crowded source={source}/>
+    <mesh ref={obj} geometry={apparition(id,true)} material={mat} scale={magnitude(id,star)*.65} renderOrder={3} dispose={null}/>
+  </>;
+}
+export function Signature(props:SignatureProps){
+ return props.crowded&&props.event&&!(props.star===3&&HERO_MAP[props.id].cost===5)
+   ? <LightSignature {...props}/> : <FullSignature {...props}/>;
 }

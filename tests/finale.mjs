@@ -76,7 +76,7 @@ try {
       }
   }
   for (let i = 2; i <= 5; i++) assert(prices.get(i) > prices.get(i - 1));
-  console.log('30 motifs at two detail levels, price growth, both teams and all 4 finishers OK');
+  console.log('60 motifs at two detail levels, price growth, both teams and all 8 finishers OK');
 } finally {
   await server.close();
 }
