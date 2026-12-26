@@ -1,3 +1,4 @@
+import {adultRig} from './adults/Adult';
 import {sovereign} from './LySovereign';
 import {Ascension,useRegalia,regalia} from './Ascension';
 import {rank,readSeason} from '../data/season';
@@ -547,7 +548,11 @@ export function Companion({
   portrait = false,
   won = false,
   demo,
+  study = false,
+  runner,
 }: {
+  study?: boolean;
+  runner?: { dx: number; dy: number };
   pet: PetId;
   prize: Prize | null;
   onPickup?: (index: number) => void;
@@ -566,14 +571,29 @@ export function Companion({
 
   const grade = useMemo(()=>level ?? rank(readSeason(),skin),[level,skin]);
   const royal=skin==='ly'&&grade===3;
-  const jewels=useRegalia(skin,royal?1:grade);
-  const geo = useMemo(() => royal?sovereign():sculpt(pet,skin,grade), [pet,skin,grade,royal]);
-  const tendril='whisker' in geo && geo.whisker instanceof T.BufferGeometry ? geo.whisker : null;
-  useEffect(()=>()=>{geo.body.dispose();geo.tail.dispose();geo.foot.dispose();geo.head.dispose();tendril?.dispose()},[geo,tendril]);
-  const dance = useMemo(() => petDance(pet, geo.tail), [geo, pet]);
+  const adult = useMemo(
+    () => skin !== 'ly' && grade === 3 ? adultRig(skin, study) : null,
+    [skin, grade, study],
+  );
+  useEffect(()=>()=>adult?.dispose(),[adult]);
+  const jewels=useRegalia(skin,grade===3?1:grade);
+  const geo = useMemo(
+    () => adult ? null : royal ? sovereign() : sculpt(pet, skin, grade),
+    [pet, skin, grade, royal, adult],
+  );
+  const tendril=geo&&'whisker' in geo && geo.whisker instanceof T.BufferGeometry ? geo.whisker : null;
+  useEffect(() => () => {
+    if (!geo) return;
+    geo.body.dispose();
+    geo.tail.dispose();
+    geo.foot.dispose();
+    geo.head.dispose();
+    tendril?.dispose();
+  }, [geo, tendril]);
+  const dance = useMemo(() => geo?petDance(pet, geo.tail):null, [geo, pet]);
   const fx = useRef<T.InstancedMesh>(null!);
   const victory = useRef<number | null>(null);
-  const sparks = (
+  const sparks = dance && (
     <instancedMesh
       key={pet + 'fx'}
       ref={fx}
@@ -733,6 +753,14 @@ export function Companion({
       : victory.current === null
         ? 0
         : (performance.now() - victory.current) / 1000;
+    if (adult) {
+      body.current.position.y = .13;
+      // The market moves the parent group, so read the runner's live direction there.
+      const running = runner ? Math.abs(runner.dx) + Math.abs(runner.dy) > 1e-8 : moving;
+      adult.pose(demo?.step ?? Math.min(.1, delta), running || !!demo?.flying, demo?.flying ? 0 : elapsed);
+      return;
+    }
+    if(!geo||!dance)return;
     const pose = () =>
       dance.animate(t, elapsed, moving, body.current, head.current, tail.current, legs.current, fx.current);
     if (geo.fly) {
@@ -775,7 +803,9 @@ export function Companion({
         <circleGeometry args={[0.51, 18]} />
         <meshBasicMaterial transparent opacity={0.33} color="#172134" depthWrite={false} />
       </mesh>
-      <group ref={body} scale={royal ? (demo ? .93 : .54) : 0.88+(grade-1)*0.045}>
+      <group ref={body} scale={adult ? (study?1:1.32/adult.height) : royal ? (demo ? .93 : .54) : 0.88+(grade-1)*0.045}>
+        {adult && <primitive object={adult.root} dispose={null}/>}
+        {geo&&<>
         {jewels && <Ascension model={jewels}/>}
         <mesh geometry={geo.body} material={mat} />
         <mesh
@@ -837,6 +867,7 @@ export function Companion({
             />
           ))}
         </group>
+        </>}
       </group>
       {prize?.path.map(({ x, z, item, remover }, i) =>
         prize.path[i].taken ? null : (

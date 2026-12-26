@@ -162,10 +162,12 @@
  .palace .traveller{display:none}
  .palace-panel .passActions button{white-space:normal}
 }
-.palace .test-flight {
+.palace .test-flight, .palace .test-win {
   position:absolute;right:5%;bottom:1%;border:1px solid #f2ce85;
   background:#07212ee6;box-shadow:0 3px 14px #01131b88;
   border-radius:20px;padding:8px 16px;color:#ffe7b5;gap:7px
 }
 .palace .test-flight[aria-pressed=true]{background:#8b341b}
-@media(max-width:1050px){.palace .test-flight{right:0;padding:6px 10px;font-size:12px}}
+@media(max-width:1050px){.palace .test-flight,.palace .test-win{right:0;padding:6px 10px;font-size:12px}}
+
+.palace .test-win{left:5%;right:auto}

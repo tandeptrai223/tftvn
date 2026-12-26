@@ -1,3 +1,4 @@
+import {profiles} from './adults/Studio';
 import {CourtStudy} from './ArenaScene';
 import {courtTitle} from './CourtEvolution';
 import {regalia} from './Ascension';
@@ -24,43 +25,53 @@ const modes = [
   ['sandbox','Thử chiêu','Tự xếp đội, thử trang bị',FlaskConical],
 ] as const;
 const scenery=['Đào nở bên bến sông','Núi đá, mây và rừng tre','Thuyền chài và cờ hội','Tháp nỏ và thành đất','Đèn son bên điện thờ','Ngọ Môn lung linh về đêm','Sàn thử nghiệm · Cầu son và đầm sen','Cây đa, mái đình và trống đồng','Núi và thác mây','Sắc xuân ngày hội','Sông trăng và đèn hoa đăng','Cột đá và mây cuộn'];
-function Shrine({pet,level,flying}:{pet:PetId;level:number;flying:boolean}) {
+function Shrine({pet,level,flying,replay}:{pet:PetId;level:number;flying:boolean;replay:number}) {
+ const profile=pet!=='ly'&&level===3?profiles[pet]:undefined;
  const royal=pet==='ly'&&level===3;
  const mount=useRef<Group>(null!);
- const demo=useRef({time:0,step:0,flying:false,blend:0});
- useFrame((_,dt)=>{
+ const demo=useRef({time:0,step:0,flying:false,blend:0,replay});
+ useFrame(({size},dt)=>{
    const state=demo.current;
    state.step=Math.min(.08,dt);
    state.time=(state.time+state.step)%8;
-   state.flying=royal&&flying;
+   if(state.replay!==replay){
+     state.replay=replay;
+     state.time=2;
+   }
+   state.flying=level===3&&flying;
    state.blend+=(Number(state.flying)-state.blend)*(1-Math.exp(-4*state.step));
    const f=royal?state.blend:0;
    mount.current.position.set(-.52*f,royal?-.91+.53*f:-.82,0);
-   mount.current.rotation.y=royal?.12-1.39*f:-.42;
-   mount.current.scale.setScalar(royal?.655-.334*f:(['cao','ly','phuong','lac'].includes(pet)?.78:.96)*(1-.036*(level-1)));
+   mount.current.rotation.y=royal?.12-1.39*f:profile?.[1]??-.42;
+   const fit=Math.min(1,size.width/size.height*1.04);
+   const scale=profile?fit*1.86/profile[0]:royal?.655-.334*f:
+     (['cao','ly','phuong','lac'].includes(pet)?.78:.96)*(1-.036*(level-1));
+   mount.current.scale.setScalar(scale);
  },-1);
  return <>
   <hemisphereLight args={['#fff8e8','#ab9291',1.9]}/>
   <directionalLight position={[3,5,4]} intensity={2.3}/>
   <directionalLight position={[-4,3,-3]} color="#ffdb8c" intensity={3}/>
   <group ref={mount}>
-   <Companion key={pet} pet={pet} level={level} prize={null} portrait demo={demo.current}/>
+   <Companion study pet={pet} level={level} prize={null} portrait demo={demo.current}/>
   </group>
   <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={1.14} maxPolarAngle={1.48}/>
  </>;
 }
 export function Palace({start}:{start:(mode:GameMode)=>void}) {
+ const [collection,browse]=useState(location.hash==='#linh-thu');
  const dragonLink=location.hash==='#rong-ly';
- const [preview,setPreview]=useState<number|undefined>(dragonLink?3:undefined);
- const [page,navigate]=useState(dragonLink?1:0), [pet,select]=useState<PetId>(dragonLink?'ly':savedPet),[season,set]=useState(readSeason);
- const [flight,fly]=useState(false);
+ const [preview,setPreview]=useState<number|undefined>(dragonLink||collection?3:undefined);
+ const [page,navigate]=useState(dragonLink||collection?1:0), [pet,select]=useState<PetId>(dragonLink?'ly':collection?'cao':savedPet),[season,set]=useState(readSeason);
+ const [flight,fly]=useState(false), [replay,celebrate]=useState(0);
  function inspect(form:number|undefined){
    fly(false);
    setPreview(form);
  }
  const [court,choose]=useState(()=>{const n=Number(localStorage.getItem('court')??7);return courts[n]&&openCourt(season,n)?n:7});
  function go(i:number){
-   if(location.hash==='#rong-ly'){
+   if(collection||dragonLink){
+     browse(false);
      history.replaceState(null,'',location.pathname+location.search);
      select(savedPet());
    }
@@ -94,16 +105,19 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
   {page<3 && <div className={page===0?"altar":"altar study"}>
     {!arena&&<div className="pedestal"><DongSon/></div>}
     {!gallery&&<Canvas camera={{position:[0,1,3.8],fov:36}} dpr={[1,1.5]} gl={{alpha:true,antialias:true}}>
-      {arena?<CourtStudy id={court} grade={visible}/>:<Shrine pet={pet} level={visible} flying={flight}/>}
+      {arena?<CourtStudy id={court} grade={visible}/>:<Shrine key={pet+visible} pet={pet} level={visible} flying={flight} replay={replay}/>}
     </Canvas>}
-    {page===1&&pet==='ly'&&visible===3&&<button className="test-flight" aria-pressed={flight} onClick={()=>fly(!flight)}>
-      <Wind size={18}/>{flight?'Thu mình':'Bay thử'}
+    {page===1&&visible===3&&pet!=='ly'&&<button className="test-win" onClick={()=>{fly(false);celebrate(n=>n+1)}}>
+      <Trophy size={16}/>Ăn mừng
+    </button>}
+    {page===1&&visible===3&&<button className="test-flight" aria-pressed={flight} onClick={()=>fly(!flight)}>
+      <Wind size={18}/>{flight?(pet==='ly'?'Thu mình':'Đứng nghỉ'):pet==='ly'?'Bay thử':profiles[pet][2]}
     </button>}
     {page>0?<div className="form-view">
-      <small>{visible>owned?'XEM THỬ':visible===owned?'ĐANG DÙNG':'ĐÃ MỞ'} · DẠNG {visible}</small>
+      <small>{collection||visible>owned?'XEM THỬ':visible===owned?'ĐANG DÙNG':'ĐÃ MỞ'} · DẠNG {visible}</small>
       <strong>{labels[visible-1]}</strong>
       <div>{labels.map((name,i)=><button key={name} aria-label={'Xem dạng '+(i+1)} aria-pressed={visible===i+1}
-        onClick={()=>inspect(i+1)}>{i+1}{i>=owned?<Lock size={12}/>:<Check size={13}/>}</button>)}</div>
+        onClick={()=>inspect(i+1)}>{i+1}{i>=owned||(collection&&!unlocked(season,pet))?<Lock size={12}/>:<Check size={13}/>}</button>)}</div>
     </div>:<button onClick={()=>go(1)} className="pet-title"><PawPrint size={17}/>{pets[pet].name}<span>{Array.from({length:level},(_,i)=><Star key={i} size={14} fill="currentColor"/>)}</span><ChevronRight size={16}/></button>}
   </div>}
   {page===0&&<section className="palace-home">
@@ -120,16 +134,19 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
     <div className="passActions"><button onClick={()=>confirm(undefined)}>Quay lại</button><button className="claim" onClick={()=>{save(season);start(pending)}}>Vào trận</button></div>
   </section></div>}
   {page===1&&<section className="palace-panel">
-    <small>LINH THÚ　◆　DẠNG {level} / 3</small><h2>{pets[pet].name}</h2>
+    <small>{collection?'XEM THỬ':'LINH THÚ'}　◆　DẠNG {collection?visible:level} / 3</small><h2>{pets[pet].name}</h2>
     <div className="kennel">{(Object.keys(pets) as PetId[]).map(id=>
-      <button key={id} disabled={!unlocked(season,id)} aria-pressed={pet===id} onClick={()=>{inspect(undefined);select(id);localStorage.setItem('than-thu',id)}}>
+      <button key={id} disabled={!collection&&!unlocked(season,id)} aria-pressed={pet===id} onClick={()=>{inspect(collection?3:undefined);select(id);if(!collection)localStorage.setItem('than-thu',id)}}>
        <img src={pets[id].portrait} alt=""/><span>{pets[id].name}<i>{unlocked(season,id)?'★'.repeat(rank(season,id)):gates[id]?'Pass '+gates[id]:id==='dua'?'Thắng cả hai phe':id==='vang'?'Rương mùa':'Cửa hàng xu'}</i></span>
       </button>)}</div>
-    <p>{pet==='ly'&&visible===3?'Thân rồng cuộn mây, mào lửa, râu dài và miệng ngậm ngọc':pets[pet].note} · {count} Tinh Hoa · {season.coins} xu</p>
+    <p>{visible!==3?pets[pet].note:pet==='ly'?'Thân rồng cuộn mây, mào lửa, râu dài và miệng ngậm ngọc':profiles[pet][3]}{!collection&&<> · {count} Tinh Hoa · {season.coins} xu</>}</p>
     <div className="passActions">
+    {collection?<button onClick={()=>go(1)}>Về bộ sưu tập</button>:<>
+    <button onClick={()=>{browse(true);inspect(3)}}>Xem thử tất cả</button>
     {upgrade}
     {(['banh','rua'] as PetId[]).filter(id=>!unlocked(season,id)).map(id=><button key={id} disabled={season.coins<500}
      onClick={()=>set(save({...season,coins:season.coins-500,bought:[...season.bought,id]}))}>{pets[id].name} · 500 xu</button>)}
+    </>}
     </div>
   </section>}
   {page===2&&<section className="palace-panel">

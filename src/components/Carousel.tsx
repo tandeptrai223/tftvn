@@ -1,5 +1,5 @@
 import { DongSon } from './DongSon';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { HERO_MAP, type HeroId } from '../data/heroes';
@@ -26,12 +26,14 @@ import type { Gear } from '../data/quest';
 import { House } from 'lucide-react';
 import { HeroModel3D } from './models3d/HeroModel3D';
 import { familiar } from './Finale';
+import { rank, readSeason } from '../data/season';
 import { Companion } from './Nghe';
 import { ImperialGate } from './Imperial';
 import './carousel.css';
 
 function Figures({ race, pet }: { race: Race; pet: PetId }) {
   const root = useRef<Group>(null!);
+  const level = useMemo(() => rank(readSeason(), pet), [pet]);
   useFrame(({ viewport }, dt) => {
     root.current.children.forEach((g, i) => {
       const slot = race.slots[i],
@@ -42,7 +44,12 @@ function Figures({ race, pet }: { race: Race; pet: PetId }) {
       g.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 17));
       g.position.set((p.x - 0.5) * viewport.width, 0, ((p.y - 0.5) * viewport.height) / 0.6);
       g.scale.setScalar(Math.min(viewport.height / 11, viewport.width / 14) * (slot ? 0.91 : 1));
-      if (!slot && moving) g.position.y = 0.11 * Math.abs(Math.sin(race.elapsed * 12 + i));
+      if (!slot && moving) {
+        const runner = race.runners[i - race.slots.length];
+        if (!runner.player.isHuman || level !== 3 || pet === 'ly') {
+          g.position.y = 0.11 * Math.abs(Math.sin(race.elapsed * 12 + i));
+        }
+      }
     });
   });
   return (
@@ -63,7 +70,7 @@ function Figures({ race, pet }: { race: Race; pet: PetId }) {
         ))}
         {race.runners.map((p) => (
           <group key={p.player.id}>
-            <Companion portrait level={p.player.isHuman?undefined:1} pet={familiar(p.player, pet)} prize={null} />
+            <Companion portrait runner={p} level={p.player.isHuman ? level : 1} pet={familiar(p.player, pet)} prize={null} />
           </group>
         ))}
       </group>
