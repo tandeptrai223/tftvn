@@ -7,9 +7,10 @@ const server = await createServer({
   appType: 'custom',
 });
 try {
-  const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
+  const { HERO_LIST,isFestivalHero } = await server.ssrLoadModule('/src/data/heroes.ts');
   const { createHeroRig } = await server.ssrLoadModule('/src/components/models3d/SonTinhModel.tsx');
   const { spirit } = await server.ssrLoadModule('/src/components/models3d/Spirits.tsx');
+  const { festivalRig } = await server.ssrLoadModule('/src/components/models3d/festival/Pose.ts');
   const { regalia } = await server.ssrLoadModule('/src/components/models3d/regalia.ts');
   const { attackPhase, contact } = await server.ssrLoadModule('/src/engine/actionTime.ts');
   const { initCombatState, stepCombat } = await server.ssrLoadModule('/src/engine/combat.ts');
@@ -50,7 +51,7 @@ try {
       const strike = battle.vfx.find((e) => e.kind === 'signature' && e.shooter === a.uid);
       assert(strike && Math.abs(strike.age - contact(id)) <= 0.017, 'third strike must start at contact');
     }
-    const rig = regalia[id] ? createHeroRig(1, id, false) : spirit(id, false, 1);
+    const rig = isFestivalHero(id) ? festivalRig(id) : regalia[id] ? createHeroRig(1, id, false) : spirit(id, false, 1);
     const release = rig.root.getObjectByName('release');
     assert(release, id);
     const moves = [];
@@ -72,8 +73,8 @@ try {
     assert.notEqual(moves[0], moves[1], id);
     rig.dispose();
   }
-  for (const set of Object.values(paths)) assert.equal(set.size, 30);
-  console.log('30 live attack timings, 60 distinct release paths, 2460 finite socket samples OK');
+  for (const set of Object.values(paths)) assert.equal(set.size, 60);
+  console.log('60 live attack timings, 120 distinct release paths, 4920 finite socket samples OK');
 } finally {
   await server.close();
 }

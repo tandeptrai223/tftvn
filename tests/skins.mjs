@@ -7,15 +7,16 @@ const server = await createServer({
   appType: 'custom',
 });
 try {
-  const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
+  const { HERO_LIST,isFestivalHero } = await server.ssrLoadModule('/src/data/heroes.ts');
   const { createHeroRig } = await server.ssrLoadModule('/src/components/models3d/SonTinhModel.tsx');
   const { spirit } = await server.ssrLoadModule('/src/components/models3d/Spirits.tsx');
   const { regalia } = await server.ssrLoadModule('/src/components/models3d/regalia.ts');
+  // Only the original bodies use a connected, blended skin. Rigid meshes have their own exhaustive test in festival-models.mjs.
   const totals = [0, 0];
   for (const detail of [false, true]) {
     const heads = new Set(),
       strides = new Set();
-    for (const { id } of HERO_LIST) {
+    for (const { id } of HERO_LIST.filter(h=>!isFestivalHero(h.id))) {
       const human = !!regalia[id];
       const rig = human ? createHeroRig(1, id, detail) : spirit(id, detail, 1);
       const mesh = rig.root.children.find((m) => m.geometry?.attributes.secondary);

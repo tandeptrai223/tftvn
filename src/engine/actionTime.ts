@@ -1,3 +1,5 @@
+import { isFestivalHero } from '../data/heroes';
+import { festivalTiming } from './festivalTiming';
 // First half anticipates the existing damage tick. Second half is recovery.
 export const ATTACK_WINDUP = 0.25;
 export const ATTACK_RECOVERY = 0.32;
@@ -11,6 +13,7 @@ export const CAST_SECONDS = 0.55;
 // Time of the visual accent in simulation seconds, including existing delayed impacts.
 export const PREVIEW_CAST = 2.2224;
 export function contact(id: string) {
+  if (isFestivalHero(id)) return festivalTiming[id].impact;
   switch (id) {
     case 'son_tinh':
       return 0.35;

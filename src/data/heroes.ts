@@ -115,7 +115,7 @@ export interface HeroDef {
   guide?: string;
 }
 
-export const EXPANSION: HeroDef[] = [
+export const EXPANSION = [
   {
     "id": "ong_ba_bi",
     "name": "Ông Ba Bị",
@@ -1287,7 +1287,12 @@ export const EXPANSION: HeroDef[] = [
     "rig": "son_tinh",
     "guide": "Điểm mạnh\nĐịa hình + buff tầm/tốc đánh; chốt Trấn Trạch/Sơn Thủy.\nĐiểm yếu\nCột cố định, đội phải đứng quanh cột mới hưởng lợi.\nTình huống nên chọn\nKhi đội tầm xa cần điểm tựa giữ vị trí.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Thần Trụ Trời: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Sơn Thủy cứu nguy"
   }
-];
+] satisfies HeroDef[];
+export type FestivalId = (typeof EXPANSION)[number]['id'];
+const festivalIds = new Set<string>(EXPANSION.map(h => h.id));
+export function isFestivalHero(id: string): id is FestivalId {
+  return festivalIds.has(id);
+}
 export const HERO_LIST: HeroDef[] = [
   {
     id: 'kim_quy',

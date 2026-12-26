@@ -19,6 +19,7 @@ export function dress(
   star: number,
   detail: boolean,
   draw: (kit: ReturnType<typeof tools>) => void,
+  body: 'legacy' | 'articulated' = 'legacy',
 ) {
   const id = key + (detail ? '-close' : '-board');
   let data = cache.get(id);
@@ -26,15 +27,17 @@ export function dress(
     const kit = tools(joints, detail, key === 'son_tinh');
     draw(kit);
     data = { ...kit.finish(), anchors: joints.map((j) => j.position.clone()) };
-    if (regalia[key]) mountSkin(data.geo, detail, key);
-    else wildBody(data.geo, key.slice(0, -6), detail, joints[1]);
+    if (body === 'legacy') {
+      if (regalia[key]) mountSkin(data.geo, detail, key);
+      else wildBody(data.geo, key.slice(0, -6), detail, joints[1]);
+    }
     cache.set(id, data);
   } else {
     data.anchors.forEach((position, i) => joints[i].position.copy(position));
   }
-  const palette = Array.from({ length: 24 }, () => new T.Matrix4());
+  const palette = Array.from({ length: Math.max(24, joints.length) }, () => new T.Matrix4());
   const mat = new T.ShaderMaterial({
-    defines: { TANVIEN: 1 },
+    defines: body === 'legacy' ? { TANVIEN: 1 } : {},
     side: T.DoubleSide,
     uniforms: {
       bones: { value: palette },
@@ -44,7 +47,7 @@ export function dress(
     },
     vertexShader: `attribute vec3 color;
  attribute float joint;
- uniform mat4 bones[24];
+ uniform mat4 bones[${palette.length}];
  #ifdef TANVIEN
  attribute vec4 secondary;
  attribute vec2 blend;
@@ -142,7 +145,7 @@ function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
   let target = 0;
   const set = (j: T.Object3D) => {
     target = joints.indexOf(j);
-    if (target < 0 || target >= 24) throw Error('joint');
+    if (target < 0 || target >= joints.length) throw Error('joint');
   };
   const steps = detail ? 16 : engraved ? 8 : 7;
   function add(g: T.BufferGeometry, c: string, p: V = [0, 0, 0], r: V = [0, 0, 0]) {

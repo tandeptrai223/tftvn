@@ -1,12 +1,11 @@
 import * as T from 'three';
 import { useMemo, useEffect } from 'react';
-import { HERO_MAP, type HeroId } from '../data/heroes';
+import { type HeroId } from '../data/heroes';
 
 // Ribbons are baked once. The crest travels along each stroke on the GPU.
 type Pos = [number, number, number];
 const cache = new Map<HeroId, T.BufferGeometry>();
 export function lightPaths(id: HeroId) {
-  if(HERO_MAP[id].rig) id = HERO_MAP[id].rig!;
   const cached = cache.get(id);
   if (cached) return cached;
   const xyz: number[] = [],
@@ -86,11 +85,7 @@ export function lightPaths(id: HeroId) {
     case 'tho_dia':
       around(8, (a, i) =>
         line(i % 2 ? gold : jade, 0.076, 0.035 * (i % 4), (t) =>
-          polar(
-            a + 0.25 * sin(t * tau),
-            0.28 + t * 1.48,
-            0.12 + sin(t * Math.PI) * (0.85 + 0.55 * (i % 2)),
-          ),
+          polar(a + 0.25 * sin(t * tau), 0.28 + t * 1.48, 0.12 + sin(t * Math.PI) * (0.85 + 0.55 * (i % 2))),
         ),
       );
       break;
@@ -151,6 +146,104 @@ export function lightPaths(id: HeroId) {
           polar(a + 4.26 * t, 1.63 - 0.3 * t, 0.24 + 2.1 * t + 0.38 * sin(t * 8)),
         ),
       );
+      break;
+    // The miniature impact and the full spell share the same handwritten path.
+    case 'ong_ba_bi':
+      around(3, (a, i) =>
+        line(i === 1 ? '#ff7349' : gold, 0.124, 0.026 * i, (t) =>
+          polar(a + tau * t, 1.32 * (1 - t) + 0.05, 0.19 + 1.74 * t),
+        ),
+      );
+      break;
+    case 'so_dua':
+      for (const s of [-1, 1])
+        line(s > 0 ? jade : pearl, 0.111, 0, (t) => [
+          2.9 * (t - 0.5),
+          0.14 + 1.24 * Math.abs(sin(3 * Math.PI * t)) * (1 - 0.6 * t),
+          s * 0.4 * cos(t * 9),
+        ]);
+      break;
+    case 'chu_teu':
+      around(9, (a, i) =>
+        line(i % 2 ? '#3ebcff' : pearl, 0.118, 0.02 * (i % 3), (t) =>
+          polar(a + 0.157 * t, 1.91 * t, 0.11 + (1.3 + 0.32 * cos(i)) * sin(Math.PI * t)),
+        ),
+      );
+      break;
+    case 'banh_chung_banh_giay':
+      around(4, (a, i) =>
+        line(jade, 0.127, 0.017 * i, (t) => [
+          1.2 * cos(a) + (0.98 - 1.96 * t) * sin(a),
+          0.25 + 0.53 * sin(t * Math.PI),
+          -1.2 * sin(a) + (0.98 - 1.96 * t) * cos(a),
+        ]),
+      );
+      line(pearl, 0.14, 0.055, (t) => polar(tau * t, 1.63, 0.12 + 0.33 * t));
+      break;
+    case 'chang_ngoc_may_man':
+      around(5, (a, i) =>
+        line(i % 2 ? pearl : gold, 0.089, 0.04 * i, (t) =>
+          polar(a + 0.29 * t, 0.47 + 0.68 * t, 0.08 + 1.93 * t - 0.15 * cos(11 * t)),
+        ),
+      );
+      break;
+    case 'thang_bom':
+      for (let i = -4; i <= 4; i++)
+        line(i % 2 ? gold : jade, 0.081, 0.024 * (i + 4), (t) =>
+          polar(i * 0.3 + 1.126 * t, 1.89 * t, 0.058 + 0.91 * t + 0.28 * sin(6 * t)),
+        );
+      break;
+    case 'co_tien_oc':
+      line(gold, 0.129, 0.015, (t) => [
+        1.47 * t * sin(tau * 2 * t),
+        1.46 + 1.243 * t * cos(tau * 2 * t),
+        0.23 * t,
+      ]);
+      around(6, (a) => line(jade, 0.123, 0.028, (t) => polar(a - 0.7 * t, 1.18 * t, 0.26 + 0.73 * t)));
+      break;
+    case 'cay_tre_tram_dot':
+      for (let i = -2; i <= 2; i++)
+        line(i % 2 ? jade : '#c8ef5c', 0.12, 0.02 * (i + 2), (t) => [
+          i * 0.357 + 0.13 * sin(12 * t),
+          0.09 + 2 * t,
+          (t - 0.47) * 2.1,
+        ]);
+      break;
+    case 'coc_kien_troi':
+      around(8, (a, i) =>
+        line(i % 2 ? blue : pearl, 0.082, 0.021 * (i % 3), (t) =>
+          polar(a + 0.36 * t, 0.78 + 0.411 * t, 2.37 * (1 - t) + 0.089),
+        ),
+      );
+      break;
+    case 'nghe_da':
+      around(6, (a, i) =>
+        line(i % 2 ? jade : gold, 0.103, 0.027 * (i % 3), (t) =>
+          polar(a + (Math.PI * t) / 3, 1.69 - 0.31 * sin(t * Math.PI), 0.094 + 0.76 * sin(Math.PI * t)),
+        ),
+      );
+      break;
+    case 'ngua_chin_hong_mao':
+      around(9, (a, i) =>
+        line(i % 2 ? '#ff5839' : '#ff98a8', 0.122, 0.016 * i, (t) =>
+          polar(a + 2.41 * t, 0.23 + 1.31 * t, 0.19 + 1.31 * t * t),
+        ),
+      );
+      break;
+    case 'ong_but':
+      around(7, (a, i) =>
+        line(i % 2 ? gold : jade, 0.106, 0.031 * (i % 3), (t) =>
+          polar(a + 0.49 * t, 1.42 * sin(t * Math.PI), 0.18 + 2.04 * t),
+        ),
+      );
+      break;
+    case 'than_tai':
+      for (let i = 0; i < 3; i++)
+        line(i === 1 ? pearl : gold, 0.101, 0.058 * i, (t) => [
+          (i - 1) * 0.94 + 0.58 * sin(tau * t),
+          1.2 + 0.52 * cos(tau * t) + 0.4 * (i % 2),
+          0.29 * t,
+        ]);
       break;
     default:
       throw new Error('Missing light paths for ' + id);

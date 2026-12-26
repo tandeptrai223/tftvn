@@ -7,12 +7,13 @@ const server = await createServer({
 try {
   const { createHeroRig } = await server.ssrLoadModule('/src/components/models3d/SonTinhModel.tsx');
   const { spirit } = await server.ssrLoadModule('/src/components/models3d/Spirits.tsx');
+  const { festivalRig } = await server.ssrLoadModule('/src/components/models3d/festival/Pose.ts');
   const { regalia } = await server.ssrLoadModule('/src/components/models3d/regalia.ts');
-  const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
+  const { HERO_LIST,isFestivalHero } = await server.ssrLoadModule('/src/data/heroes.ts');
   const { contact, castPhase, signaturePhase, PREVIEW_CAST, CAST_SECONDS } =
     await server.ssrLoadModule('/src/engine/actionTime.ts');
   const { default: assert } = await import('node:assert/strict');
-  assert.equal(HERO_LIST.length, 30);
+  assert.equal(HERO_LIST.length, 60);
   const { lightPaths } = await server.ssrLoadModule("/src/components/FirstLight.tsx");
   for (const h of HERO_LIST.filter(h => h.cost <= 2)) {
     const g = lightPaths(h.id);
@@ -21,7 +22,7 @@ try {
     for (const a of Object.values(g.attributes)) assert(a.array.every(Number.isFinite), h.id);
   }
   const { designs, burstBuffer } = await server.ssrLoadModule('/src/components/CastBurst.tsx');
-  assert.equal(new Set(HERO_LIST.map((h) => JSON.stringify(designs[h.id]))).size, 30);
+  assert.equal(new Set(HERO_LIST.map((h) => JSON.stringify(designs[h.id]))).size, 60);
   for (const { id } of HERO_LIST) {
     const count = designs[id][1];
     let previous = 0;
@@ -43,7 +44,7 @@ try {
       assert.equal(signaturePhase(id, time, d), 0.34);
       assert(Math.abs(signaturePhase(id, d, d) - 1) < 1e-6);
     }
-    const actor = regalia[id] ? createHeroRig(1, id, false) : spirit(id, false, 1);
+    const actor = isFestivalHero(id) ? festivalRig(id) : regalia[id] ? createHeroRig(1, id, false) : spirit(id, false, 1);
     const socket = actor.root.getObjectByName('release');
     assert(socket, id + ' missing weapon socket');
     const poses = new Set();
@@ -58,7 +59,7 @@ try {
     assert.equal(poses.size, 4, id);
     actor.dispose();
   }
-  console.log('30 heroes, four distinct poses each, shared cast timing OK');
+  console.log('60 heroes, four distinct poses each, shared cast timing OK');
 } finally {
   await server.close();
 }

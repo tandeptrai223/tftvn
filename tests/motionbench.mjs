@@ -7,9 +7,10 @@ const server = await createServer({
 try {
   const { createHeroRig } = await server.ssrLoadModule('/src/components/models3d/SonTinhModel.tsx');
   const { spirit } = await server.ssrLoadModule('/src/components/models3d/Spirits.tsx');
+  const { festivalRig } = await server.ssrLoadModule('/src/components/models3d/festival/Pose.ts');
   const { regalia } = await server.ssrLoadModule('/src/components/models3d/regalia.ts');
-  const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
-  const actors = HERO_LIST.flatMap(({ id }) => [
+  const { HERO_LIST,isFestivalHero } = await server.ssrLoadModule('/src/data/heroes.ts');
+  const actors = HERO_LIST.flatMap(({ id }) => isFestivalHero(id) ? [festivalRig(id)] : [
     ...(regalia[id] ? [createHeroRig(1, id, false)] : []),
     ...(!regalia[id] || id === 'thanh_giong' ? [spirit(id, false, 1)] : []),
   ]);
@@ -26,7 +27,7 @@ try {
     if (i >= 140) times.push(performance.now() - t);
   }
   times.sort((a, b) => a - b);
-  console.log('30 heroes + horse CPU pose and matrices (ms/frame)', times[300], times[570]);
+  console.log('60 heroes + horse CPU pose and matrices (ms/frame)', times[300], times[570]);
   actors.forEach((a) => a.dispose());
 } finally {
   await server.close();

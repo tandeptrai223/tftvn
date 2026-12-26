@@ -98,7 +98,7 @@ export const Unit3D: React.FC<Unit3DProps> = ({
     if (!groupRef.current.visible) return;
 
     if (modelRef.current) {
-      modelRef.current.visible = !(combatUnit?.hiddenUntil && combatUnit.dodge && Math.sin(t * 14) < -0.28);
+      modelRef.current.visible = !(heroId !== 'co_tien_oc' && heroId !== 'chim_lac' && combatUnit?.hiddenUntil && combatUnit.dodge && Math.sin(t * 14) < -0.28);
 
       const push = combatUnit?.meleeRecoil;
       const recoil = push?.age ? 0.148 * Math.sin(Math.PI * Math.sqrt(push.age / 0.2)) : 0;
