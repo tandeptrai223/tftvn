@@ -82,10 +82,7 @@ export function FormationDrag({ hud, ...props }: DragProps & { hud: DragHud }) {
       e.stopImmediatePropagation();
       canvas.setPointerCapture(e.pointerId);
       consumeClick = true;
-      const floor = Math.max(
-        innerHeight * 0.863,
-        document.querySelector('.shop-bar')?.getBoundingClientRect().top ?? 0,
-      );
+      const floor = document.querySelector('.shop-bar')?.getBoundingClientRect().top ?? innerHeight * 0.863;
       drag = {
         id: e.pointerId,
         unit,

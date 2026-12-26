@@ -200,15 +200,49 @@ const AnimatedSeaAndLanterns = ({ id }: { id: number }) => {
 };
 
 function CourtView({ night }: { night: boolean }) {
-  const { camera, size } = useThree();
+  const { camera, size, gl, invalidate } = useThree();
   React.useLayoutEffect(() => {
-    if (!(camera instanceof THREE.PerspectiveCamera)) return;
-    camera.fov = night ? 44 : 38;
-    if (night)
-      camera.setViewOffset(size.width, size.height, 0, size.height * 0.036, size.width, size.height);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-  }, [night, camera, size.width, size.height]);
+    if (!(camera instanceof THREE.PerspectiveCamera) || !size.height || !size.width) return;
+    const shell = gl.domElement.closest('.game-shell');
+    const shop = shell?.querySelector('.shop-bar');
+    const hud = shell?.querySelector('.round-trail') ?? shell?.querySelector('.top-hud');
+    // Project from the resting pose so combat shake never changes the layout.
+    const fit = () => {
+      const h = size.height;
+      const base = night ? 44 : 38;
+      let offset = night ? h * 0.036 : 0;
+      camera.fov = base;
+      if (shop) {
+        const canvasTop = gl.domElement.getBoundingClientRect().top;
+        const bottom = shop.getBoundingClientRect().top - canvasTop - 16;
+        const top = (hud?.getBoundingClientRect().bottom ?? canvasTop) - canvasTop + 12;
+        const view = new THREE.PerspectiveCamera(base, size.width / h, 0.5, 85);
+        view.position.set(0, 9.6, 15.6);
+        view.lookAt(0, 0, 0);
+        view.updateMatrixWorld();
+        const [x, z] = benchSlotToWorld(0);
+        const near = new THREE.Vector3(x - 0.55, 0, z + 0.55).project(view);
+        const far = new THREE.Vector3(0, 2.4, oddRToWorld(0, 0)[1]).project(view);
+        // Leave the end slots clear of the inventory and court controls.
+        const side = Math.min(200, size.width * 0.19);
+        const scale = Math.max(
+          1,
+          (far.y - near.y) * h / (2 * Math.max(1, bottom - top)),
+          -near.x / (1 - 2 * side / size.width),
+        );
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base / 2)) * scale));
+        const lift = (1 - near.y / scale) * h / 2 - bottom;
+        offset = Math.max(lift, Math.min(offset, (1 - far.y / scale) * h / 2 - top));
+      }
+      camera.setViewOffset(size.width, h, 0, offset, size.width, h);
+      invalidate();
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    if (shop) observer.observe(shop);
+    if (hud) observer.observe(hud);
+    return () => observer.disconnect();
+  }, [night, camera, gl, invalidate, size.width, size.height]);
   return null;
 }
 const CameraRig: React.FC<{ combat: CombatState | null }> = ({ combat }) => {
