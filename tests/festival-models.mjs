@@ -26,7 +26,10 @@ try {
       const [mesh] = a.root.children.filter((c) => c.isMesh);
       const bones = mesh.material.uniforms.bones.value;
       const g = mesh.geometry;
-      const { position, joint } = g.attributes;
+      const { position, joint, stitch } = g.attributes;
+      assert.equal(stitch.count, position.count);
+      assert(g.index.count / 3 < (detail ? 27000 : 6000), id + ' triangle budget');
+      let soft = 0;
       assert.equal(a.root.children.filter((c) => c.isMesh).length, 1);
       assert.equal(b.root.children.at(-1).geometry, g);
       assert.notEqual(b.root.children.at(-1).material.uniforms.bones.value, bones);
@@ -48,10 +51,25 @@ try {
         box = new Box3(),
         pt = new Vector3();
       for (let i = 0; i < position.count; i++) {
-        pt.fromBufferAttribute(position, i).applyMatrix4(bones[joint.getX(i)]).multiplyScalar(a.root.scale.x);
+        pt.fromBufferAttribute(position, i).applyMatrix4(bones[joint.getX(i)]);
+        const encoded = stitch.getW(i);
+        if (encoded > 0) {
+          const index = Math.floor(encoded),
+            weight = (encoded - index) * 2;
+          assert(weight >= 0 && weight <= 1);
+          assert.equal(a.joints[index].parent, a.joints[joint.getX(i)]);
+          const pivot = new Vector3().fromBufferAttribute(stitch, i);
+          assert(pivot.distanceTo(a.anchors[index]) < 1e-6, id + ' bind pose');
+          const other = new Vector3().fromBufferAttribute(position, i).sub(pivot).applyMatrix4(bones[index]);
+          pt.lerp(other, weight);
+          if (weight > 0 && weight < 1) soft++;
+        }
+        pt.multiplyScalar(a.root.scale.x);
         box.expandByPoint(pt);
         if (i % 23 === 0) signature.push(pt.toArray().map((n) => n.toFixed(3)));
       }
+      if (!['ca_chep_hoa_rong', 'banh_chung_banh_giay', 'cay_tre_tram_dot'].includes(id))
+        assert(soft > 0, id);
       silhouettes.add(JSON.stringify(signature));
       const tracks = [];
       for (const mode of Object.keys(paths)) {

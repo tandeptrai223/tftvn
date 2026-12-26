@@ -40,7 +40,27 @@ export function skeleton() {
   const otherHead = link('companion-head', companion, 0, 0.64, 0.02);
   const charm = link('charm', body);
   const spirit = link('spirit', body);
-  return { root, joints, hips, body, head, crest, tail, arms, legs, companion, otherHead, charm, spirit };
+  const eyes = link('eyelids', head);
+  const partnerEyes = link('partner-eyelids', otherHead);
+  const hem = link('hem', body);
+  return {
+    eyes,
+    partnerEyes,
+    hem,
+    root,
+    joints,
+    hips,
+    body,
+    head,
+    crest,
+    tail,
+    arms,
+    legs,
+    companion,
+    otherHead,
+    charm,
+    spirit,
+  };
 }
 export type Skeleton = ReturnType<typeof skeleton>;
 

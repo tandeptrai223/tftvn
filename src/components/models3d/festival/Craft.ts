@@ -15,12 +15,19 @@ export const tau = Math.PI * 2;
 /** Closed, low-poly profiles for draped fabric, feathers and tapered limbs.
  * Points run along a centreline. A transported side vector prevents twisting
  * when the tangent is vertical. A centre ridge catches the toon rim light. */
-export function craft(kit: Kit) {
+export function craft(kit: Kit, flowing = false) {
   const { add, detail, link, ball, path, ring } = kit;
   function box(c: string, p: V, whd: V, r: V = [0, 0, 0]) {
     add(new T.BoxGeometry(...whd), c, p, r);
   }
   function cloth(c: string, ps: V[], widths: number[], depth = 0.3, side: V = [1, 0, 0], edge?: string) {
+    // Curved guides for flowing hair, feather vanes and the tips of horns.
+    if (flowing && detail && ps.length >= 4 && widths[0] > 0.01) {
+      const spline = new T.CatmullRomCurve3(ps.map((p) => new T.Vector3(...p)));
+      const steps = (ps.length - 1) * 2;
+      ps = spline.getPoints(steps).map((p) => p.toArray());
+      widths = ps.map((_, i) => (widths[i >> 1] + widths[(i + 1) >> 1]) * 0.5);
+    }
     const coords: number[] = [],
       colors: number[] = [],
       index: number[] = [];
@@ -35,6 +42,7 @@ export function craft(kit: Kit) {
         .sub(points[Math.max(0, i - 1)])
         .normalize();
       if (Math.abs(sideDir.dot(tangent)) > 0.995) sideDir.set(0, 0, 1);
+      if (Math.abs(sideDir.dot(tangent)) > 0.995) sideDir.set(1, 0, 0);
       const normal = new T.Vector3().crossVectors(tangent, sideDir).normalize();
       sideDir.crossVectors(normal, tangent).normalize();
       for (let k = 0; k < n; k++) {

@@ -1,3 +1,4 @@
+import { sculpt } from './Sculpt';
 import { type Craft, brass, coral, cream, gilt, ink, lacquer, lagoon, silk, signs } from './Craft';
 import type { AnimalId, Skeleton } from './Joints';
 
@@ -33,34 +34,13 @@ function quadruped(k: Craft, id: Quadruped, j: Skeleton) {
   const dz = lion ? 0.267 : 0.35;
   j.hips.position.y = lion ? 0.615 : buffalo ? 0.678 : 0.741;
   set(j.body);
-  cloth(
-    hide,
-    [
-      [0, 0, -dz - 0.253],
-      [0, 0, -dz],
-      [0, 0.004, 0.008],
-      [0, 0.065, dz],
-      [0, 0.134, dz + 0.202],
-    ],
-    [0.09, w, w * 0.9, w, 0.153],
-    1.063,
-  );
-  ball(hide, [0, 0.063, dz], [w, w * 1.14, w * 1.13]);
-  ball(hide, [0, 0.006, -dz], [w, w * 1.024, w]);
+  j.head.position.set(0, lion ? 0.402 : buffalo ? 0.284 : 0.624, lion ? 0.362 : buffalo ? 0.475 : 0.497);
+  sculpt(k, horse || qilin ? 'stallion' : lion ? 'lion' : 'ox', hide, {
+    bend: j.head,
+    neck: true,
+    span: 0.18,
+  });
   if (horse || qilin) {
-    // Curved neck, travelling saddle cloth and nine separate locks of pink mane.
-    cloth(
-      hide,
-      [
-        [0, 0, 0.229],
-        [0, 0.183, 0.33],
-        [0, 0.373, 0.379],
-        [0, 0.551, 0.441],
-        [0, 0.635, 0.487],
-      ],
-      [0.267, 0.218, 0.153, 0.165, 0.146],
-      1.2,
-    );
     for (let i = 0; i < 9; i++) {
       const x = i % 2 ? 0.053 : -0.053,
         y = 0.713 - i * 0.066,
@@ -139,8 +119,32 @@ function quadruped(k: Craft, id: Quadruped, j: Skeleton) {
     for (let i = -2; i <= 2; i++)
       ball(gilt, [i * 0.089, -0.146 + 0.019 * i * i, 0.552 - i * i * 0.019], [0.052, 0.074, 0.071]);
   }
+  set(j.body);
+  if (horse || qilin || buffalo) {
+    const rise = buffalo ? 0.086 : 0,
+      front = buffalo ? 0.078 : 0;
+    for (const s of signs) {
+      path(
+        trim,
+        0.028,
+        [s * 0.211, 0.28, 0.346],
+        [s * 0.238, 0.077, 0.499 + front],
+        [s * 0.152, -0.073, 0.618 + front],
+        [0, -0.107, 0.656 + front],
+      );
+      leaf(
+        gilt,
+        [s * 0.055, -0.086, 0.659 + front],
+        [s * 0.242, 0.085 + rise, 0.482 + front],
+        0.047,
+        trim,
+        0.048,
+        [0, 1, 0],
+      );
+    }
+    jewel([0, -0.104, 0.661 + front], 0.078, qilin ? jade : red);
+  }
   set(j.head);
-  j.head.position.set(0, lion ? 0.402 : buffalo ? 0.284 : 0.624, lion ? 0.362 : buffalo ? 0.475 : 0.497);
   const headRadius = lion ? 0.337 : buffalo ? 0.291 : 0.218;
   ball(hide, [0, 0, 0], [headRadius, headRadius, headRadius * 1.12]);
   const snout = horse ? '#e7af87' : lion ? '#a09b7f' : buffalo ? '#b05b22' : '#72cfa9';
@@ -273,11 +277,8 @@ function quadruped(k: Craft, id: Quadruped, j: Skeleton) {
       b.position.set(0, -l, front ? -0.023 : 0.064);
       c.position.set(0, -l, front ? 0.027 : -0.035);
       set(a);
-      ball(hide, [0, -0.039, 0], [r * 1.219, r * 1.63, r * 1.45]);
-      link(hide, [0, 0, 0], [0, -l, front ? -0.023 : 0.064], r * 1.15, r * 0.88);
+      sculpt(k, 'hoof', hide, { scale: [r / 0.093, (2 * l) / 0.527, r / 0.093], bend: b });
       set(b);
-      ball(hide, [0, 0, 0], [r * 0.96, r * 1.1, r]);
-      link(hide, [0, 0, 0], [0, -l, front ? 0.027 : -0.035], r * 0.88, r * 0.71);
       link(lion ? moss : gilt, [0, -l + 0.098, 0], [0, -l + 0.032, 0], r * 0.944, r);
       if (qilin) leaf(mane, [0, -0.091, -0.041], [0, 0.091, -0.25], 0.076, cream);
       set(c);
@@ -300,19 +301,8 @@ function bird(k: Craft, id: Exclude<AnimalId, Quadruped | 'ca_chep_hoa_rong'>, j
   const l = rooster ? 0.645 : 0.72;
   j.hips.position.y = l;
   set(j.body);
-  ball(body, [0, 0, 0], [0.28, 0.341, 0.403], 0, 0.288);
-  ball(neck, [0, 0.14, 0.158], [0.241, 0.274, 0.223]);
-  cloth(
-    neck,
-    [
-      [0, 0.095, 0.156],
-      [0, 0.289, 0.221],
-      [0, 0.441, 0.247],
-      [0, 0.594, 0.29],
-    ],
-    [0.208, 0.178, 0.127, 0.135],
-    0.966,
-  );
+  j.head.position.set(0, 0.565, 0.277);
+  sculpt(k, 'bird', body, { bend: j.head, neck: true, span: 0.146, endColor: neck });
   for (const s of signs)
     for (let i = 0; i < 4; i++) {
       leaf(
@@ -330,7 +320,6 @@ function bird(k: Craft, id: Exclude<AnimalId, Quadruped | 'ca_chep_hoa_rong'>, j
     for (let i = 0; i < 3; i++) ring(bronze, [0, 0.117 + i * 0.059, 0.175], 0.258 - i * 0.025, 0.017, true);
   }
   set(j.head);
-  j.head.position.set(0, 0.565, 0.277);
   ball(body, [0, 0, 0], [0.205, 0.214, 0.222]);
   for (const s of signs) {
     ball(edge, [s * 0.112, 0.037, 0.166], [0.069, 0.062, 0.039], s * 0.251);
@@ -492,20 +481,7 @@ function carp(k: Craft, j: Skeleton) {
   const { set, ball, ring, cloth, leaf, link, path, detail } = k;
   set(j.body);
   j.hips.position.y = 0.829;
-  cloth(
-    '#ff9a2b',
-    [
-      [0, 0, -0.579],
-      [0, 0, -0.312],
-      [0, 0, 0.019],
-      [0, 0, 0.335],
-      [0, 0.029, 0.452],
-    ],
-    [0.059, 0.192, 0.271, 0.221, 0.141],
-    1.266,
-    [1, 0, 0],
-    paleGold,
-  );
+  sculpt(k, 'carp', '#ff9a2b', { endColor: paleGold });
   for (const s of signs)
     for (let i = 0; i < (detail ? 6 : 4); i++)
       for (let r = 0; r < 3; r++) {

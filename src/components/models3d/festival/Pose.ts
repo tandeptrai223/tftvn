@@ -209,12 +209,24 @@ function grip(hand: T.Group, tool: T.Group, root: T.Group, pitch: number, yaw: n
 function walk(j: Skeleton, f: Frame) {
   const { walking, pace, impact, charge, rest, fall } = f;
   const arc = rad * rest[2] * walking;
+  const transfer = walking * cos(pace);
+  j.hips.position.x += 0.031 * transfer;
+  j.hips.rotation.y += 0.117 * walking * sin(pace - 0.21);
+  j.hips.rotation.z -= 0.034 * transfer;
   for (const { s, thigh, shin, foot } of j.legs) {
     const stride = s * sin(pace),
       lift = Math.max(0, s * cos(pace));
     thigh.rotation.x = -stride * arc - lift * 0.42 * walking - 0.36 * charge - 0.184 * impact - 0.59 * fall;
     shin.rotation.x = 0.741 * lift * walking + 0.667 * charge + 0.361 * impact;
-    foot.rotation.x = -(thigh.rotation.x + shin.rotation.x) * 0.87;
+    // Toe-off precedes knee lift. Recover a flatter foot on the support side.
+    foot.rotation.x =
+      -(thigh.rotation.x + shin.rotation.x) * 0.92 + walking * (0.26 * lift * lift - 0.138 * stride);
+    thigh.rotation.z = s * (0.041 + 0.048 * charge) - 0.042 * transfer;
+    foot.rotation.y = s * (0.102 - 0.061 * walking);
+    if (walking > 0) {
+      const shorten = 0.28 * (2 - cos(thigh.rotation.x) - cos(thigh.rotation.x + shin.rotation.x));
+      thigh.position.y -= shorten * (1 - lift) * walking;
+    }
   }
 }
 function people(id: PersonId, j: Skeleton, f: Frame) {
@@ -241,9 +253,26 @@ function people(id: PersonId, j: Skeleton, f: Frame) {
   const spiritWalk = id === 'ma_da' || id === 'phap_van' || id === 'hon_truong_ba';
   const sturdy = id === 'ho_phap' || id === 'than_tru_troi' || id === 'phap_loi';
   const wind = twist * rad;
+  const hem = j.hem;
+  const breeze = sin(phase - 0.81);
+  const follow = sin(pace - 0.82) * walking;
+  const drift = (spiritWalk ? 0.091 : 0.037) * breeze;
+  hem.rotation.set(
+    -0.102 * walking - 0.08 * charge + 0.106 * echo - drift * 0.61,
+    -0.24 * wind * charge + 0.149 * wind * echo - 0.164 * follow,
+    drift + 0.058 * follow,
+  );
+  // Blinking is a local eyelid movement, independent from aiming the head.
+  j.eyes.scale.y = 1 - 0.955 * smooth(cos(t * 2.13 + rest[3] * 0.141), 0.981, 0.9998);
+  j.partnerEyes.scale.y = 1 - 0.955 * smooth(cos(t * 2.13 + 0.421), 0.981, 0.9998);
+  j.eyes.position.y = 0.012 * (1 - j.eyes.scale.y);
+  j.partnerEyes.position.y = 0.012 * (1 - j.partnerEyes.scale.y);
   hips.position.y +=
     rise * impact - 0.058 * charge + (spiritWalk ? 0.14 + 0.055 * breath : 0.053 * Math.abs(sway));
   if (!spiritWalk) walk(j, f);
+  if (!spiritWalk) hips.position.y -= 0.047 * walking;
+  hips.rotation.y -= 0.156 * wind * charge - 0.079 * wind * impact;
+  hips.position.x += 0.029 * wind * charge - 0.036 * wind * impact;
   hips.position.z += 0.042 * sway + 0.13 * impact - 0.096 * charge;
   body.rotation.set(
     0.045 + 0.06 * walking + 0.028 * breath - 0.218 * charge + 0.169 * impact + 0.084 * echo,
@@ -257,7 +286,7 @@ function people(id: PersonId, j: Skeleton, f: Frame) {
   );
   tail.rotation.set(
     -0.088 + 0.052 * idle + 0.205 * walking + 0.207 * impact,
-    0.143 * sway,
+    0.147 * follow + 0.13 * wind * echo,
     0.097 * idle + 0.248 * echo,
   );
   crest.rotation.set(0.063 * idle + 0.109 * sway + 0.308 * charge - 0.224 * echo, 0, 0.038 * breath);
@@ -273,11 +302,14 @@ function people(id: PersonId, j: Skeleton, f: Frame) {
       s * (0.218 + 0.023 * idle + (sturdy ? 0.111 : 0) + 0.218 * charge + (main ? 0.021 : 0.231) * release),
     );
     elbow.rotation.x = rad * (-fore + 6 * idle - 17 * charge + (fore - 9) * release) - 0.16 * walking;
-    hand.rotation.x = 0;
+    const delayed = sin(pace - 0.59) * walking;
+    elbow.rotation.x += s * 0.122 * delayed - 0.093 * echo;
+    hand.rotation.x = 0.062 * breeze + 0.134 * delayed - 0.17 * charge + 0.113 * echo;
+    hand.rotation.z = s * (0.056 * idle + 0.071 * echo);
     ribbon.rotation.set(
       0.149 * idle + 0.47 * walking - 0.243 * charge + 0.387 * release,
       0.095 * breath,
-      s * (0.085 + 0.053 * idle + 0.23 * echo),
+      s * (0.085 + 0.074 * breeze + 0.23 * echo) + 0.102 * follow,
     );
     let tilt = main
       ? rest[4] + 4 * breath - 43 * charge + (pitch - rest[4]) * release + 8 * echo
@@ -339,7 +371,7 @@ function people(id: PersonId, j: Skeleton, f: Frame) {
       if (id === 'phap_loi') roll -= 14 * (1 - release);
       if (id === 'than_tru_troi' || id === 'ho_phap' || id === 'phap_loi') yaw -= 6 * impact;
     }
-    grip(hand, tool, j.root, tilt, yaw, roll);
+    grip(hand, tool, j.root, tilt + (0.066 * delayed) / rad, yaw, roll);
   }
   switch (id) {
     case 'ong_ba_bi':
@@ -474,10 +506,15 @@ function beasts(id: AnimalId, j: Skeleton, f: Frame) {
     const rear = bound && cast ? 0.66 * charge + 0.21 * impact : 0;
     hips.position.y += strut * 0.128 * Math.abs(sin(pace)) + 0.228 * rear;
     body.rotation.x -= rear;
+    body.rotation.z += 0.047 * walking * cos(pace);
+    body.rotation.x += walking * (bound ? 0.088 : 0.037) * sin(pace * 2 - 0.441);
+    head.rotation.x -= 0.073 * walking * sin(pace * 2 - 0.64);
+    tail.rotation.y += 0.19 * walking * sin(pace - 0.48);
     for (let i = 0; i < 2; i++) {
       const { s, shoulder, elbow, hand } = j.arms[i],
         { thigh, shin, foot } = j.legs[i];
-      const trot = s * strut * sin(pace);
+      const step = pace + (bound ? s * 0.39 : 0);
+      const trot = s * strut * sin(step);
       const knee = strut * Math.max(0, s * cos(pace));
       const hock = strut * Math.max(0, -s * cos(pace));
       shoulder.rotation.x = -trot - 0.358 * knee - 0.865 * rear - (i === 1 ? 0.401 : 0.13) * impact;
@@ -571,7 +608,13 @@ function beasts(id: AnimalId, j: Skeleton, f: Frame) {
     shoulder.rotation.z =
       s * (fold * (1 - release) + flap * (1 - impact) + 0.842 * charge - 0.396 * impact + 0.536 * echo);
     shoulder.rotation.y = s * ((flying ? 0.281 : 0.725) * (1 - release) + 0.147 * idle - 0.33 * charge);
-    elbow.rotation.z = s * ((flying ? -0.167 : -0.294) + 0.331 * cos(phase * 1.6) - 0.399 * release);
+    const wingBeat = phase * (id === 'chim_lac' ? 1.51 : 2.04);
+    elbow.rotation.z =
+      s *
+      ((flying ? -0.167 : -0.294) +
+        (flying ? 0.399 : 0.145) * sin(wingBeat - 0.9) +
+        0.277 * strut * sin(pace - 0.817) -
+        0.399 * release);
     elbow.rotation.y = s * (flying ? 0.08 : 0.346) * (1 - impact);
   }
 }
@@ -588,7 +631,7 @@ export function festivalRig(id: FestivalId, detail = false, star = 1, live?: Com
     star,
     detail,
     (kit) => {
-      const k = craft(kit);
+      const k = craft(kit, true);
       if (isAnimal(id)) animal(k, id, j);
       else villager(k, id, j);
     },
@@ -659,5 +702,5 @@ export function festivalRig(id: FestivalId, detail = false, star = 1, live?: Com
     mesh.sync(flash || !!live?.hitFlash);
   }
   pose(0, 'idle', 0);
-  return { root, pose, joints, dispose: mesh.dispose };
+  return { root, pose, joints, anchors, dispose: mesh.dispose };
 }

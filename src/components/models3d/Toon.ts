@@ -21,10 +21,11 @@ export function dress(
   draw: (kit: ReturnType<typeof tools>) => void,
   body: 'legacy' | 'articulated' = 'legacy',
 ) {
+  const festival = key.startsWith('festival/');
   const id = key + (detail ? '-close' : '-board');
   let data = cache.get(id);
   if (!data) {
-    const kit = tools(joints, detail, key === 'son_tinh');
+    const kit = tools(joints, detail, key === 'son_tinh', festival);
     draw(kit);
     data = { ...kit.finish(), anchors: joints.map((j) => j.position.clone()) };
     if (body === 'legacy') {
@@ -37,7 +38,7 @@ export function dress(
   }
   const palette = Array.from({ length: Math.max(24, joints.length) }, () => new T.Matrix4());
   const mat = new T.ShaderMaterial({
-    defines: body === 'legacy' ? { TANVIEN: 1 } : {},
+    defines: body === 'legacy' ? { TANVIEN: 1 } : festival ? { FESTIVAL: 1 } : {},
     side: T.DoubleSide,
     uniforms: {
       bones: { value: palette },
@@ -48,6 +49,9 @@ export function dress(
     vertexShader: `attribute vec3 color;
  attribute float joint;
  uniform mat4 bones[${palette.length}];
+ #ifdef FESTIVAL
+ attribute vec4 stitch;
+ #endif
  #ifdef TANVIEN
  attribute vec4 secondary;
  attribute vec2 blend;
@@ -65,6 +69,16 @@ export function dress(
    mat4 other=bones[int(secondary.w)];
    bindPos=mix(bindPos,other*vec4(secondary.xyz,1.),blend.x);
    bindNorm=mix(bindNorm,mat3(other)*normal,blend.x);
+ }
+ #endif
+ #ifdef FESTIVAL
+ // xyz is the child pivot in parent space. Half-range keeps weight 1
+ // distinct from the index of the next joint.
+ if(stitch.w>0.){
+   mat4 child=bones[int(stitch.w)];
+   float weight=2.*fract(stitch.w);
+   bindPos=mix(bindPos,child*vec4(position-stitch.xyz,1.),weight);
+   bindNorm=mix(bindNorm,mat3(child)*normal,weight);
  }
  #endif
  vec4 v=modelViewMatrix*bindPos;
@@ -93,6 +107,16 @@ export function dress(
  vec3 outc=c*shadow+metal*(vec3(1.,.88,.49)*glint*.8+c*.074*sin(18.*N.y))+vec3(.084,.07,.13)*glint*(1.-v) +vec3(.96,.69,.32)*smoothstep(.93,.98,d)*.17*v;
  outc+=edge*(vec3(.79,.64,.45)*max(0.,N.y+.22)+vec3(.31,.6,.95)*max(.0,N.x)*.43)*(.23+v);
  outc*=1.-.46*smoothstep(.66,.97,edge);
+ #ifdef FESTIVAL
+ // Warm key, turquoise edge light and a narrower glint on brass trim.
+ float wrap=smoothstep(-.74,.94,d);
+ vec3 fill=mix(vec3(.26,.19,.31),vec3(1.18,1.12,1.07),wrap);
+ float gloss=pow(max(0.,dot(N,normalize(vec3(-.32,.49,1.)))),24.);
+ float rim=pow(1.-abs(N.z),2.8)*smoothstep(-.56,.61,N.y+.62*N.x);
+ outc=c*fill + gloss*(.063+.55*metal)*vec3(1.,.77,.55)
+      + rim*mix(vec3(.25,.41,.52),vec3(.87,.62,.31),metal)*(.41+v)
+      + metal*vec3(.6,.38,.14)*smoothstep(.83,.99,N.y);
+ #endif
  #ifdef TANVIEN
  if(surface.z<0.){
    float wrap=smoothstep(-.78,.92,d);
@@ -135,12 +159,13 @@ export function dress(
     },
   };
 }
-function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
+function tools(joints: T.Object3D[], detail: boolean, engraved: boolean, festival: boolean) {
   const pos: number[] = [],
     norm: number[] = [],
     clr: number[] = [],
     idx: number[] = [],
     medal: number[] = [],
+    seam: number[] = [],
     ji: number[] = [];
   let target = 0;
   const set = (j: T.Object3D) => {
@@ -148,6 +173,11 @@ function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
     if (target < 0 || target >= joints.length) throw Error('joint');
   };
   const steps = detail ? 16 : engraved ? 8 : 7;
+  function stitch(g: T.BufferGeometry, child: T.Object3D, weights: Float32Array) {
+    const index = joints.indexOf(child);
+    if (index < 1 || child.parent !== joints[target]) throw Error('Expected a child joint');
+    g.userData.stitch = { child, index, weights };
+  }
   function add(g: T.BufferGeometry, c: string, p: V = [0, 0, 0], r: V = [0, 0, 0]) {
     if (r[0] || r[1] || r[2]) g.rotateX(r[0]).rotateY(r[1]).rotateZ(r[2]);
     const a = g.attributes.position,
@@ -161,6 +191,13 @@ function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
       if (dye) clr.push(dye.getX(i), dye.getY(i), dye.getZ(i));
       else clr.push(col.r, col.g, col.b);
       ji.push(target);
+      if (festival) {
+        const skin = g.userData.stitch;
+        if (skin && skin.weights[i] > 0) {
+          const pivot = skin.child.position;
+          seam.push(pivot.x, pivot.y, pivot.z, skin.index + skin.weights[i] * .5);
+        } else seam.push(0, 0, 0, 0);
+      }
       if (engraved)
         medal.push(
           c === '#b37a39' ? 1 : 0,
@@ -226,6 +263,7 @@ function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
       ['color', clr, 3],
       ['joint', ji, 1],
       ['medal', medal, 3],
+      ['stitch', seam, 4],
     ] as const)
       if (a.length)
         geo.setAttribute(
@@ -237,6 +275,7 @@ function tools(joints: T.Object3D[], detail: boolean, engraved: boolean) {
   }
   return {
     set,
+    stitch,
     add,
     ball,
     point,

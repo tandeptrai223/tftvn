@@ -1,3 +1,4 @@
+import { sculpt } from './Sculpt';
 import * as T from 'three';
 import type { V } from '../Toon';
 import { type Craft, brass, coral, cream, gilt, ink, lacquer, lagoon, silk, signs, tau } from './Craft';
@@ -51,8 +52,8 @@ const armored = new Set<PersonId>(['phap_loi', 'ho_phap']);
 const elders = new Set<PersonId>(['ong_ba_bi', 'ong_but', 'hon_truong_ba', 'ong_to_ba_nguyet']);
 const boys = new Set<PersonId>(['so_dua', 'chu_teu', 'chang_ngoc_may_man', 'thang_bom', 'chu_cuoi']);
 
-function face(k: Craft, id: PersonId, second = false) {
-  const { ball, path, band, link, eyes, cloth, leaf, detail } = k;
+function face(k: Craft, id: PersonId, j: Skeleton, second = false) {
+  const { ball, path, band, link, cloth, leaf, detail } = k;
   const [, sash, hair, skin] = wardrobe[id];
   const lady = ladies.has(id) || second;
   const old = elders.has(id);
@@ -60,24 +61,49 @@ function face(k: Craft, id: PersonId, second = false) {
   const stern = armored.has(id) || ['diem_vuong', 'than_tru_troi', 'ma_da'].includes(id);
   const jovial = ['chu_teu', 'thang_bom', 'than_tai', 'so_dua', 'ong_but'].includes(id) || second;
   const w = lady ? 0.277 : young ? 0.311 : id === 'than_tai' ? 0.335 : 0.294;
-  // A tapered cheek and hair cap with asymmetric, swept locks.
-  cloth(
-    skin,
-    [
-      [0, -0.236, 0.03],
-      [0, -0.19, 0.05],
-      [0, -0.083, 0.022],
-      [0, 0.018, 0],
-      [0, 0.17, -0.014],
-      [0, 0.23, -0.025],
-    ],
-    [0.068, w * 0.67, w * 0.96, w, w * 0.91, 0.137],
-    0.89,
-  );
+  const shape = lady ? 'faceSilk' : old ? 'faceSage' : stern ? 'faceIron' : 'faceSun';
+  const vertical = id === 'diem_vuong' ? 1.08 : id === 'chu_teu' ? 0.94 : id === 'ma_da' ? 1.045 : 1;
+  sculpt(k, shape, skin, { scale: [w / 0.294, vertical, 1] });
   ball(hair, [0, 0.117, -0.075], [w * 1.047, 0.213, 0.26]);
   ball(hair, [0, 0.027, -0.125], [w * 0.96, 0.227, 0.175]);
+  if (
+    !['chu_teu', 'ong_ba_bi', 'chang_ngoc_may_man', 'than_tai', 'diem_vuong', 'ho_phap', 'phap_loi'].includes(
+      id,
+    )
+  ) {
+    // Side part and temple locks sit above the sculpted forehead.
+    const part = id === 'chuc_nu' ? 0.107 : id === 'phap_van' ? -0.093 : id === 'ma_da' ? 0.022 : -0.032;
+    ball(hair, [0, 0.201, -0.026], [w * 1.023, 0.157, 0.264]);
+    for (const side of signs) {
+      cloth(
+        hair,
+        [
+          [part, 0.305, 0.083],
+          [part + side * 0.055, 0.239, 0.191],
+          [side * 0.149, 0.172, 0.201],
+          [side * w * 0.856, 0.128, 0.142],
+          [side * w * 0.94, 0.018, 0.096],
+        ],
+        [0.056, 0.083, 0.068, 0.049, 0.017],
+        0.651,
+        [0, 1, 0.24],
+        lady ? '#3d3041' : hair,
+      );
+      if (detail)
+        for (let i = 0; i < 3; i++) {
+          const highlight = old ? '#ede5d2' : lady ? '#443354' : '#463235';
+          path(
+            highlight,
+            0.004,
+            [part + side * 0.019, 0.306 - i * 0.023, 0.159 + i * 0.023],
+            [side * 0.131, 0.241 - i * 0.023, 0.214 + i * 0.009],
+            [side * w * 0.852, 0.176 - i * 0.026, 0.157],
+          );
+        }
+    }
+  }
   if (id === 'chu_teu') {
-    ball(skin, [0, 0.106, 0.025], [w * 0.989, 0.207, 0.241]);
+    ball(skin, [0, 0.106, 0.025], [w * 0.989, 0.207, 0.213]);
     ball(hair, [0.061, 0.307, 0.068], [0.111, 0.08, 0.105], -0.26);
     band(coral, 0.301, 0.075, 0.082, 0.037, 1, 0.061, 0.068);
   } else if (id === 'thang_bom' || id === 'than_tru_troi') {
@@ -139,20 +165,64 @@ function face(k: Craft, id: PersonId, second = false) {
         0.72,
       );
     }
-    if (young || jovial || lady)
-      ball(id === 'ma_da' ? '#4d95ab' : '#f5846c', [s * w * 0.57, -0.071, 0.222], [0.045, 0.02, 0.016]);
-    if (old && detail) link(brass, [s * 0.158, -0.027, 0.248], [s * 0.2, -0.05, 0.211], 0.005, 0.003);
+    if (old && detail) link(brass, [s * 0.157, -0.028, 0.217], [s * 0.202, -0.051, 0.182], 0.004, 0.001);
   }
-  eyes(
-    [0, 0.014, 0.246],
-    w * 0.365,
-    young ? 1.17 : old ? 0.91 : 1,
-    hair,
-    jovial,
-    stern,
-    id === 'ma_da' ? jade : irisColor(id),
-  );
-  ball(skin, [0, -0.045, 0.264], [0.029, 0.035, 0.025]);
+  // The iris follows the curved eye plane. Keep brows separate during blinks.
+  const spacing = w * (id === 'chu_teu' ? 0.405 : lady ? 0.382 : 0.364);
+  const size = young ? 1.12 : old ? 0.881 : id === 'co_tien_oc' ? 1.084 : 1;
+  const tilt =
+    id === 'ma_da' ? 0.32 : stern ? 0.237 : id === 'chuc_nu' ? 0.178 : id === 'co_tien_oc' ? -0.115 : 0.042;
+  const hue =
+    id === 'ma_da'
+      ? jade
+      : id === 'chuc_nu'
+        ? '#8d4265'
+        : id === 'phap_van'
+          ? '#235387'
+          : id === 'co_tien_oc'
+            ? '#117572'
+            : irisColor(id);
+  const brow = old ? '#7a615a' : hair;
+  const smiling = id === 'ong_but' || id === 'chu_teu' || second;
+  for (const side of signs) {
+    const x = spacing * side;
+    const raise = stern ? 0.032 : lady ? 0.012 : 0.002;
+    cloth(
+      brow,
+      [
+        [x - side * 0.068, 0.084 - raise, 0.252],
+        [x, 0.098, 0.232],
+        [x + side * 0.047, 0.099 + raise * 0.42, 0.199],
+        [x + side * 0.105, 0.074 + raise, 0.149],
+      ],
+      [0.005, lady ? 0.011 : 0.019, stern ? 0.025 : 0.012, 0.002],
+      0.64,
+      [0, 1, 0],
+    );
+    k.set(second ? j.partnerEyes : j.eyes);
+    if (smiling) {
+      path(ink, 0.011, [x - side * 0.047, 0.002, 0.252], [x, 0.029, 0.247], [x + side * 0.052, 0.007, 0.222]);
+    } else {
+      const h = (stern ? 0.036 : lady ? 0.049 : 0.045) * size;
+      ball(ink, [x, 0.016, 0.228], [0.066 * size, h + 0.012, 0.033], side * tilt);
+      ball(silk, [x, 0.011, 0.239], [0.061 * size, h, 0.028], side * tilt);
+      ball(hue, [x - side * 0.006, 0.012, 0.257], [0.037 * size, h * 0.965, 0.021], side * tilt);
+      ball(ink, [x - side * 0.007, 0.017, 0.268], [0.025 * size, h * 0.748, 0.015]);
+      ball(silk, [x - 0.014, 0.032, 0.282], [0.011, 0.012, 0.008]);
+      if (detail) ball(cream, [x + 0.011, -0.006, 0.281], [0.005, 0.004, 0.003]);
+      if (lady || stern)
+        leaf(
+          ink,
+          [x + side * 0.035, 0.038, 0.252],
+          [x + side * 0.093, 0.062 + tilt * 0.038, 0.202],
+          0.012,
+          ink,
+          0.006,
+          [0, 1, 0],
+        );
+    }
+    k.set(second ? j.otherHead : j.head);
+  }
   if (jovial || id === 'chang_ngoc_may_man') {
     ball('#6b1b25', [0, -0.118, 0.249], [0.093, 0.06, 0.022]);
     ball('#ff7a6b', [0, -0.139, 0.259], [0.051, 0.026, 0.015]);
@@ -160,24 +230,27 @@ function face(k: Craft, id: PersonId, second = false) {
   } else
     path(
       '#993539',
-      0.011,
-      [-0.068, -0.104, 0.239],
-      [0, stern ? -0.098 : -0.128, 0.255],
-      [0.065, -0.104, 0.24],
+      lady ? 0.007 : 0.009,
+      [-0.062, -0.105, 0.258],
+      [0, stern ? -0.102 : -0.121, 0.274],
+      [0.062, -0.104, 0.258],
     );
+  if (lady && !second) ball(id === 'ma_da' ? '#407286' : '#d65458', [0, -0.125, 0.256], [0.04, 0.012, 0.011]);
   if ((old && !second) || (stern && !lady) || id === 'than_tai') {
     const length = id === 'ong_but' ? 0.682 : id === 'diem_vuong' ? 0.523 : old ? 0.422 : 0.29;
     for (let i = -2; i <= 2; i++) {
       const x = i * 0.071;
+      const end = length * (1 - 0.117 * Math.abs(i));
       cloth(
         hair,
         [
           [x, -0.134, 0.177],
           [x * 0.93, -0.235, 0.218],
-          [x * 0.76, -length * 0.78 - 0.11, 0.278],
-          [x * 0.45 - 0.048, -length - 0.1 + 0.038 * Math.abs(i), 0.287],
+          [x * 0.917, -end * 0.53 - 0.118, 0.267],
+          [x * 0.841 - 0.018, -end * 0.821 - 0.107, 0.298],
+          [x * 0.547 - 0.061, -end - 0.112, 0.281 + 0.037 * Math.sin(i)],
         ],
-        [0.066, 0.081, 0.047, 0.004],
+        [0.063, 0.079, 0.061, 0.028, 0.001],
         0.63,
         [1, 0, 0],
         old ? '#fff8da' : '#583128',
@@ -214,10 +287,61 @@ function headgear(k: Craft, id: PersonId, j: Skeleton) {
     id === 'ong_to_ba_nguyet' ||
     id === 'chu_cuoi'
   ) {
-    ball(hair, [0, 0.306, -0.079], [0.148, 0.143, 0.146]);
+    if (id === 'chuc_nu') {
+      for (const s of signs) {
+        ball(hair, [s * 0.193, 0.237, -0.113], [0.141, 0.152, 0.156]);
+        ring(sash, [s * 0.192, 0.247, -0.034], 0.113, 0.015);
+        blossom([s * 0.204, 0.276, 0.062], 0.054, rose);
+      }
+    } else if (id === 'phap_van') {
+      for (let i = -3; i <= 3; i++) {
+        const a = i * 0.37;
+        leaf(
+          silver,
+          [0.16 * Math.sin(a), 0.205, 0.014],
+          [0.405 * Math.sin(a), 0.225 + 0.302 * Math.cos(a), -0.102],
+          0.085,
+          gilt,
+          0.019,
+          [Math.cos(a), -Math.sin(a), 0],
+        );
+      }
+      ball(hair, [0, 0.312, -0.117], [0.147, 0.157, 0.139]);
+    } else if (id === 'ma_da') {
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.077;
+        cloth(
+          hair,
+          [
+            [x, 0.22, 0.107],
+            [x * 0.941, 0.153, 0.219],
+            [x * 0.83 - 0.062, 0.079 - 0.041 * Math.cos(i * 2), 0.267],
+          ],
+          [0.035, 0.068, 0.001],
+          0.45,
+          [1, 0, 0],
+          '#19405a',
+        );
+      }
+    } else ball(hair, [0, 0.306, -0.079], [0.148, 0.143, 0.146]);
     band(sash, 0.262, 0.159, 0.119, 0.04, 1, 0, -0.061);
     link(gilt, [-0.231, 0.27, -0.042], [0.245, 0.344, -0.07], 0.011);
     if (ladies.has(id)) {
+      if (id === 'co_tien_oc') {
+        for (let i = -2; i <= 2; i++) {
+          const a = i * 0.49;
+          leaf(
+            '#ffc4ae',
+            [0.027 * i, 0.264, 0.061],
+            [0.26 * Math.sin(a), 0.282 + 0.211 * Math.cos(a), 0.037],
+            0.074,
+            cream,
+            0.012,
+            [Math.cos(a), -Math.sin(a), 0],
+          );
+        }
+        jewel([0, 0.282, 0.109], 0.062, jade);
+      }
       if (id !== 'ma_da') {
         blossom([0.222, 0.26, 0.065], 0.074, id === 'phap_van' ? silver : rose);
         tassel([0.247, 0.266, 0.07], 0.24, sash);
@@ -385,25 +509,10 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
   const trouser = peasant || puppet ? '#126863' : coat;
   const wide = belly ? 0.3 : lady ? 0.18 : 0.227;
   set(j.body);
-  cloth(
-    shirt,
-    [
-      [0, -0.11, 0],
-      [0, 0.014, 0],
-      [0, 0.215, 0.011],
-      [0, 0.37, 0],
-      [0, 0.461, 0],
-      [0, 0.51, 0],
-    ],
-    [0.178 * w, wide * w * 0.86, wide * w, 0.249 * w, 0.216 * w, 0.12],
-    0.83,
-  );
-  if (belly) ball(shirt, [0, 0.153, 0.027], [0.29 * w, 0.256, 0.25]);
+  sculpt(k, giant ? 'titan' : belly ? 'belly' : lady ? 'jacket' : 'coat', shirt, {
+    scale: [giant ? 1.145 : w, 1, 1],
+  });
   if (giant) {
-    for (const s of signs) {
-      ball(skin, [s * 0.134, 0.343, 0.121], [0.172, 0.132, 0.116]);
-      for (let i = 0; i < 2; i++) ball(skin, [s * 0.072, 0.189 - i * 0.106, 0.176], [0.091, 0.082, 0.044]);
-    }
     path(brass, 0.029, [-0.25, 0.46, 0.12], [-0.02, 0.252, 0.259], [0.248, 0.46, 0.137]);
     jewel([0, 0.258, 0.274], 0.077, jade);
   } else if (puppet) {
@@ -425,43 +534,89 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
     ball(bark, [0, 0.084, 0.283], [0.019, 0.015, 0.012]);
   } else {
     for (const s of signs) {
-      const deep = belly ? 0.266 : lady ? 0.16 : 0.213;
-      path(
+      // A flattened, continuous lapel follows the chest all the way into the belt.
+      const depth = belly ? 0.302 : lady ? 0.161 : 0.222;
+      const over = s > 0 ? 0.018 : 0;
+      const guide: V[] = [
+        [s * 0.081, 0.528, 0.048],
+        [s * 0.128, 0.456, 0.115],
+        [s * 0.119, 0.375, depth * 0.883 + over],
+        [s * 0.042, 0.281, depth + over],
+        [-s * 0.071, 0.177, depth * 0.985 + over],
+        [-s * wide * w * 0.71, 0.051, depth * 0.61 + over],
+        [-s * wide * w * 0.76, 0.019, depth * 0.51],
+      ];
+      cloth(
         s < 0 ? trim : sash,
-        s < 0 ? 0.04 : 0.057,
-        [s * 0.104, 0.49, 0.074],
-        [s * 0.13, 0.394, deep * 0.81],
-        [s * 0.034, 0.277, deep],
-        [-s * 0.189, 0.079, deep * 0.79],
+        guide,
+        [0.023, 0.041, 0.044, 0.042, 0.044, 0.041, 0.013],
+        0.35,
+        [1, 0, 0],
+        trim,
       );
-      if (!peasant)
-        path(
-          trim,
-          0.013,
-          [s * 0.148, 0.481, 0.065],
-          [s * 0.175, 0.377, deep * 0.72],
-          [s * 0.07, 0.265, deep],
-          [-s * 0.146, 0.07, deep * 0.92],
-        );
+      if (detail && !peasant) {
+        const braid: V[] = guide.map(([x, y, z]) => [x + s * 0.029, y, z + 0.008]);
+        path(trim, 0.006, ...braid);
+      }
     }
   }
   const bottom = wide * w * 0.95;
-  cloth(
-    coat,
-    [
-      [0, 0.088, 0],
-      [0, 0.004, 0],
-      [0, -length * 0.68, -0.018],
-      [0, -length, -0.021],
-    ],
-    [bottom * 0.84, bottom, bottom + 0.084, bottom + 0.121],
-    0.79,
-    [1, 0, 0],
-    sash,
-  );
+  set(j.hem);
+  sculpt(k, 'gown', coat, { scale: [bottom + 0.121, length, bottom + 0.121] });
+  band(trim, -length + 0.018, bottom + 0.114, bottom + 0.128, 0.041, 0.796, 0, -0.022);
+  if (lady || elders.has(id)) {
+    const motif = id === 'chuc_nu' ? rose : id === 'ma_da' ? jade : cream;
+    for (const s of signs) {
+      const a = s * (bottom + 0.121);
+      cloth(
+        sash,
+        [
+          [s * 0.023, 0.018, bottom * 0.854],
+          [a * 0.208, -length * 0.3, bottom * 0.883 + 0.024],
+          [a * 0.372, -length * 0.64, (bottom + 0.097) * 0.724],
+          [a * 0.535, -length * 0.968, (bottom + 0.122) * 0.682],
+        ],
+        [0.019, 0.021, 0.015, 0.009],
+        0.46,
+        [1, 0, 0],
+        trim,
+      );
+      if (detail) {
+        for (let r = 0; r < 3; r++) {
+          const y = -length * (0.6 + r * 0.111);
+          const angle = 0.62 + 0.24 * r;
+          const radius = bottom + 0.08 + 0.018 * r;
+          const x = s * radius * Math.sin(angle),
+            z = radius * 0.788 * Math.cos(angle) - 0.014;
+          leaf(motif, [x, y, z], [x + s * 0.049, y + 0.061, z - 0.025], 0.022, trim, 0.012, [1, 0, -s]);
+        }
+      }
+    }
+  }
+  if (detail && !peasant && !armor) {
+    for (const s of signs) {
+      const x = s * (bottom + 0.12);
+      for (let i = 0; i < 3; i++) {
+        const a = 0.27 + i * 0.327;
+        leaf(
+          i === 1 ? sash : trim,
+          [x * Math.sin(a), -length + 0.033, Math.cos(a) * (bottom + 0.12) * 0.79 - 0.018],
+          [
+            x * 0.81 * Math.sin(a),
+            -length * (i === 1 ? 0.49 : 0.73),
+            Math.cos(a) * (bottom + 0.12) * 0.686 - 0.01,
+          ],
+          0.022,
+          trim,
+          0.011,
+          [Math.cos(a), 0, -s * Math.sin(a)],
+        );
+      }
+    }
+  }
+  set(j.body);
   band(sash, 0.013, bottom + 0.008, bottom + 0.031, 0.111, 0.94);
   band(trim, -0.041, bottom + 0.035, bottom + 0.043, 0.021, 0.94);
-  band(trim, -length + 0.018, bottom + 0.114, bottom + 0.128, 0.041, 0.796, 0, -0.022);
   if (!peasant) jewel([0, 0.003, bottom * 0.93], 0.068, armor ? sash : lagoon);
   else {
     ball(sash, [-0.099, 0.017, 0.201], [0.071, 0.061, 0.045]);
@@ -505,8 +660,12 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
     const thick = giant || armor ? 0.123 : 0.089;
     shoulder.position.x = s * 0.28 * w;
     set(shoulder);
-    ball(giant ? skin : coat, [0, -0.036, 0], [thick * 1.26, thick * 1.26, thick * 1.27]);
-    link(giant ? skin : coat, [0, -0.02, 0], [0, -0.287, 0], thick, broad ? 0.112 : thick * 0.86);
+    const armWidth = broad ? 1 : thick / 0.098;
+    sculpt(k, broad ? 'sleeve' : 'arm', giant ? skin : coat, {
+      scale: [armWidth, 1, armWidth],
+      bend: elbow,
+      endColor: broad ? coat : skin,
+    });
     if (armor) {
       for (let i = 0; i < 3; i++) {
         band(
@@ -523,8 +682,7 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
       leaf(brass, [s * 0.092, 0.076, 0], [s * 0.296, 0.268, -0.093], 0.081, trim);
     }
     set(elbow);
-    ball(broad ? coat : skin, [0, 0, 0], [thick, thick, thick]);
-    link(broad ? coat : skin, [0, 0, 0], [0, -0.249, 0], thick, broad ? 0.144 : 0.067);
+    if (!broad && !giant) band(coat, 0.024, thick * 1.143, thick * 1.118, 0.094);
     if (armor || giant) {
       link(brass, [0, -0.066, 0], [0, -0.206, 0], 0.112, 0.083);
       band(trim, -0.061, 0.116, 0.119, 0.045);
@@ -532,10 +690,7 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
     band(trim, -0.204, broad ? 0.148 : 0.084, broad ? 0.149 : 0.08, 0.043);
     if (broad) band(sash, -0.18, 0.139, 0.143, 0.047);
     set(hand);
-    ball(skin, [0, -0.015, 0], [0.079, 0.087, 0.08]);
-    ball(skin, [-s * 0.054, 0.011, 0.04], [0.039, 0.052, 0.047]);
-    if (detail)
-      for (let f = 0; f < 3; f++) ball(skin, [0.011 * s, -0.058 + f * 0.034, 0.062], [0.056, 0.019, 0.031]);
+    sculpt(k, 'grasp', skin, { mirror: s < 0 });
     if (lady || giant || id === 'ong_but' || id === 'hon_truong_ba') {
       set(ribbon);
       cloth(
@@ -560,10 +715,9 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
   for (const { s, thigh, shin, foot } of j.legs) {
     thigh.position.x = s * (giant ? 0.177 : 0.14);
     set(thigh);
-    link(trouser, [0, 0.021, 0], [0, -0.302, 0], 0.126, 0.106);
+    sculpt(k, 'leg', trouser, { scale: [1, 1.06, 1], bend: shin, endColor: peasant ? skin : trouser });
     set(shin);
-    ball(trouser, [0, 0, 0], [0.103, 0.104, 0.112]);
-    link(peasant ? skin : trouser, [0, 0, 0], [0, -0.274, 0], 0.09, 0.075);
+    if (peasant) band(trouser, -0.012, 0.116, 0.117, 0.117, 1.055);
     band(peasant ? trouser : trim, -0.07, 0.107, 0.109, 0.043);
     set(foot);
     ball(peasant ? skin : ink, [0, -0.012, 0.055], [0.108, 0.081, 0.151]);
@@ -574,10 +728,9 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
   }
   set(j.head);
   if (id === 'coc_kien_troi') {
-    ball(skin, [0, 0.024, 0], [0.384, 0.28, 0.296]);
+    sculpt(k, 'toad', skin);
     ball(wheat, [0, -0.1, 0.105], [0.382, 0.177, 0.267]);
     for (const s of signs) {
-      ball(skin, [s * 0.178, 0.177, 0.145], [0.139, 0.158, 0.135]);
       for (let i = 0; i < 4; i++)
         ball(brass, [s * (0.28 + 0.018 * i), 0.14 - i * 0.065, 0.16], [0.036, 0.035, 0.047]);
     }
@@ -586,7 +739,7 @@ function costume(k: Craft, id: PersonId, j: Skeleton) {
     band(brass, 0.29, 0.105, 0.122, 0.064);
     point(coral, [0, 0.361, 0], [0.066, 0.09, 0.062]);
   } else {
-    face(k, id);
+    face(k, id, j);
     headgear(k, id, j);
   }
 }
@@ -900,7 +1053,7 @@ function pair(k: Craft, j: Skeleton) {
   // A leaf-wrapped square and a rice cake have independent pivots and steps.
   set(j.body);
   j.body.position.set(-0.31, 0.066, 0);
-  box('#448438', [0, 0, 0], [0.654, 0.657, 0.5]);
+  sculpt(k, 'cake', '#448438');
   for (const s of signs) {
     box('#275727', [s * 0.288, 0, 0], [0.064, 0.655, 0.517]);
     box('#518b2e', [0, s * 0.291, 0], [0.601, 0.054, 0.521]);
@@ -932,7 +1085,7 @@ function pair(k: Craft, j: Skeleton) {
 function bamboo(k: Craft, j: Skeleton) {
   const { set, link, ring, band, eyes, path, leaf, tassel, ball } = k;
   const segment = (y: number, length: number, r: number) => {
-    band('#548627', y, r * 0.94, r, length, 0.97);
+    sculpt(k, 'reed', '#548627', { scale: [r, length, r * 0.97], offset: [0, y, 0] });
     band('#a5c62c', y + length * 0.39, r * 1.12, r * 1.04, length * 0.16);
     band('#dfb23d', y + length * 0.26, r * 1.024, r * 1.039, 0.023);
     link('#dced78', [-0.39 * r, y - 0.08, r * 0.91], [-0.39 * r, y + 0.062, r * 0.91], 0.013);
@@ -1014,7 +1167,7 @@ export function villager(k: Craft, id: PersonId, j: Skeleton) {
       ball(ink, [s * 0.161, -0.517, 0.087], [0.093, 0.084, 0.115]);
     }
     set(j.otherHead);
-    face(k, id, true);
+    face(k, id, j, true);
     ball(silk, [0.054, 0.278, -0.048], [0.158, 0.139, 0.148]);
     blossom([0.209, 0.225, 0.139], 0.079, coral);
     set(j.charm);

@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { X } from 'lucide-react';
-import { HERO_LIST, HERO_MAP, type HeroId } from '../data/heroes';
+import { HERO_LIST, HERO_MAP, isFestivalHero, type HeroId } from '../data/heroes';
 import { HeroModel3D, starSize } from './models3d/HeroModel3D';
 import type { AnimState } from './models3d/types';
 
@@ -29,6 +29,9 @@ const SHOWCASE_HEROES: HeroId[] = [
   'thuy_tinh',
   ...HERO_LIST.map((h) => h.id).filter((id) => !['son_tinh', 'thuy_tinh'].includes(id)),
 ];
+if (new URLSearchParams(location.search).has('hoi-lang')) {
+  SHOWCASE_HEROES.sort((a, b) => Number(isFestivalHero(b)) - Number(isFestivalHero(a)));
+}
 const ANIM_OPTIONS: Array<{ id: AnimState; label: string }> = [
   { id: 'idle', label: 'Đứng thở' },
   { id: 'walk', label: 'Di chuyển' },
@@ -59,8 +62,11 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
     ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh'].includes(id) || id.startsWith('mau_');
   const near = detail && anim !== 'cast';
   const scale = regalia[heroId]?.[7];
+  const festival = isFestivalHero(heroId);
   const focus =
-    (heroId === 'thanh_giong'
+    (festival ? (heroId === 'so_dua' || heroId === 'banh_chung_banh_giay' ? .79 :
+      ['ca_chep_hoa_rong','nghe_da','trau_vang_ho_tay'].includes(heroId) ? 1.02 : 1.33)
+      : heroId === 'thanh_giong'
       ? 1.59
       : scale
         ? 1.707 * scale
@@ -143,7 +149,7 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
                     ? [-3.98, 2.45, 3.59]
                     : [1.31, 2.01, finale ? 7.61 : def.cost === 3 ? 5.47 : 6.46]
                   : near
-                    ? [0.19, focus + 0.065, (scale ? 1.26 * scale : 2.52) * starSize[star]]
+                    ? [0.19, focus + 0.065, (festival ? 1.99 : scale ? 1.26 * scale : 2.52) * starSize[star]]
                     : portrait
                       ? [-0.398, 1.682, 1.44]
                       : son
