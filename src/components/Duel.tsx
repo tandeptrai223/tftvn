@@ -21,6 +21,7 @@ export function Duel() {
     [code, edit] = useState(''),
     [error, notice] = useState(''),
     [busy, setBusy] = useState(false);
+  const [seconds, countDown] = useState(0);
   const [uid, select] = useState<string | null>(null),
     [pet] = useState(savedPet);
   const seat = useRef<Seat | null>(null),
@@ -65,8 +66,22 @@ export function Duel() {
           select(null);
           notice('');
         }
+        // The animation hooks and weapon sockets follow long-lived unit objects.
+        // Refresh their data in place, including removal of expired optional effects.
+        if (view.battle && prev?.battle && view.round === prev.round) {
+          const units = new Map(prev.battle.units.map((u) => [u.uid, u]));
+          view.battle.units = view.battle.units.map((unit) => {
+            const current = units.get(unit.uid);
+            if (!current || unit.heroId !== current.heroId) return unit;
+            for (const field of Object.keys(current))
+              if (!(field in unit)) Reflect.deleteProperty(current, field);
+            return Object.assign(current, unit);
+          });
+        }
+        countDown(Math.max(0, Math.ceil((view.until - Date.now()) / 1000)));
         snapshot.current = view;
-        if (!sync || view.phase === 'combat' || JSON.stringify(prev) !== JSON.stringify(view)) show(view);
+        if (!sync || view.phase === 'combat' || view.phase === 'prep' || view.phase !== prev?.phase)
+          show(view);
       } catch {
         offline(true);
       } finally {
@@ -171,7 +186,7 @@ export function Duel() {
           </b>
         ))}
         <em>
-          {status} {prep && Math.max(0, Math.ceil((v.until - Date.now()) / 1000))}
+          {status} {prep && seconds}
         </em>
       </header>
       <div className="duelBoard">

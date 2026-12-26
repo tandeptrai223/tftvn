@@ -43,8 +43,9 @@ export function castPhase(id: string, elapsed: number) {
 }
 export function signaturePhase(id: string, elapsed: number, duration: number) {
   const at = contact(id);
+  const start = isFestivalHero(id) ? festivalTiming[id].release/at : 0.64;
   return elapsed < at
-    ? (0.34 * (elapsed / at - 0.64)) / 0.36
+    ? (0.34 * (elapsed / at - start)) / (1-start)
     : 0.34 + (0.66 * (elapsed - at)) / (duration - at);
 }
 

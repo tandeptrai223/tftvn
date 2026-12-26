@@ -30,6 +30,7 @@ with sync_playwright() as p:
         a.get_by_text('Đã bán',exact=True).wait_for()
         assert code in a.locator('header').inner_text()
         a.locator('.unit-hud').first.wait_for(state='attached')
+        assert a.locator('.court-rim').bounding_box()['y']+a.locator('.court-rim').bounding_box()['height'] <= a.locator('footer').bounding_box()['y']
         a.screenshot(path=out/'duel-prep.jpg',quality=86)
         for page in [a,b]:
             page.get_by_text('Sẵn sàng').click()

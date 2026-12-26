@@ -92,7 +92,7 @@ function play(r: Room, p: Player, c: Extract<DuelCommand, { seq: number }>) {
       p.gold -= h.cost;
       r.pool[id]--;
       slot.bought = true;
-      p.shop = replaceCappedOffers(p.shop, p.level, r.pool, p.roster);
+      for (const seat of r.seats) seat.shop = replaceCappedOffers(seat.shop, seat.level, r.pool, seat.roster);
       break;
     }
     case 'sell': {

@@ -50,7 +50,12 @@ try {
     for (let i = 0; i < 80; i++)
       assert(rollShop(level, pool, roster).every((s) => s.heroId !== a && s.heroId !== b));
   assert(rollShop(1, { [a]: 3 }, roster).every((s) => s.bought && s.heroId === null));
-  assert(rollShop(1, { [a]: 3 }, []).every((s) => s.heroId === a));
+  assert(rollShop(1, { [a]: 5 }, []).every((s) => s.heroId === a));
+  const short = rollShop(1, { [a]: 3 }, []);
+  assert.deepEqual(short.map(s=>s.heroId), [a, a, a, null, null]);
+  assert.deepEqual(short.map(s=>s.bought), [false, false, false, true, true]);
+  const low = replaceCappedOffers([{heroId:a,bought:false},{heroId:a,bought:false}],1,{[a]:1},[]);
+  assert.deepEqual(low.map(s=>s.heroId),[a,null]);
   console.log('Remover drops, complete gear returns, capped offers and shop isolation passed');
 } finally {
   await server.close();

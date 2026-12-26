@@ -127,10 +127,19 @@ export function replaceCappedOffers(
   pool: Record<HeroId, number>,
   roster: RosterUnit[],
 ) {
-  const invalid = (slot: ShopSlot) =>
-    !slot.bought && roster.some((u) => u.star === 3 && u.heroId === slot.heroId);
-  if (!shop.some(invalid)) return shop;
-  return shop.map((slot) => (invalid(slot) ? rollShop(level, pool, roster, 1)[0] : slot));
+  // Preserve valid offers first, then fill all gaps from a single residual pool.
+  const left = { ...pool };
+  const gaps: number[] = [];
+  shop.forEach(({heroId, bought}, index) => {
+    if (bought || !heroId) return;
+    if (!(left[heroId] > 0) || roster.some(u => u.star === 3 && u.heroId === heroId)) gaps.push(index);
+    else left[heroId]--;
+  });
+  if (!gaps.length) return shop;
+  const fresh = rollShop(level, left, roster, gaps.length);
+  const next = shop.slice();
+  gaps.forEach((index, i) => { next[index] = fresh[i]; });
+  return next;
 }
 
 export function computeActiveTraits(heroIds: HeroId[]): ActiveTrait[] {

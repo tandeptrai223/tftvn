@@ -26,7 +26,7 @@ try {
   for (const { id } of HERO_LIST) {
     const count = designs[id][1];
     let previous = 0;
-    for (const quality of [0, 1, 2]) {
+    for (const quality of [-1, 0, 1, 2]) {
       const g = burstBuffer(count, quality);
       assert.equal(g, burstBuffer(count, quality));
       assert(g.index.count > previous, id);

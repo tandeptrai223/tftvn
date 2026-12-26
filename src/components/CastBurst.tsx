@@ -2,7 +2,8 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as T from 'three';
 import paths from '../data/castPaths.json';
-import { HERO_MAP, type HeroId } from '../data/heroes';
+import { festivalTiming } from '../engine/festivalTiming';
+import { HERO_MAP, isFestivalHero, type HeroId } from '../data/heroes';
 import { contact, CAST_SECONDS, PREVIEW_CAST } from '../engine/actionTime';
 import type { CombatUnit } from '../engine/types';
 import { releasePoints } from './models3d/CastLight';
@@ -135,9 +136,9 @@ export function burstBuffer(bands: number, quality: number) {
       if (k) index.push(j - 2, j - 1, j, j, j - 1, j + 1);
     }
   }
-  for (let i = 0; i < [20, 46, 96][quality]; i++) strip(0, i, 1);
-  for (let i = 0; i < bands; i++) strip(1, i, [10, 16, 28][quality]);
-  for (let i = 0; i < 3; i++) strip(2, i, quality === 0 ? 10 : 22);
+  for (let i = 0; i < (quality < 0 ? 6 : [20, 46, 96][quality]); i++) strip(0, i, 1);
+  for (let i = 0; i < bands; i++) strip(1, i, quality < 0 ? 5 : [10, 16, 28][quality]);
+  for (let i = 0; i < 3; i++) strip(2, i, quality < 0 ? 6 : quality === 0 ? 10 : 22);
   strip(3, 0, 1);
   const g = new T.BufferGeometry();
   g.setIndex(index);
@@ -154,7 +155,7 @@ export function burstBuffer(bands: number, quality: number) {
 const vertex = `
 attribute vec3 inward,controlPoint,endpoint;
 uniform vec3 origin,trail[6];
-uniform float weapon;
+uniform float weapon,releaseAt,arrowAt;
 uniform float time,scaleFx,mode,count,twist,height,aim;
 varying float fade,hot,kind;
 varying vec2 coord;
@@ -262,7 +263,7 @@ void main(){
    }
    p=vec3(r*sin(a+aim),y,r*cos(a+aim));
  }else if(kind<2.5){
-   float head=smoothstep(.56,1.,q),s=head*u;
+   float head=smoothstep(releaseAt,1.,q),s=head*u;
    float a=2.094395*i+twist*(u+q);
    float spread=sin(3.14159*u)*(.17+.09*i);
    float envelope=max(0.,sin(u*3.14159));
@@ -279,7 +280,7 @@ void main(){
      fade=smoothstep(.16,.52,q)*(1.-smoothstep(.0,.135,t))*u;
      hot=u;
    }else if(weapon==2.){
-     float release=smoothstep(.78,1.,q);
+     float release=smoothstep(arrowAt,1.,q);
      float v=mix(max(0.,release-.66),release,u);
      p=mix(origin,focus,v);
      p.xz+=rot(-aim)*vec2((i-1.)*.17*envelope,0.);
@@ -349,7 +350,8 @@ export function CastBurst({
   const weapon = releaseStyle(id);
   const last = useRef(-1);
   const board = !!event;
-  const quality = event ? (crowded || HERO_MAP[id].cost <= 2 ? 0 : 1) : 2;
+  const quality = event ? (crowded ? -1 : HERO_MAP[id].cost <= 2 ? 0 : 1) : 2;
+  const releaseAt = isFestivalHero(id) ? festivalTiming[id].release/contact(id) : .56;
   const scale =
     magnitude(id, star) *
     (event ? 0.86 : 1) *
@@ -370,10 +372,12 @@ export function CastBurst({
       time: { value: 0 },
       origin: { value: new T.Vector3() },
       weapon: { value: weapon },
+      releaseAt: { value: releaseAt },
+      arrowAt: {value: isFestivalHero(id) ? releaseAt : .78},
       trail: { value: Array.from({ length: 6 }, () => new T.Vector3()) },
       aim: { value: 0 },
     }),
-    [a, b, style, count, twist, height, scale, weapon, board],
+    [a, b, style, count, twist, height, scale, weapon, board, releaseAt, id],
   );
   useFrame(({ scene }) => {
     const m = mesh.current,
