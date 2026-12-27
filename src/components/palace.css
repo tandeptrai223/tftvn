@@ -72,3 +72,8 @@
 }
 /* Nav mobile bị palace-wrap che mất (kiểm chứng 27/12): ghim header trên cùng */
 @media(max-width:740px){.palace>header{position:sticky;top:0;z-index:20;flex:0 0 auto}.palace-wrap{flex:0 0 auto}}
+/* Mobile: 5 nút sao vừa một hàng không vỡ chữ, hạ khỏi mép bệ (bà 2 kiểm 27/12) */
+@media(max-width:740px){
+ .altar .evo-preview{bottom:4.2%;width:98%;overflow:visible;gap:3px}
+ .altar .evo-preview button{flex:1 1 0;min-width:0;font-size:10px;padding:4px 1px;white-space:nowrap}
+}
