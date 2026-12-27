@@ -92,6 +92,7 @@ export const designs: Record<HeroId, Design> = {
   diem_vuong: ['gate', 6, 1.5, 2.88, '#c92638', '#ffd052'],
   ky_lan: ['coil', 8, -3.6, 2.42, '#22d99a', '#ffda52'],
   than_tru_troi: ['forge', 10, 0.22, 3.08, '#d9a441', '#45f0b8'],
+  doc_cuoc: ['forge', 9, -0.6, 2.6, '#c0392b', '#2fbfae'],
   dai_bang: ['cut', 4, 1.86, 1.4, '#9f59ff', '#feb549'],
 };
 

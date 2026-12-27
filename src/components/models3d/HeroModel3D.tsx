@@ -2,6 +2,7 @@ import { Spirit } from './Spirits';
 import { regalia } from './regalia';
 import { Legend } from './Legends';
 import { SonTinhModel } from './SonTinhModel';
+import { DocCuocModel } from './DocCuocModel';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -53,7 +54,9 @@ export function HeroModel3D(props: HeroModelProps & { heroId: HeroId; preview?: 
   const id = props.heroId;
   return (
     <>
-      {id === 'dai_bang' ? (
+      {id === 'doc_cuoc' ? (
+        <DocCuocModel {...props} />
+      ) : id === 'dai_bang' ? (
         <Legend {...props} />
       ) : id === 'thanh_giong' ? (
         <Spirit {...props}>

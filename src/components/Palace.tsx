@@ -163,7 +163,7 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
        {done&&premiumDone?<span><Check size={15}/> Đã nhận cả hai hàng</span>:premiumPending?'Nhận bù hàng Vé Sơn Thủy':done?<span><Check size={15}/> Đã nhận hàng thường · cần Vé để nhận hàng thứ hai</span>:tier>i?i===44?'Chọn quà cấp 45 ở trên':'Nhận thưởng':<span><Lock size={15}/> Còn {100*(i+1)-season.xp} XP</span>}</button>})}</div>
     <details><summary>Kho quà sưu tầm</summary>{Object.keys(season.inventory).length?Object.entries(season.inventory).map(([k,v])=><p key={k}>{k} × {v}</p>):<p>Chưa có vật phẩm sưu tầm. Linh Thạch và Xu Hội Làng được cộng thẳng vào số dư ở trên.</p>}</details>
   </section>}
-  {page===4&&<section className="palace-panel season"><small>ĐỘI HÌNH　◆　60 TƯỚNG</small><h2>10 hướng chơi</h2>
+  {page===4&&<section className="palace-panel season"><small>ĐỘI HÌNH　◆　61 TƯỚNG</small><h2>10 hướng chơi</h2>
     <div className="lineups">{guides.map(g=><details key={g.slice(0,4)}>
      <summary>{g.split('\n')[0]}</summary><p style={{whiteSpace:'pre-line'}}>{g.slice(g.indexOf('\n'))}</p>
     </details>)}</div>

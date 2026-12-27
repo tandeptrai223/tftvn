@@ -82,6 +82,7 @@ export type HeroId =
   | 'diem_vuong'
   | 'ky_lan'
   | 'than_tru_troi'
+  | 'doc_cuoc'
   | 'dai_bang';
 export interface HeroDef {
   id: HeroId;
@@ -1286,6 +1287,45 @@ export const EXPANSION: HeroDef[] = [
     "lore": "Thần Trụ Trời dựng cột đá chống trời, đất trời phân định từ đó.",
     "rig": "son_tinh",
     "guide": "Điểm mạnh\nĐịa hình + buff tầm/tốc đánh; chốt Trấn Trạch/Sơn Thủy.\nĐiểm yếu\nCột cố định, đội phải đứng quanh cột mới hưởng lợi.\nTình huống nên chọn\nKhi đội tầm xa cần điểm tựa giữ vị trí.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nĐừng dồn sát thương vào Thần Trụ Trời: dùng phá khiên của Trọng Thủy, sát thương theo phần máu, và vòng qua hàng trước bằng Thích Khách/Kỵ Sĩ để chạm carry phía sau.\nHướng chơi phù hợp\nTrấn Trạch giữ cửa · Sơn Thủy cứu nguy"
+  },
+  {
+    "id": "doc_cuoc",
+    "name": "Độc Cước",
+    "cost": 4,
+    "traits": [
+      "son_thuy",
+      "ho_ve",
+      "tro_chien"
+    ],
+    "roleLabel": "Chống chịu chia tuyến",
+    "origin": "Thần thoại & tín ngưỡng",
+    "portrait": "assets/toon/doc_cuoc.jpg",
+    "accentColor": "#2fbfae",
+    "stats": {
+      "hp": 1300.0,
+      "ad": 86.0,
+      "ap": 100.0,
+      "armor": 52.0,
+      "mr": 52.0,
+      "as": 0.63,
+      "range": 1.0,
+      "maxMana": 100.0,
+      "startMana": 30
+    },
+    "skill": {
+      "name": "Sầm Sơn Hợp Nhất",
+      "shortDesc": "Vào trận Độc Cước tách hai nửa một tay một chân: nửa Sơn đứng ô xếp, nửa Thủy xuất hiện ô đối xứng bên kia sân, mỗi nửa 55% máu/công và dùng chung mana. Khi đủ mana hai nửa lao vào giữa sân hợp thể 3 giây, gây 320/520/900 sát thương phép và choáng diện rộng, nhận khiên lớn rồi tách lại. Một nửa ngã xuống thì mất nửa sức và không hợp thể được nữa.",
+      "color": "#2fbfae",
+      "tag": "Chống chịu chia tuyến",
+      "values": [
+        320,
+        520,
+        900
+      ]
+    },
+    "lore": "Thần Sầm Sơn tự xẻ đôi: nửa Sơn giữ bờ giữ làng, nửa Thủy theo bè giữ dân chài.",
+    "rig": "son_tinh",
+    "guide": "Điểm mạnh\nCó mặt hai nơi cùng lúc: che hai tuyến, bắt địch phải chia sát thương; hợp thể choáng diện rộng giữa sân.\nĐiểm yếu\nMỗi nửa chỉ 55% máu/công nên mỏng, bị dồn chết một nửa là mất nửa sức và mất chiêu hợp thể.\nTình huống nên chọn\nKhi đội cần tank chia tuyến, kích Sơn Thủy/Hộ Vệ và có carry cần câu giờ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nDồn sát thương diện rộng hoặc Thích Khách bắt lẻ nửa Thủy bên kia sân; giết một nửa trước khi đủ mana là Độc Cước không hợp thể được.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
   }
 ];
 export const HERO_LIST: HeroDef[] = [

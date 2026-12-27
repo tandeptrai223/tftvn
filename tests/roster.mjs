@@ -16,8 +16,9 @@ try {
   );
   const { augments } = await server.ssrLoadModule('/src/data/augments.ts');
   assert.equal(augments.length, 24);
-  assert.equal(new Set(HERO_LIST.map((h) => h.skill.name)).size, 60);
-  assert.equal(new Set(HERO_LIST.map((h) => h.portrait)).size, 60);
+  assert.equal(HERO_LIST.length, 61);
+  assert.equal(new Set(HERO_LIST.map((h) => h.skill.name)).size, 61);
+  assert.equal(new Set(HERO_LIST.map((h) => h.portrait)).size, 61);
   const ids = HERO_LIST.map((h) => h.id);
   const traits = computeActiveTraits([...ids, 'thanh_giong']);
   assert.equal(traits.length, 20);
@@ -97,6 +98,37 @@ try {
     if (id === 'cao_lo') assert(s.units.some((u) => u.tower));
     if (id === 'ca_ong') assert.equal(s.units[1].hp, s.units[1].maxHp);
   }
+  // Độc Cước: tách hai nửa đối xứng, mỗi nửa 55% máu/công, chung mana, hợp thể choáng
+  {
+    const dc = HERO_LIST.find((h) => h.id === 'doc_cuoc');
+    assert.equal(dc.cost, 4);
+    assert.deepEqual(dc.traits, ['son_thuy', 'ho_ve', 'tro_chien']);
+    assert.equal(pool.doc_cuoc, pool.ho_phap); // cùng pool 4 tiền, vào shop như thường
+    const s = initCombatState(
+      [{ uid: 'dc', heroId: 'doc_cuoc', star: 2, location: { kind: 'board', row: 4, col: 1 } }],
+      [{ heroId: 'kim_quy', star: 2, row: 3, col: 3 }],
+      { player: [], enemy: [] },
+    );
+    const halves = s.units.filter((u) => u.heroId === 'doc_cuoc');
+    assert.equal(halves.length, 2);
+    const son = halves.find((u) => u.half === 'son');
+    const thuy = halves.find((u) => u.half === 'thuy');
+    assert.deepEqual([son.row, son.col], [4, 1]);
+    assert.deepEqual([thuy.row, thuy.col], [3, 5]); // đối xứng qua tâm sân
+    assert.equal(son.maxHp, Math.round(dc.stats.hp * 1.8 * 0.55));
+    assert.equal(son.ad, Math.round(dc.stats.ad * 1.8 * 0.55));
+    // tộc chỉ tính một lần dù hai thân
+    assert.equal(s.playerTraits.find((t) => t.id === 'son_thuy').count, 1);
+    // chung mana: nửa Sơn đầy mana -> sau một nhịp hai nửa bằng nhau và hợp thể
+    son.mana = son.maxMana;
+    thuy.mana = thuy.maxMana;
+    const foe = s.units.find((u) => u.team === 'enemy');
+    for (let i = 0; i < 90 && !(son.casts > 0); i++) stepCombat(s, 1 / 45);
+    assert(son.casts > 0, 'doc_cuoc merge cast');
+    assert(son.mergedUntil > s.elapsed && thuy.mergedUntil > s.elapsed);
+    assert(foe.stunTimer > 0 || foe.hp < foe.maxHp, 'merge stun/damage at center');
+    assert.equal(son.mana, thuy.mana);
+  }
   assert.equal(getRoundIncome(5, 80, true, 1, 8).interest, 8);
   assert.deepEqual(
     marketOrder([
@@ -119,7 +151,7 @@ try {
     for (let t = 0; t < 3600 && !s.finished; t++) stepCombat(s, 1 / 45);
     assert(s.finished && s.units.every((u) => Number.isFinite(u.hp)));
   }
-  console.log('60 champions, 20 traits, draft eligibility, market order and 30 full battles OK');
+  console.log('61 champions, 20 traits, draft eligibility, market order and 30 full battles OK');
 } finally {
   await server.close();
 }

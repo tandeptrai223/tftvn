@@ -29,6 +29,7 @@ type Human = Exclude<
   | 'kim_quy'
   | 'ngu_tinh'
   | 'thuong_luong'
+  | 'doc_cuoc'
 >;
 export const style: Record<Human, [Rest, Rest, Stroke, Stroke]> = {
   son_tinh: [

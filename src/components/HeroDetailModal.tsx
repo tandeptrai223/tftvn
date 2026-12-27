@@ -29,7 +29,7 @@ export const HeroDetailModal: React.FC<HeroDetailModalProps> = ({
 
         <div className="modal-grid">
           <div className="modal-list">
-            <h3>60 tướng truyền thuyết</h3>
+            <h3>61 tướng truyền thuyết</h3>
             <div className="ml-items">
               {HERO_LIST.map((h) => (
                 <button

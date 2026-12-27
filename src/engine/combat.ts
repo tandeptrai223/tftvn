@@ -49,8 +49,10 @@ function createUnit(
   const thuatSi = getTraitTier(traits, 'thuat_si') > 0 && def.traits.includes('thuat_si');
   const tuBatTu = getTraitTier(traits, 'tu_bat_tu') > 0 && def.traits.includes('tu_bat_tu');
 
-  const maxHp = Math.round(def.stats.hp * mul + (dauSi ? 160 : 0));
-  const ad = Math.round(def.stats.ad * mul * (tuBatTu ? 1.2 : 1));
+  // Độc Cước: mỗi nửa thân chỉ giữ 55% máu/công của tướng 4 tiền thường.
+  const halfScale = heroId === 'doc_cuoc' ? 0.55 : 1;
+  const maxHp = Math.round((def.stats.hp * mul + (dauSi ? 160 : 0)) * halfScale);
+  const ad = Math.round(def.stats.ad * mul * (tuBatTu ? 1.2 : 1) * halfScale);
   const ap = Math.round(def.stats.ap + (thuatSi ? 30 : 0) + (tuBatTu ? 20 : 0));
 
   return {
@@ -143,6 +145,32 @@ export function initCombatState(
         preview,
       ),
     );
+  }
+
+  // Độc Cước tách đôi: nửa Sơn ở ô xếp, nửa Thủy ở ô đối xứng qua tâm sân.
+  // Tộc chỉ tính một lần (theo roster), hai nửa dùng chung mana.
+  for (const u of [...units]) {
+    if (u.heroId !== 'doc_cuoc') continue;
+    u.half = 'son';
+    const spot = findNearestValidTile(BOARD_ROWS - 1 - u.row, BOARD_COLS - 1 - u.col, (r, c) =>
+      units.some((o) => o.alive && o.row === r && o.col === c),
+    );
+    if (!spot) continue;
+    const twin = createUnit(
+      u.uid + '_thuy',
+      u.heroId,
+      u.star,
+      u.team,
+      spot.row,
+      spot.col,
+      u.team === 'player' ? playerTraits : enemyTraits,
+      preview,
+    );
+    twin.half = 'thuy';
+    twin.twinUid = u.uid;
+    u.twinUid = twin.uid;
+    u.manaSync = twin.manaSync = u.mana;
+    units.push(twin);
   }
 
   const state: CombatState = {
@@ -843,6 +871,14 @@ function castSkill(
   const apScale = (unit.ap / 100) * (support === 4 ? 1.55 : support ? 1.25 : 1);
   unit.mana = 0;
   unit.shardMana = 0;
+  if (unit.twinUid) {
+    const twin = state.units.find((o) => o.uid === unit.twinUid);
+    if (twin) {
+      twin.mana = 0;
+      twin.shardMana = 0;
+      twin.castLockTimer = Math.max(twin.castLockTimer, 0.3);
+    }
+  }
   unit.castAnim = CAST_SECONDS;
   unit.castLockTimer = 0.3;
 
@@ -975,6 +1011,44 @@ function castSkill(
     state.vfx.push({id:nextId('vfx'),kind,color,x,z,age:0,duration:0.55,...opt});
   };
   switch (unit.heroId) {
+    case 'doc_cuoc': {
+      const twin = unit.twinUid
+        ? state.units.find((o) => o.uid === unit.twinUid && o.alive)
+        : undefined;
+      if (twin) {
+        // Hai nửa lao vào giữa sân hợp thể 3 giây: choáng + sát thương diện
+        // rộng quanh tâm sân, cả hai nhận khiên và miễn khống chế lúc hợp thể.
+        const son = unit.half === 'thuy' ? twin : unit;
+        const thuy = unit.half === 'thuy' ? unit : twin;
+        leap(state, son, 4, 3);
+        leap(state, thuy, 3, 3);
+        const [cx, cz] = oddRToWorld(3, 3);
+        const [, cz2] = oddRToWorld(4, 3);
+        center({ x: cx, z: (cz + cz2) / 2 });
+        pushFx('stun_ring', '#2fbfae', cx, (cz + cz2) / 2, { radius: 2.7, duration: 0.7 });
+        pushFx('wave_tether', '#ffb84d', son.x, son.z, { x2: thuy.x, z2: thuy.z, duration: 0.5 });
+        for (const half of [son, thuy]) {
+          half.mergedUntil = state.elapsed + 3;
+          half.immune = Math.max(half.immune ?? 0, state.elapsed + 3);
+          half.castAnim = CAST_SECONDS;
+          applyShield(state, half, power * 0.9, 3);
+        }
+        for (const e of enemies) {
+          if (worldDistance(e.x, e.z, cx, (cz + cz2) / 2) > 2.7) continue;
+          e.stunTimer = Math.max(e.stunTimer, 1.5 + starIdx * 0.25);
+          hit(e);
+        }
+        addLog(state, 'Độc Cước hợp thể Sầm Sơn giữa sân!', '#2fbfae');
+      } else {
+        // Một nửa đã ngã: không hợp thể được, nửa còn lại gồng giữ bờ.
+        center(unit);
+        applyShield(state, unit, power * 0.7, 3);
+        taunt(1.5);
+        for (const e of near(unit, 1)) hit(e, 0.5);
+        addLog(state, 'Độc Cước mất một nửa, gồng mình giữ bờ', '#e0a458');
+      }
+      break;
+    }
     case 'ong_ba_bi': {
       const victim=near(unit,2).sort((a,b)=>a.hp-b.hp)[0]??target;
       center(victim);
@@ -1905,6 +1979,23 @@ export function stepCombat(
 
   const before = state.elapsed;
   state.elapsed += dt;
+  // Độc Cước dùng chung một bể mana: mana hai nửa nạp được cộng vào bể
+  // (hệ số 0,8 để hai thân cùng đánh không nạp nhanh gấp đôi tướng thường).
+  for (const u of state.units) {
+    if (u.heroId !== 'doc_cuoc' || u.half !== 'son' || !u.twinUid) continue;
+    const twin = state.units.find((o) => o.uid === u.twinUid);
+    if (!twin || !u.alive || !twin.alive) continue;
+    const last = u.manaSync ?? u.mana;
+    const gain = u.mana - last + (twin.mana - last);
+    const pool = Math.max(
+      0,
+      Math.min(u.maxMana, last + (gain > 0 ? gain * 0.8 : gain)),
+    );
+    u.mana = pool;
+    twin.mana = pool;
+    u.manaSync = pool;
+    twin.manaSync = pool;
+  }
   if (before < 8 && state.elapsed >= 8) {
     for (const u of state.units) {
       if (!u.alive || !core(state, u, 19)) continue;

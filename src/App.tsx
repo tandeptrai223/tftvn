@@ -645,7 +645,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
     setMode(next);
     if (next === 'sandbox') {
       setRoster(buildSandboxRoster());
-      showTempBanner('Chế độ Thử Chiêu: thử tự do cả 60 tướng 2★!');
+      showTempBanner('Chế độ Thử Chiêu: thử tự do cả 61 tướng 2★!');
     } else {
       handleRestartLobby();
     }
@@ -1463,7 +1463,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
                 ? 'Cốt truyện'
                 : nextOpponent
                   ? nextOpponent.compName
-                  : '60 tướng đầy đủ'
+                  : '61 tướng đầy đủ'
           }
           hp={afterHit}
           boardCount={boardCount}

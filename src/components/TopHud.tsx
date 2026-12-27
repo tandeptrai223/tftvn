@@ -92,7 +92,7 @@ export const TopHud: React.FC<TopHudProps> = ({
         <div>
           <h1 className="brand-title">Truyền Thuyết Sơn Thủy</h1>
           <div className="brand-sub">
-            {mode === 'sandbox' ? 'Chế độ Thử chiêu · 60 tướng' : `${waveTitle} · ${waveSubtitle}`}
+            {mode === 'sandbox' ? 'Chế độ Thử chiêu · 61 tướng' : `${waveTitle} · ${waveSubtitle}`}
           </div>
         </div>
       </div>
@@ -161,7 +161,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           id="btn-model-showcase"
           className="icon-btn"
           onClick={onOpenShowcase}
-          title="Xoay 360° và thử animation 60 tướng 3D"
+          title="Xoay 360° và thử animation 61 tướng 3D"
         >
           <Box size={15} />
           <span className="hide-sm">Xem 3D</span>
@@ -171,10 +171,10 @@ export const TopHud: React.FC<TopHudProps> = ({
           id="btn-roster-guide"
           className="icon-btn"
           onClick={onOpenRoster}
-          title="Xem 60 tướng & chiêu thức"
+          title="Xem 61 tướng & chiêu thức"
         >
           <BookOpen size={16} />
-          <span className="hide-sm">60 tướng</span>
+          <span className="hide-sm">61 tướng</span>
         </button>
 
         <div className="settings-wrap">

@@ -72,6 +72,7 @@ const motifs: Record<HeroId, [string, number, number, number]> = {
   diem_vuong: ['spire', 2.18, 3.45, -1.4],
   ky_lan: ['pearl', 2.28, 2.72, 3.8],
   than_tru_troi: ['stone', 2.52, 3.25, 0.6],
+  doc_cuoc: ['stone', 2.3, 3.0, 0.8],
   dai_bang: ['plume', 2, 2, 3],
 };
 // A continuous strip with a soft edge and a luminous, moving crest.
@@ -311,6 +312,7 @@ export function Signature({
   });
   const wakeMap: Partial<Record<HeroId, [WakeKind, [string, string, string?]]>> = {
     son_tinh: ['earth', ['#ff3b09', '#ffc736']],
+    doc_cuoc: ['earth', ['#c0392b', '#2fbfae']],
     than_tru_troi: ['earth', ['#1fa376', '#8affc4']],
     nghe_da: ['earth', ['#2c9678', '#8af0cc']],
     cay_tre_tram_dot: ['earth', ['#267d22', '#7cf048']],
