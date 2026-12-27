@@ -1299,35 +1299,35 @@ export const EXPANSION: HeroDef[] = [
       "tro_chien",
       "doc_cuoc"
     ],
-    "roleLabel": "Hai dạng Sơn–Thủy theo đội hình",
+    "roleLabel": "Nhất Thể Song Thân: Sơn trụ bờ / Thủy lướt bè",
     "origin": "Thần thoại & tín ngưỡng",
     "portrait": "assets/toon/doc_cuoc.jpg",
     "accentColor": "#2fbfae",
     "stats": {
-      "hp": 1300.0,
+      "hp": 1150.0,
       "ad": 86.0,
       "ap": 100.0,
-      "armor": 52.0,
-      "mr": 52.0,
+      "armor": 45.0,
+      "mr": 45.0,
       "as": 0.63,
       "range": 1.0,
-      "maxMana": 100.0,
-      "startMana": 30
+      "maxMana": 90.0,
+      "startMana": 0
     },
     "skill": {
-      "name": "Giữ Bờ – Theo Bè",
-      "shortDesc": "Hệ độc nhất Một Thân Hai Bờ: đầu trận tùy đội hình mà Độc Cước mang dạng Sơn (tuyến trước thiếu Hộ Vệ: giữ ô xếp, +25% máu, +20 giáp/kháng phép, chiêu đập đất gây 320/520/900 sát thương phép, choáng và khiêu khích địch xung quanh) hoặc dạng Thủy (đã có từ 2 Hộ Vệ khác: lùi hàng sau, tầm 3, +25% tốc độ đánh, chiêu dựng khiên cho 3 đồng minh thấp máu nhất và đẩy sóng gây sát thương, làm chậm địch).",
+      "name": "Trụ Bờ – Lướt Bè",
+      "shortDesc": "Hệ độc nhất Nhất Thể Song Thân: xếp hàng trước mang dạng Sơn (HP 1150, giáp 45, mana 0/90), xếp hàng sau/cạnh carry mang dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80), khóa dạng cả giao tranh. Sơn Trụ Bờ: khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Thủy Lướt Bè: lướt tới đồng minh thấp máu nhất, khiên 380/560/900 cho đồng minh và 50% cho bản thân, đẩy lùi + làm chậm 30% địch xung quanh, gây 220/330/550 sát thương và hồi 120/180/300 (tối đa 1 lần/mục tiêu). Khiên không cộng dồn vô hạn, tổng giảm sát thương tối đa 45%.",
       "color": "#2fbfae",
-      "tag": "Hai dạng Sơn–Thủy",
+      "tag": "Nhất Thể Song Thân",
       "values": [
-        320,
-        520,
-        900
+        500,
+        750,
+        1200
       ]
     },
     "lore": "Thần Sầm Sơn một thân một tay một chân: khi giữ bờ giữ làng, khi theo bè giữ dân chài.",
     "rig": "son_tinh",
-    "guide": "Điểm mạnh\nLinh hoạt theo đội hình: thiếu tank thì dạng Sơn giữ tuyến trước, đủ Hộ Vệ thì dạng Thủy lùi sau dựng khiên hỗ trợ; một tướng lấp hai vai.\nĐiểm yếu\nDạng được chốt đầu trận theo đội hình, không đổi giữa vòng; dạng Thủy máu giấy hơn, dạng Sơn chậm và dễ bị vòng qua.\nTình huống nên chọn\nKhi đội Sơn Thủy/Hộ Vệ cần một mảnh 4 tiền vừa tank vừa hỗ trợ tùy bài.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nNhìn dạng đầu trận mà xử: dạng Sơn thì vòng qua bằng Thích Khách/Kỵ Sĩ, dạng Thủy thì bắt lẻ hàng sau trước khi kịp dựng khiên.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
+    "guide": "Điểm mạnh\nMột tướng hai vai khóa theo vị trí xếp: hàng trước dạng Sơn trụ bờ khiêu khích che carry, hàng sau dạng Thủy lướt bè dựng khiên hồi máu.\nĐiểm yếu\nDạng khóa cả giao tranh nên xếp sai hàng là sai vai; dạng Thủy mỏng, dạng Sơn ít sát thương.\nTình huống nên chọn\nKhi đội Sơn Thủy/Hộ Vệ cần mảnh 4 tiền linh hoạt tank hoặc hỗ trợ tùy bài.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nDạng Sơn: đừng dồn vào khiên Trụ Bờ, vòng qua bằng Thích Khách/Kỵ Sĩ. Dạng Thủy: bắt lẻ hàng sau trước khi kịp Lướt Bè.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
   }
 ];
 export const HERO_LIST: HeroDef[] = [

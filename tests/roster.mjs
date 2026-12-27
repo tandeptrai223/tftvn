@@ -98,53 +98,64 @@ try {
     if (id === 'cao_lo') assert(s.units.some((u) => u.tower));
     if (id === 'ca_ong') assert.equal(s.units[1].hp, s.units[1].maxHp);
   }
-  // Độc Cước: hệ độc nhất Một Thân Hai Bờ, dạng theo đội hình trên sân
+  // Độc Cước: hệ độc nhất Nhất Thể Song Thân, dạng theo hàng xếp, khóa cả giao tranh
   {
     const dc = HERO_LIST.find((h) => h.id === 'doc_cuoc');
     assert.equal(dc.cost, 4);
     assert.deepEqual(dc.traits, ['son_thuy', 'ho_ve', 'tro_chien', 'doc_cuoc']);
     assert.equal(pool.doc_cuoc, pool.ho_phap); // cùng pool 4 tiền, vào shop như thường
-    assert.equal(TRAIT_DEFS.doc_cuoc.name, 'Một Thân Hai Bờ');
-    assert(TRAIT_DEFS.doc_cuoc.tiers[0].text.includes('dạng Thủy'));
+    assert.equal(TRAIT_DEFS.doc_cuoc.name, 'Nhất Thể Song Thân');
+    assert(TRAIT_DEFS.doc_cuoc.tiers[0].text.includes('Trụ Bờ'));
+    assert(TRAIT_DEFS.doc_cuoc.tiers[0].text.includes('Lướt Bè'));
     const mk = (heroId, row, col) => ({
-      uid: heroId + row + col, heroId, star: 2, location: { kind: 'board', row, col },
+      uid: heroId + row + col, heroId, star: 1, location: { kind: 'board', row, col },
     });
-    // Thiếu Hộ Vệ -> dạng Sơn giữ ô xếp, +25% máu, +20 giáp/kháng
+    // Hàng trước -> dạng Sơn: HP1150 giáp45 mana0/90, Trụ Bờ khiên500 + khiêu khích
     const sonBattle = initCombatState(
       [mk('doc_cuoc', 4, 3), mk('tam', 6, 3)],
-      [{ heroId: 'kim_quy', star: 2, row: 3, col: 3 }],
+      [{ heroId: 'kim_quy', star: 1, row: 3, col: 3 }],
       { player: [], enemy: [] },
     );
     const son = sonBattle.units.find((u) => u.heroId === 'doc_cuoc');
     assert.equal(son.half, 'son');
-    assert.deepEqual([son.row, son.col], [4, 3]);
-    assert.equal(son.maxHp, Math.round(dc.stats.hp * 1.8 * 1.25));
-    assert.equal(son.armor, dc.stats.armor + 20);
+    assert.equal(son.maxHp, 1150);
+    assert.equal(son.armor, 45);
+    assert.equal(son.mana, 0);
+    assert.equal(son.maxMana, 90);
     assert.equal(sonBattle.playerTraits.find((t) => t.id === 'doc_cuoc').activeTier, 1);
     son.mana = son.maxMana;
     const foe = sonBattle.units.find((u) => u.team === 'enemy');
     for (let i = 0; i < 90 && !(son.casts > 0); i++) stepCombat(sonBattle, 1 / 45);
-    assert(son.casts > 0 && son.shield > 0, 'son form cast');
-    assert(foe.stunTimer > 0 || foe.hp < foe.maxHp, 'son slam stun/damage');
-    // Đủ 2 Hộ Vệ khác -> dạng Thủy lùi hàng sau, tầm 3, chiêu dựng khiên
+    assert(son.casts > 0 && son.shield >= 500, 'Tru Bo shield 500');
+    assert(son.stanceUntil > sonBattle.elapsed, 'Tru Bo stance');
+    assert.equal(foe.taunt, son.uid);
+    // Hết trụ -> sóng đất 180
+    const foeHp = foe.hp;
+    son.stanceUntil = sonBattle.elapsed + 0.01;
+    stepCombat(sonBattle, 0.02);
+    assert(foe.hp < foeHp, 'earth wave after stance');
+    // Hàng sau/cạnh carry -> dạng Thủy: HP950 giáp35 kháng40 mana30/80, Lướt Bè
     const thuyBattle = initCombatState(
-      [mk('doc_cuoc', 4, 3), mk('kim_quy', 4, 2), mk('ho_phap', 4, 4), mk('tam', 6, 3)],
-      [{ heroId: 'kim_quy', star: 2, row: 3, col: 3 }],
+      [mk('kim_quy', 4, 3), mk('doc_cuoc', 6, 3), mk('tam', 6, 4)],
+      [{ heroId: 'kim_quy', star: 1, row: 3, col: 3 }],
       { player: [], enemy: [] },
     );
     const thuy = thuyBattle.units.find((u) => u.heroId === 'doc_cuoc');
     assert.equal(thuy.half, 'thuy');
-    assert.equal(thuy.row, 7); // lùi về hàng sau cùng cột
-    assert.equal(thuy.col, 3);
+    assert.equal(thuy.maxHp, 950);
+    assert.equal(thuy.armor, 35);
+    assert.equal(thuy.mr, 40);
+    assert.equal(thuy.mana, 30);
+    assert.equal(thuy.maxMana, 80);
     assert.equal(thuy.range, 3);
-    assert.equal(thuy.maxHp, Math.round(dc.stats.hp * 1.8));
+    const carry = thuyBattle.units.find((u) => u.heroId === 'tam');
+    carry.hp = Math.round(carry.maxHp * 0.4);
     thuy.mana = thuy.maxMana;
     for (let i = 0; i < 90 && !(thuy.casts > 0); i++) stepCombat(thuyBattle, 1 / 45);
-    assert(thuy.casts > 0, 'thuy form cast');
-    assert(
-      thuyBattle.units.some((u) => u.team === 'player' && u.shield > 0),
-      'thuy shield allies',
-    );
+    assert(thuy.casts > 0, 'Luot Be cast');
+    assert(carry.shield >= 380, 'Luot Be shield ally 380');
+    assert(thuy.shield >= 190, 'Luot Be self shield 50%');
+    assert(carry.hp > Math.round(carry.maxHp * 0.4), 'Luot Be heal');
   }
   assert.equal(getRoundIncome(5, 80, true, 1, 8).interest, 8);
   assert.deepEqual(

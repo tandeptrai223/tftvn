@@ -407,16 +407,16 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
   },
   "doc_cuoc": {
     "id": "doc_cuoc",
-    "name": "Một Thân Hai Bờ",
+    "name": "Nhất Thể Song Thân",
     "color": "#2fbfae",
     "breakpoints": [
       1
     ],
-    "summary": "Hệ độc nhất của Độc Cước: một thân một tay một chân, tùy đội hình mà giữ bờ hay theo bè.",
+    "summary": "Hệ độc nhất của Độc Cước: một thân một tay một chân, xếp đâu giữ đó — hàng trước trụ bờ, hàng sau lướt bè.",
     "tiers": [
       {
         "count": 1,
-        "text": "Đầu trận, Độc Cước nhìn đội hình trên sân để chọn dạng. Nếu đội đã có từ 2 Hộ Vệ khác giữ tuyến trước, Độc Cước mang dạng Thủy: lùi về hàng sau cùng cột, tầm đánh 3, +25% tốc độ đánh, chiêu dựng khiên cho đồng minh thấp máu và đẩy sóng làm chậm địch. Nếu tuyến trước còn thiếu người, Độc Cước mang dạng Sơn: giữ nguyên ô xếp, +25% máu, +20 giáp/kháng phép, chiêu đập đất choáng và khiêu khích địch xung quanh."
+        "text": "Dạng khóa cả giao tranh theo vị trí xếp. Hàng trước: dạng Sơn (HP 1150, giáp 45, mana 0/90) — Trụ Bờ dựng khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Hàng sau/cạnh carry: dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80) — Lướt Bè dựng khiên 380/560/900 cho đồng minh thấp máu nhất và 50% cho bản thân, đẩy lùi + làm chậm 30%, gây 220/330/550 sát thương, hồi 120/180/300 tối đa 1 lần/mục tiêu. Khiên không cộng dồn vô hạn; tổng giảm sát thương tối đa 45%."
       }
     ]
   }

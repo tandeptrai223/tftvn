@@ -145,39 +145,30 @@ export function initCombatState(
     );
   }
 
-  // Độc Cước — hệ độc nhất Một Thân Hai Bờ: đầu trận nhìn đội hình trên sân
-  // để chọn dạng. Đội đã có từ 2 Hộ Vệ khác giữ tuyến trước -> dạng Thủy lùi
-  // hàng sau hỗ trợ; tuyến trước còn thiếu người -> dạng Sơn giữ ô xếp chống chịu.
+  // Độc Cước — hệ độc nhất Nhất Thể Song Thân: dạng khóa cả giao tranh theo
+  // vị trí xếp. Hàng trước dạng Sơn trụ bờ, hàng sau/cạnh carry dạng Thủy lướt bè.
   for (const u of units) {
     if (u.heroId !== 'doc_cuoc') continue;
-    const otherGuards = units.filter(
-      (o) =>
-        o !== u &&
-        o.team === u.team &&
-        o.heroId !== 'doc_cuoc' &&
-        HERO_MAP[o.heroId].traits.includes('ho_ve'),
-    ).length;
-    if (otherGuards >= 2) {
-      u.half = 'thuy';
-      u.range = 3;
-      u.baseAs = Math.round(u.baseAs * 1.25 * 100) / 100;
-      const backRow = u.team === 'player' ? BOARD_ROWS - 1 : 0;
-      const spot = findNearestValidTile(backRow, u.col, (r, c) =>
-        units.some((o) => o !== u && o.alive && o.row === r && o.col === c),
-      );
-      if (spot) {
-        u.row = spot.row;
-        u.col = spot.col;
-        const [x, z] = oddRToWorld(spot.row, spot.col);
-        u.x = u.targetX = u.dashStartX = u.dashEndX = x;
-        u.z = u.targetZ = u.dashStartZ = u.dashEndZ = z;
-      }
-    } else {
+    const frontHalf = u.team === 'player' ? u.row <= 5 : u.row >= 2;
+    const mul = STAR_MULTIPLIERS[u.star];
+    if (frontHalf) {
       u.half = 'son';
-      u.maxHp = Math.round(u.maxHp * 1.25);
+      u.maxHp = Math.round(1150 * mul);
       u.hp = u.maxHp;
-      u.armor += 20;
-      u.mr += 20;
+      u.armor = 45;
+      u.mr = 45;
+      u.mana = 0;
+      u.maxMana = 90;
+      u.range = 1;
+    } else {
+      u.half = 'thuy';
+      u.maxHp = Math.round(950 * mul);
+      u.hp = u.maxHp;
+      u.armor = 35;
+      u.mr = 40;
+      u.mana = 30;
+      u.maxMana = 80;
+      u.range = 3;
     }
   }
 
@@ -319,10 +310,22 @@ function dealDamage(
   }
   const ward=target.front?own(state,target,'tran_trach'):0;
   if(kind!=='true'){
-    if(ward)dmg*=ward===4?.78:.88;
-    if((target.wall??0)>state.elapsed)dmg*=.8;
+    let reduction=1;
+    if(ward)reduction*=ward===4?.78:.88;
+    if((target.wall??0)>state.elapsed)reduction*=.8;
     const rock=state.units.find(a=>a.team===target.team&&a.alive&&(a.anchor??0)>state.elapsed&&hexDistance(a,target)<=2);
-    if(rock)dmg*=1-(rock.guardRate??0);
+    if(rock)reduction*=1-(rock.guardRate??0);
+    // Độc Cước dạng Sơn Trụ Bờ: bản thân -25%, đồng minh sau lưng -15% sát thương tầm xa
+    if(target.heroId==='doc_cuoc'&&target.half==='son'&&(target.stanceUntil??0)>state.elapsed)
+      reduction*=.75;
+    else if(attacker&&attacker.range>1){
+      const son=state.units.find(a=>a!==target&&a.team===target.team&&a.alive&&
+        a.heroId==='doc_cuoc'&&a.half==='son'&&(a.stanceUntil??0)>state.elapsed&&
+        Math.abs(a.col-target.col)<=1&&hexDistance(a,target)<=3&&
+        (target.team==='player'?target.row>a.row:target.row<a.row));
+      if(son)reduction*=.85;
+    }
+    dmg*=Math.max(.55,reduction); // trần tổng giảm sát thương 45%
   }
   if(kind==='magic'&&attacker){
     const rain=tier(state,attacker,'tu_phap');
@@ -1013,35 +1016,39 @@ function castSkill(
   switch (unit.heroId) {
     case 'doc_cuoc': {
       if (unit.half === 'thuy') {
-        // Dạng Thủy theo bè: dựng khiên cho 3 đồng minh thấp máu nhất,
-        // đẩy sóng gây sát thương và làm chậm địch quanh mục tiêu.
-        center(unit);
-        const needy = [...allies]
-          .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
-          .slice(0, 3);
-        for (const a of needy) applyShield(state, a, power * 0.85, 4);
-        pushFx('wave_tether', '#2fbfae', unit.x, unit.z, { x2: target.x, z2: target.z, duration: 0.5 });
-        pushFx('stun_ring', '#7fe7dc', target.x, target.z, { radius: 1.9, duration: 0.55 });
+        // Lướt Bè: lướt tới đồng minh thấp máu nhất, khiên cho đồng minh và
+        // 50% cho bản thân (khiên lấy max, không cộng dồn vô hạn), đẩy lùi +
+        // làm chậm 30% địch xung quanh, gây sát thương, hồi máu 1 lần/mục tiêu.
+        const ally = [...allies].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] ?? unit;
+        center(ally);
+        if (ally !== unit) leap(state, unit, ally.row, ally.col);
+        const shield = [380, 560, 900][starIdx] * apScale;
+        applyShield(state, ally, shield, 4);
+        if (ally !== unit) applyShield(state, unit, shield * 0.5, 4);
+        const heal = [120, 180, 300][starIdx] * apScale;
+        healUnit(state, ally, heal);
+        if (ally !== unit) healUnit(state, unit, heal);
+        pushFx('wave_tether', '#2fbfae', unit.x, unit.z, { x2: ally.x, z2: ally.z, duration: 0.5 });
+        pushFx('stun_ring', '#7fe7dc', ally.x, ally.z, { radius: 1.9, duration: 0.55 });
         for (const e of enemies) {
-          if (hexDistance(e, target) > 1) continue;
+          if (hexDistance(e, ally) > 1) continue;
+          knockbackUnit(state, e, ally.x, ally.z);
           e.slowTimer = Math.max(e.slowTimer, 2);
-          e.slowRate = Math.max(e.slowRate ?? 0, 0.4);
-          hit(e, 0.8);
+          e.slowRate = Math.max(e.slowRate ?? 0, 0.3);
+          hit(e, [220, 330, 550][starIdx] / def.skill.values[starIdx]);
         }
-        addLog(state, 'Độc Cước dạng Thủy dựng khiên theo bè', '#2fbfae');
+        addLog(state, 'Độc Cước Lướt Bè dựng khiên giữ carry', '#2fbfae');
       } else {
-        // Dạng Sơn giữ bờ: đập đất choáng + khiêu khích địch xung quanh,
-        // tự dựng khiên đá.
+        // Trụ Bờ: khiên lớn, giảm 25% sát thương nhận và che sau lưng trong
+        // lúc trụ, khiêu khích địch trong 2 ô; hết trụ sóng đất (stepCombat).
         center(unit);
-        applyShield(state, unit, power * 0.9, 4);
-        taunt(1.75);
-        pushFx('stun_ring', '#e8a33d', unit.x, unit.z, { radius: 2.2, duration: 0.6 });
+        applyShield(state, unit, power, 4);
+        unit.stanceUntil = state.elapsed + 4;
+        unit.stancePower = [180, 270, 450][starIdx] * apScale;
+        taunt(2);
+        pushFx('stun_ring', '#e8a33d', unit.x, unit.z, { radius: 2.4, duration: 0.6 });
         pushFx('sand_burst', '#c98a4b', unit.x, unit.z, { radius: 1.6, duration: 0.5 });
-        for (const e of near(unit, 1)) {
-          e.stunTimer = Math.max(e.stunTimer, 1.25 + starIdx * 0.25);
-          hit(e);
-        }
-        addLog(state, 'Độc Cước dạng Sơn đập đất giữ bờ', '#e8a33d');
+        addLog(state, 'Độc Cước Trụ Bờ giữ tuyến trước', '#e8a33d');
       }
       break;
     }
@@ -1975,6 +1982,18 @@ export function stepCombat(
 
   const before = state.elapsed;
   state.elapsed += dt;
+  for (const u of state.units) {
+    if (u.heroId !== 'doc_cuoc' || !u.stanceUntil || state.elapsed < u.stanceUntil) continue;
+    const power = u.stancePower ?? 0;
+    u.stanceUntil = undefined;
+    u.stancePower = undefined;
+    if (!u.alive || !power) continue;
+    state.vfx.push({ id: nextId('vfx'), kind: 'sand_burst', color: '#c98a4b', x: u.x, z: u.z, radius: 2.2, age: 0, duration: 0.55 });
+    for (const e of state.units)
+      if (e.alive && e.team !== u.team && hexDistance(u, e) <= 2)
+        dealDamage(state, u, e, power, 'magic');
+    addLog(state, 'Độc Cước hết Trụ Bờ, sóng đất lan ra', '#e8a33d');
+  }
   if (before < 8 && state.elapsed >= 8) {
     for (const u of state.units) {
       if (!u.alive || !core(state, u, 19)) continue;
