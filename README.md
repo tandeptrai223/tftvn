@@ -27,7 +27,7 @@ Sau khi build, chạy `python3 scripts/offline.py` để xuất HTML tự chứa
 
 ## Cấu trúc
 
-- `src/data` chứa 60 tướng, 13 tộc, 7 hệ, trang bị, lõi và dữ liệu mùa.
+- `src/data` chứa 61 tướng, 21 tộc/hệ (gồm hệ độc nhất Một Thân Hai Bờ của Độc Cước), trang bị, lõi và dữ liệu mùa.
 - `src/engine` xử lý giao tranh, kinh tế, ghép trận, chợ và bot.
 - `src/components` chứa sảnh, giao diện, mô hình, chuyển động và hiệu ứng.
 - `public/assets` chứa hình ảnh và tài nguyên tĩnh.

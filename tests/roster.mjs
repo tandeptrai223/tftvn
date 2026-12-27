@@ -21,7 +21,7 @@ try {
   assert.equal(new Set(HERO_LIST.map((h) => h.portrait)).size, 61);
   const ids = HERO_LIST.map((h) => h.id);
   const traits = computeActiveTraits([...ids, 'thanh_giong']);
-  assert.equal(traits.length, 20);
+  assert.equal(traits.length, 21);
   for (const t of traits) assert.equal(t.activeTier, Math.max(...TRAIT_DEFS[t.id].breakpoints), t.id);
   const make = (heroId, i = 0) => ({
     uid: 'test' + i,
@@ -98,36 +98,53 @@ try {
     if (id === 'cao_lo') assert(s.units.some((u) => u.tower));
     if (id === 'ca_ong') assert.equal(s.units[1].hp, s.units[1].maxHp);
   }
-  // Độc Cước: tách hai nửa đối xứng, mỗi nửa 55% máu/công, chung mana, hợp thể choáng
+  // Độc Cước: hệ độc nhất Một Thân Hai Bờ, dạng theo đội hình trên sân
   {
     const dc = HERO_LIST.find((h) => h.id === 'doc_cuoc');
     assert.equal(dc.cost, 4);
-    assert.deepEqual(dc.traits, ['son_thuy', 'ho_ve', 'tro_chien']);
+    assert.deepEqual(dc.traits, ['son_thuy', 'ho_ve', 'tro_chien', 'doc_cuoc']);
     assert.equal(pool.doc_cuoc, pool.ho_phap); // cùng pool 4 tiền, vào shop như thường
-    const s = initCombatState(
-      [{ uid: 'dc', heroId: 'doc_cuoc', star: 2, location: { kind: 'board', row: 4, col: 1 } }],
+    assert.equal(TRAIT_DEFS.doc_cuoc.name, 'Một Thân Hai Bờ');
+    assert(TRAIT_DEFS.doc_cuoc.tiers[0].text.includes('dạng Thủy'));
+    const mk = (heroId, row, col) => ({
+      uid: heroId + row + col, heroId, star: 2, location: { kind: 'board', row, col },
+    });
+    // Thiếu Hộ Vệ -> dạng Sơn giữ ô xếp, +25% máu, +20 giáp/kháng
+    const sonBattle = initCombatState(
+      [mk('doc_cuoc', 4, 3), mk('tam', 6, 3)],
       [{ heroId: 'kim_quy', star: 2, row: 3, col: 3 }],
       { player: [], enemy: [] },
     );
-    const halves = s.units.filter((u) => u.heroId === 'doc_cuoc');
-    assert.equal(halves.length, 2);
-    const son = halves.find((u) => u.half === 'son');
-    const thuy = halves.find((u) => u.half === 'thuy');
-    assert.deepEqual([son.row, son.col], [4, 1]);
-    assert.deepEqual([thuy.row, thuy.col], [3, 5]); // đối xứng qua tâm sân
-    assert.equal(son.maxHp, Math.round(dc.stats.hp * 1.8 * 0.55));
-    assert.equal(son.ad, Math.round(dc.stats.ad * 1.8 * 0.55));
-    // tộc chỉ tính một lần dù hai thân
-    assert.equal(s.playerTraits.find((t) => t.id === 'son_thuy').count, 1);
-    // chung mana: nửa Sơn đầy mana -> sau một nhịp hai nửa bằng nhau và hợp thể
+    const son = sonBattle.units.find((u) => u.heroId === 'doc_cuoc');
+    assert.equal(son.half, 'son');
+    assert.deepEqual([son.row, son.col], [4, 3]);
+    assert.equal(son.maxHp, Math.round(dc.stats.hp * 1.8 * 1.25));
+    assert.equal(son.armor, dc.stats.armor + 20);
+    assert.equal(sonBattle.playerTraits.find((t) => t.id === 'doc_cuoc').activeTier, 1);
     son.mana = son.maxMana;
+    const foe = sonBattle.units.find((u) => u.team === 'enemy');
+    for (let i = 0; i < 90 && !(son.casts > 0); i++) stepCombat(sonBattle, 1 / 45);
+    assert(son.casts > 0 && son.shield > 0, 'son form cast');
+    assert(foe.stunTimer > 0 || foe.hp < foe.maxHp, 'son slam stun/damage');
+    // Đủ 2 Hộ Vệ khác -> dạng Thủy lùi hàng sau, tầm 3, chiêu dựng khiên
+    const thuyBattle = initCombatState(
+      [mk('doc_cuoc', 4, 3), mk('kim_quy', 4, 2), mk('ho_phap', 4, 4), mk('tam', 6, 3)],
+      [{ heroId: 'kim_quy', star: 2, row: 3, col: 3 }],
+      { player: [], enemy: [] },
+    );
+    const thuy = thuyBattle.units.find((u) => u.heroId === 'doc_cuoc');
+    assert.equal(thuy.half, 'thuy');
+    assert.equal(thuy.row, 7); // lùi về hàng sau cùng cột
+    assert.equal(thuy.col, 3);
+    assert.equal(thuy.range, 3);
+    assert.equal(thuy.maxHp, Math.round(dc.stats.hp * 1.8));
     thuy.mana = thuy.maxMana;
-    const foe = s.units.find((u) => u.team === 'enemy');
-    for (let i = 0; i < 90 && !(son.casts > 0); i++) stepCombat(s, 1 / 45);
-    assert(son.casts > 0, 'doc_cuoc merge cast');
-    assert(son.mergedUntil > s.elapsed && thuy.mergedUntil > s.elapsed);
-    assert(foe.stunTimer > 0 || foe.hp < foe.maxHp, 'merge stun/damage at center');
-    assert.equal(son.mana, thuy.mana);
+    for (let i = 0; i < 90 && !(thuy.casts > 0); i++) stepCombat(thuyBattle, 1 / 45);
+    assert(thuy.casts > 0, 'thuy form cast');
+    assert(
+      thuyBattle.units.some((u) => u.team === 'player' && u.shield > 0),
+      'thuy shield allies',
+    );
   }
   assert.equal(getRoundIncome(5, 80, true, 1, 8).interest, 8);
   assert.deepEqual(
@@ -151,7 +168,7 @@ try {
     for (let t = 0; t < 3600 && !s.finished; t++) stepCombat(s, 1 / 45);
     assert(s.finished && s.units.every((u) => Number.isFinite(u.hp)));
   }
-  console.log('61 champions, 20 traits, draft eligibility, market order and 30 full battles OK');
+  console.log('61 champions, 21 traits, draft eligibility, market order and 30 full battles OK');
 } finally {
   await server.close();
 }

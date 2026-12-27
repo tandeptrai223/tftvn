@@ -18,6 +18,7 @@ import {
   WandSparkles,
   ChessKnight,
   HeartPlus,
+  Split,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -37,6 +38,7 @@ const symbols: Record<TraitId, LucideIcon> = {
   thuat_si: WandSparkles,
   ky_si: ChessKnight,
   tro_chien: HeartPlus,
+  doc_cuoc: Split,
 };
 interface Team {
   traits: ActiveTrait[];

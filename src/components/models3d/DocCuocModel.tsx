@@ -5,10 +5,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { celVertexColorMaterial, inkMaterial } from './celToon';
 import type { HeroModelProps } from './types';
 
-// Độc Cước — thần Sầm Sơn tự xẻ đôi. Mỗi nửa thân chỉ một tay, một chân:
-// nửa Sơn (trái, đất đá, búa đá) giữ bờ giữ làng; nửa Thủy (phải, sóng nước,
-// mái chèo) theo bè giữ dân chài. Mặt cắt dọc thân phát sáng vàng ở giữa.
-// Xem tướng: hai nửa đứng cạnh nhau. Trong trận: mỗi unit là một nửa (live.half).
+// Độc Cước — thần Sầm Sơn một thân một tay một chân, hai dạng theo đội hình:
+// dạng Sơn (đất đá, búa đá) giữ bờ tuyến trước; dạng Thủy (sóng nước, mái
+// chèo) theo bè hỗ trợ hàng sau. Đường xẻ dọc thân phát sáng vàng.
+// Xem tướng: hai dạng đứng cạnh nhau. Trong trận: dạng theo live.half.
 
 type V = [number, number, number];
 
@@ -235,7 +235,7 @@ function Half({
 }
 
 export function DocCuocModel(props: HeroModelProps & { preview?: boolean }) {
-  const half = props.live?.half;
+  const half = props.live?.half ?? (props.preview ? undefined : 'son');
   if (half) {
     // Trong trận mỗi unit là một nửa thân, căn giữa ô của mình
     const side = half === 'son' ? -1 : 1;

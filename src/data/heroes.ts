@@ -20,7 +20,8 @@ export type TraitId =
   | 'cung_thu'
   | 'thuat_si'
   | 'ky_si'
-  | 'tro_chien';
+  | 'tro_chien'
+  | 'doc_cuoc';
 export type HeroId =
   | 'kim_quy'
   | 'thach_sanh'
@@ -1295,9 +1296,10 @@ export const EXPANSION: HeroDef[] = [
     "traits": [
       "son_thuy",
       "ho_ve",
-      "tro_chien"
+      "tro_chien",
+      "doc_cuoc"
     ],
-    "roleLabel": "Chống chịu chia tuyến",
+    "roleLabel": "Hai dạng Sơn–Thủy theo đội hình",
     "origin": "Thần thoại & tín ngưỡng",
     "portrait": "assets/toon/doc_cuoc.jpg",
     "accentColor": "#2fbfae",
@@ -1313,19 +1315,19 @@ export const EXPANSION: HeroDef[] = [
       "startMana": 30
     },
     "skill": {
-      "name": "Sầm Sơn Hợp Nhất",
-      "shortDesc": "Vào trận Độc Cước tách hai nửa một tay một chân: nửa Sơn đứng ô xếp, nửa Thủy xuất hiện ô đối xứng bên kia sân, mỗi nửa 55% máu/công và dùng chung mana. Khi đủ mana hai nửa lao vào giữa sân hợp thể 3 giây, gây 320/520/900 sát thương phép và choáng diện rộng, nhận khiên lớn rồi tách lại. Một nửa ngã xuống thì mất nửa sức và không hợp thể được nữa.",
+      "name": "Giữ Bờ – Theo Bè",
+      "shortDesc": "Hệ độc nhất Một Thân Hai Bờ: đầu trận tùy đội hình mà Độc Cước mang dạng Sơn (tuyến trước thiếu Hộ Vệ: giữ ô xếp, +25% máu, +20 giáp/kháng phép, chiêu đập đất gây 320/520/900 sát thương phép, choáng và khiêu khích địch xung quanh) hoặc dạng Thủy (đã có từ 2 Hộ Vệ khác: lùi hàng sau, tầm 3, +25% tốc độ đánh, chiêu dựng khiên cho 3 đồng minh thấp máu nhất và đẩy sóng gây sát thương, làm chậm địch).",
       "color": "#2fbfae",
-      "tag": "Chống chịu chia tuyến",
+      "tag": "Hai dạng Sơn–Thủy",
       "values": [
         320,
         520,
         900
       ]
     },
-    "lore": "Thần Sầm Sơn tự xẻ đôi: nửa Sơn giữ bờ giữ làng, nửa Thủy theo bè giữ dân chài.",
+    "lore": "Thần Sầm Sơn một thân một tay một chân: khi giữ bờ giữ làng, khi theo bè giữ dân chài.",
     "rig": "son_tinh",
-    "guide": "Điểm mạnh\nCó mặt hai nơi cùng lúc: che hai tuyến, bắt địch phải chia sát thương; hợp thể choáng diện rộng giữa sân.\nĐiểm yếu\nMỗi nửa chỉ 55% máu/công nên mỏng, bị dồn chết một nửa là mất nửa sức và mất chiêu hợp thể.\nTình huống nên chọn\nKhi đội cần tank chia tuyến, kích Sơn Thủy/Hộ Vệ và có carry cần câu giờ.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nDồn sát thương diện rộng hoặc Thích Khách bắt lẻ nửa Thủy bên kia sân; giết một nửa trước khi đủ mana là Độc Cước không hợp thể được.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
+    "guide": "Điểm mạnh\nLinh hoạt theo đội hình: thiếu tank thì dạng Sơn giữ tuyến trước, đủ Hộ Vệ thì dạng Thủy lùi sau dựng khiên hỗ trợ; một tướng lấp hai vai.\nĐiểm yếu\nDạng được chốt đầu trận theo đội hình, không đổi giữa vòng; dạng Thủy máu giấy hơn, dạng Sơn chậm và dễ bị vòng qua.\nTình huống nên chọn\nKhi đội Sơn Thủy/Hộ Vệ cần một mảnh 4 tiền vừa tank vừa hỗ trợ tùy bài.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nNhìn dạng đầu trận mà xử: dạng Sơn thì vòng qua bằng Thích Khách/Kỵ Sĩ, dạng Thủy thì bắt lẻ hàng sau trước khi kịp dựng khiên.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
   }
 ];
 export const HERO_LIST: HeroDef[] = [

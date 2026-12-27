@@ -49,10 +49,8 @@ function createUnit(
   const thuatSi = getTraitTier(traits, 'thuat_si') > 0 && def.traits.includes('thuat_si');
   const tuBatTu = getTraitTier(traits, 'tu_bat_tu') > 0 && def.traits.includes('tu_bat_tu');
 
-  // Độc Cước: mỗi nửa thân chỉ giữ 55% máu/công của tướng 4 tiền thường.
-  const halfScale = heroId === 'doc_cuoc' ? 0.55 : 1;
-  const maxHp = Math.round((def.stats.hp * mul + (dauSi ? 160 : 0)) * halfScale);
-  const ad = Math.round(def.stats.ad * mul * (tuBatTu ? 1.2 : 1) * halfScale);
+  const maxHp = Math.round(def.stats.hp * mul + (dauSi ? 160 : 0));
+  const ad = Math.round(def.stats.ad * mul * (tuBatTu ? 1.2 : 1));
   const ap = Math.round(def.stats.ap + (thuatSi ? 30 : 0) + (tuBatTu ? 20 : 0));
 
   return {
@@ -147,30 +145,40 @@ export function initCombatState(
     );
   }
 
-  // Độc Cước tách đôi: nửa Sơn ở ô xếp, nửa Thủy ở ô đối xứng qua tâm sân.
-  // Tộc chỉ tính một lần (theo roster), hai nửa dùng chung mana.
-  for (const u of [...units]) {
+  // Độc Cước — hệ độc nhất Một Thân Hai Bờ: đầu trận nhìn đội hình trên sân
+  // để chọn dạng. Đội đã có từ 2 Hộ Vệ khác giữ tuyến trước -> dạng Thủy lùi
+  // hàng sau hỗ trợ; tuyến trước còn thiếu người -> dạng Sơn giữ ô xếp chống chịu.
+  for (const u of units) {
     if (u.heroId !== 'doc_cuoc') continue;
-    u.half = 'son';
-    const spot = findNearestValidTile(BOARD_ROWS - 1 - u.row, BOARD_COLS - 1 - u.col, (r, c) =>
-      units.some((o) => o.alive && o.row === r && o.col === c),
-    );
-    if (!spot) continue;
-    const twin = createUnit(
-      u.uid + '_thuy',
-      u.heroId,
-      u.star,
-      u.team,
-      spot.row,
-      spot.col,
-      u.team === 'player' ? playerTraits : enemyTraits,
-      preview,
-    );
-    twin.half = 'thuy';
-    twin.twinUid = u.uid;
-    u.twinUid = twin.uid;
-    u.manaSync = twin.manaSync = u.mana;
-    units.push(twin);
+    const otherGuards = units.filter(
+      (o) =>
+        o !== u &&
+        o.team === u.team &&
+        o.heroId !== 'doc_cuoc' &&
+        HERO_MAP[o.heroId].traits.includes('ho_ve'),
+    ).length;
+    if (otherGuards >= 2) {
+      u.half = 'thuy';
+      u.range = 3;
+      u.baseAs = Math.round(u.baseAs * 1.25 * 100) / 100;
+      const backRow = u.team === 'player' ? BOARD_ROWS - 1 : 0;
+      const spot = findNearestValidTile(backRow, u.col, (r, c) =>
+        units.some((o) => o !== u && o.alive && o.row === r && o.col === c),
+      );
+      if (spot) {
+        u.row = spot.row;
+        u.col = spot.col;
+        const [x, z] = oddRToWorld(spot.row, spot.col);
+        u.x = u.targetX = u.dashStartX = u.dashEndX = x;
+        u.z = u.targetZ = u.dashStartZ = u.dashEndZ = z;
+      }
+    } else {
+      u.half = 'son';
+      u.maxHp = Math.round(u.maxHp * 1.25);
+      u.hp = u.maxHp;
+      u.armor += 20;
+      u.mr += 20;
+    }
   }
 
   const state: CombatState = {
@@ -871,14 +879,6 @@ function castSkill(
   const apScale = (unit.ap / 100) * (support === 4 ? 1.55 : support ? 1.25 : 1);
   unit.mana = 0;
   unit.shardMana = 0;
-  if (unit.twinUid) {
-    const twin = state.units.find((o) => o.uid === unit.twinUid);
-    if (twin) {
-      twin.mana = 0;
-      twin.shardMana = 0;
-      twin.castLockTimer = Math.max(twin.castLockTimer, 0.3);
-    }
-  }
   unit.castAnim = CAST_SECONDS;
   unit.castLockTimer = 0.3;
 
@@ -1012,40 +1012,36 @@ function castSkill(
   };
   switch (unit.heroId) {
     case 'doc_cuoc': {
-      const twin = unit.twinUid
-        ? state.units.find((o) => o.uid === unit.twinUid && o.alive)
-        : undefined;
-      if (twin) {
-        // Hai nửa lao vào giữa sân hợp thể 3 giây: choáng + sát thương diện
-        // rộng quanh tâm sân, cả hai nhận khiên và miễn khống chế lúc hợp thể.
-        const son = unit.half === 'thuy' ? twin : unit;
-        const thuy = unit.half === 'thuy' ? unit : twin;
-        leap(state, son, 4, 3);
-        leap(state, thuy, 3, 3);
-        const [cx, cz] = oddRToWorld(3, 3);
-        const [, cz2] = oddRToWorld(4, 3);
-        center({ x: cx, z: (cz + cz2) / 2 });
-        pushFx('stun_ring', '#2fbfae', cx, (cz + cz2) / 2, { radius: 2.7, duration: 0.7 });
-        pushFx('wave_tether', '#ffb84d', son.x, son.z, { x2: thuy.x, z2: thuy.z, duration: 0.5 });
-        for (const half of [son, thuy]) {
-          half.mergedUntil = state.elapsed + 3;
-          half.immune = Math.max(half.immune ?? 0, state.elapsed + 3);
-          half.castAnim = CAST_SECONDS;
-          applyShield(state, half, power * 0.9, 3);
-        }
+      if (unit.half === 'thuy') {
+        // Dạng Thủy theo bè: dựng khiên cho 3 đồng minh thấp máu nhất,
+        // đẩy sóng gây sát thương và làm chậm địch quanh mục tiêu.
+        center(unit);
+        const needy = [...allies]
+          .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
+          .slice(0, 3);
+        for (const a of needy) applyShield(state, a, power * 0.85, 4);
+        pushFx('wave_tether', '#2fbfae', unit.x, unit.z, { x2: target.x, z2: target.z, duration: 0.5 });
+        pushFx('stun_ring', '#7fe7dc', target.x, target.z, { radius: 1.9, duration: 0.55 });
         for (const e of enemies) {
-          if (worldDistance(e.x, e.z, cx, (cz + cz2) / 2) > 2.7) continue;
-          e.stunTimer = Math.max(e.stunTimer, 1.5 + starIdx * 0.25);
+          if (hexDistance(e, target) > 1) continue;
+          e.slowTimer = Math.max(e.slowTimer, 2);
+          e.slowRate = Math.max(e.slowRate ?? 0, 0.4);
+          hit(e, 0.8);
+        }
+        addLog(state, 'Độc Cước dạng Thủy dựng khiên theo bè', '#2fbfae');
+      } else {
+        // Dạng Sơn giữ bờ: đập đất choáng + khiêu khích địch xung quanh,
+        // tự dựng khiên đá.
+        center(unit);
+        applyShield(state, unit, power * 0.9, 4);
+        taunt(1.75);
+        pushFx('stun_ring', '#e8a33d', unit.x, unit.z, { radius: 2.2, duration: 0.6 });
+        pushFx('sand_burst', '#c98a4b', unit.x, unit.z, { radius: 1.6, duration: 0.5 });
+        for (const e of near(unit, 1)) {
+          e.stunTimer = Math.max(e.stunTimer, 1.25 + starIdx * 0.25);
           hit(e);
         }
-        addLog(state, 'Độc Cước hợp thể Sầm Sơn giữa sân!', '#2fbfae');
-      } else {
-        // Một nửa đã ngã: không hợp thể được, nửa còn lại gồng giữ bờ.
-        center(unit);
-        applyShield(state, unit, power * 0.7, 3);
-        taunt(1.5);
-        for (const e of near(unit, 1)) hit(e, 0.5);
-        addLog(state, 'Độc Cước mất một nửa, gồng mình giữ bờ', '#e0a458');
+        addLog(state, 'Độc Cước dạng Sơn đập đất giữ bờ', '#e8a33d');
       }
       break;
     }
@@ -1979,23 +1975,6 @@ export function stepCombat(
 
   const before = state.elapsed;
   state.elapsed += dt;
-  // Độc Cước dùng chung một bể mana: mana hai nửa nạp được cộng vào bể
-  // (hệ số 0,8 để hai thân cùng đánh không nạp nhanh gấp đôi tướng thường).
-  for (const u of state.units) {
-    if (u.heroId !== 'doc_cuoc' || u.half !== 'son' || !u.twinUid) continue;
-    const twin = state.units.find((o) => o.uid === u.twinUid);
-    if (!twin || !u.alive || !twin.alive) continue;
-    const last = u.manaSync ?? u.mana;
-    const gain = u.mana - last + (twin.mana - last);
-    const pool = Math.max(
-      0,
-      Math.min(u.maxMana, last + (gain > 0 ? gain * 0.8 : gain)),
-    );
-    u.mana = pool;
-    twin.mana = pool;
-    u.manaSync = pool;
-    twin.manaSync = pool;
-  }
   if (before < 8 && state.elapsed >= 8) {
     for (const u of state.units) {
       if (!u.alive || !core(state, u, 19)) continue;

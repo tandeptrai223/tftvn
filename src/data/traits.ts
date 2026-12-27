@@ -404,6 +404,21 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
         "text": "Mạnh hơn 55%. Kỹ năng còn hồi 30 mana cho đồng minh thấp máu nhất."
       }
     ]
+  },
+  "doc_cuoc": {
+    "id": "doc_cuoc",
+    "name": "Một Thân Hai Bờ",
+    "color": "#2fbfae",
+    "breakpoints": [
+      1
+    ],
+    "summary": "Hệ độc nhất của Độc Cước: một thân một tay một chân, tùy đội hình mà giữ bờ hay theo bè.",
+    "tiers": [
+      {
+        "count": 1,
+        "text": "Đầu trận, Độc Cước nhìn đội hình trên sân để chọn dạng. Nếu đội đã có từ 2 Hộ Vệ khác giữ tuyến trước, Độc Cước mang dạng Thủy: lùi về hàng sau cùng cột, tầm đánh 3, +25% tốc độ đánh, chiêu dựng khiên cho đồng minh thấp máu và đẩy sóng làm chậm địch. Nếu tuyến trước còn thiếu người, Độc Cước mang dạng Sơn: giữ nguyên ô xếp, +25% máu, +20 giáp/kháng phép, chiêu đập đất choáng và khiêu khích địch xung quanh."
+      }
+    ]
   }
 };
 export const TRAIT_ORDER = Object.keys(TRAIT_DEFS) as TraitId[];

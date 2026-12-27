@@ -24,7 +24,7 @@ export interface CombatUnit {
   tree?:{row:number;col:number;until:number}; burning?:{source:CombatUnit;until:number;tick:number;dps:number};
   doom?:{source:CombatUnit;at:number;power:number}; transformed?:boolean; scales?:number;
   front?:boolean; reflected?:number; tripped?:boolean;
-  half?: 'son' | 'thuy'; twinUid?: string; mergedUntil?: number; manaSync?: number;
+  half?: 'son' | 'thuy'; // Độc Cước: dạng Sơn giữ bờ / dạng Thủy theo bè
   dealt: number;
   lost: number;
   absorbed: number;
