@@ -1,4 +1,5 @@
-import {unlocked,readSeason} from '../data/season';
+import {petRequirement,readSeason} from '../data/season';
+import {practiceTarget} from '../data/quest';
 import { Finale } from './Finale';
 import { arts, labels, savedArt, equipArt, type Art, type Selection } from '../data/finishers';
 import { HERO_MAP } from '../data/heroes';
@@ -65,8 +66,8 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                   target: pet === 'cao' ? 'ho' : 'cao',
                   from: 'Bạn',
                   to: 'Đối thủ',
-                  hp: 8,
-                  damage: 12,
+                  hp: practiceTarget.hp,
+                  damage: practiceTarget.damage,
                   art: preview,
                 }}
                 done={() => show(undefined)}
@@ -91,7 +92,7 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                 </nav>
                 {finish ? (
                   <>
-                    <p>Chọn chiêu để dùng mỗi khi bạn loại một đối thủ.</p>
+                    <p>Chọn chiêu để dùng mỗi khi bạn loại một đối thủ. {practiceTarget.note} Xem thử không tính XP hay kết quả trận.</p>
                     <div className="art-grid">
                       {arts.map((id) => {
                         const [name, skill] = labels[id].split(' · ');
@@ -126,14 +127,19 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                   <>
                     <p>
                       Nhấp chuột phải trên sân để di chuyển. Ở chợ phiên, chỉ vào món đồ còn hàng và nhấp
-                      chuột phải để nhặt.
+                      chuột phải để nhặt. Linh thú chưa mở vẫn hiện kèm điều kiện và tiến độ.
                     </p>
                     <div>
-                      {(Object.keys(pets) as PetId[]).filter(id=>unlocked(readSeason(),id)).map((id) => (
+                      {(Object.keys(pets) as PetId[]).map((id) => {
+                        const req = petRequirement(readSeason(), id);
+                        return (
                         <button
                           key={id}
                           data-pet={id}
+                          disabled={!req.unlocked}
                           aria-pressed={id === pet}
+                          title={req.label + ' · ' + req.progress}
+                          style={req.unlocked ? undefined : { opacity: 0.62 }}
                           onClick={() => {
                             choose(id);
                             close();
@@ -141,10 +147,11 @@ export function PetPicker({ pet, choose }: { pet: PetId; choose: (id: PetId) => 
                         >
                           <img src={pets[id].portrait} alt="" />
                           <strong>{pets[id].name}</strong>
-                          <span>{pets[id].note}</span>
+                          <span>{req.unlocked ? pets[id].note : req.label + ' · ' + req.progress}</span>
                           {id === pet && <Check size={22} />}
                         </button>
-                      ))}
+                        );
+                      })}
                     </div>
                   </>
                 )}

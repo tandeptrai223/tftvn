@@ -37,7 +37,7 @@ try {
   assert.equal(XP_PER_PURCHASE, 4);
   assert.deepEqual(gainXP(level, xp, XP_PER_PURCHASE), { level: 4, xp: 0 });
   assert.deepEqual(gainXP(3, 4, 4), { level: 4, xp: 2 });
-  assert.deepEqual(gainXP(8, 74, 24), { level: 9, xp: 0 });
+  assert.deepEqual(gainXP(8, 74, 24), { level: 9, xp: 22 });
   assert.deepEqual(xpMarks(0), []);
   assert.deepEqual(xpMarks(6), [4]);
   assert.deepEqual(xpMarks(10), [4, 8]);

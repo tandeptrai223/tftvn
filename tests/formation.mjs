@@ -6,7 +6,8 @@ const server = await createServer({
   appType: 'custom',
 });
 try {
-  const { movePlan, relocate } = await server.ssrLoadModule('/src/engine/formation.ts');
+  const { movePlan, relocate, formationWarning } =
+    await server.ssrLoadModule('/src/engine/formation.ts');
   const bench = (slot) => ({ kind: 'bench', slot });
   const board = (row, col) => ({ kind: 'board', row, col });
   const team = [board(4, 2), board(4, 4), board(7, 3), bench(0), bench(1)].map((location, i) => ({
@@ -28,7 +29,17 @@ try {
   assert.deepEqual(relocate(team, '0', bench(7), 3)[0].location, bench(7));
   for (const p of [board(3, 1), board(8, 2), board(4, 7), bench(9), bench(-1)])
     assert.equal(relocate(team, '0', p, 3), team);
-  console.log('Formation swaps, moves, unit limit and invalid targets OK');
+  assert.deepEqual(formationWarning(team, 3), {
+    board: 3,
+    bench: 2,
+    cap: 3,
+    missing: 0,
+    message: null,
+  });
+  assert.equal(formationWarning(team, 4).missing, 1);
+  assert.match(formationWarning(team, 4).message, /Chưa xếp đủ đội/);
+  assert.equal(formationWarning(team.slice(0, 2), 4).missing, 0);
+  console.log('Formation swaps, moves, unit limit, warning and invalid targets OK');
 } finally {
   await server.close();
 }

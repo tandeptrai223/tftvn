@@ -27,6 +27,18 @@ export function movePlan(roster: RosterUnit[], uid: string, to: Place, cap: numb
     return 'full';
   return { unit, other, to };
 }
+export function formationWarning(roster: RosterUnit[], cap: number) {
+  const board = roster.filter((u) => u.location.kind === 'board').length;
+  const bench = roster.length - board;
+  const missing = Math.max(0, Math.min(cap, roster.length) - board);
+  return {
+    board,
+    bench,
+    cap,
+    missing,
+    message: missing > 0 ? `Chưa xếp đủ đội: còn ${missing} ô sân trống.` : null,
+  };
+}
 export function relocate(roster: RosterUnit[], uid: string, to: Place, cap: number) {
   const plan = movePlan(roster, uid, to, cap);
   if (!plan || plan === 'full') return roster;

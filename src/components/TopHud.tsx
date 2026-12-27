@@ -1,6 +1,8 @@
 import { isHunt, roundLabel, isMarket } from '../engine/calendar';
 import { stageLoss } from '../engine/economy';
 import { PetPicker } from './PetPicker';
+import { courts } from './Courts';
+import { openCourt, readSeason } from '../data/season';
 import type { PetId } from '../data/pets';
 import React from 'react';
 import {
@@ -15,6 +17,8 @@ import {
   Swords,
   Volume2,
   VolumeX,
+  Settings,
+  X,
 } from 'lucide-react';
 import type { GameMode, GamePhase } from '../engine/types';
 
@@ -32,6 +36,10 @@ interface TopHudProps {
   maxBoard: number;
   speed: 1 | 2;
   muted: boolean;
+  lite: boolean;
+  courtId: number;
+  onToggleLite: () => void;
+  onSelectCourt: (n: number) => void;
   countdown: React.ReactNode;
   onStartCombat: () => void;
   onToggleMode: (mode: GameMode) => void;
@@ -57,6 +65,10 @@ export const TopHud: React.FC<TopHudProps> = ({
   maxBoard,
   speed,
   muted,
+  lite,
+  courtId,
+  onToggleLite,
+  onSelectCourt,
   countdown,
   onStartCombat,
   onToggleMode,
@@ -65,7 +77,14 @@ export const TopHud: React.FC<TopHudProps> = ({
   onOpenRoster,
   onOpenShowcase,
   home, onRestart,
-}) => {
+} ) => {
+  const [showSettings, setShowSettings] = React.useState(false);
+  React.useEffect(() => {
+    if (!showSettings) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowSettings(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showSettings]);
   return (
     <header className="top-hud">
       <div className="hud-brand">
@@ -158,24 +177,54 @@ export const TopHud: React.FC<TopHudProps> = ({
           <span className="hide-sm">60 tướng</span>
         </button>
 
-        <button
-          id="btn-speed"
-          className={`icon-btn ${speed === 2 ? 'active' : ''}`}
-          onClick={onToggleSpeed}
-          title="Tốc độ giao tranh"
-        >
-          <FastForward size={16} />
-          <span>{speed}×</span>
-        </button>
-
-        <button
-          id="btn-mute"
-          className="icon-btn square"
-          onClick={onToggleMute}
-          title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-        >
-          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-        </button>
+        <div className="settings-wrap">
+          <button
+            id="btn-settings"
+            className={`icon-btn square ${showSettings ? 'active' : ''}`}
+            onClick={() => setShowSettings((v) => !v)}
+            title="Cài đặt"
+            aria-label="Cài đặt"
+            aria-expanded={showSettings}
+          >
+            <Settings size={16} />
+          </button>
+          {showSettings && (
+            <div className="settings-popup" role="dialog" aria-label="Cài đặt">
+              <div className="settings-head">
+                <strong>⚙ Cài đặt</strong>
+                <button className="icon-btn square" aria-label="Đóng cài đặt" onClick={() => setShowSettings(false)}>
+                  <X size={14} />
+                </button>
+              </div>
+              <label className="settings-row">
+                <span>Đồ họa</span>
+                <button id="btn-graphics" aria-pressed={lite} onClick={onToggleLite}>
+                  {lite ? '✓ Đồ họa nhẹ' : 'Đồ họa đẹp'}
+                </button>
+              </label>
+              <label className="settings-row">
+                <span>Tốc độ giao tranh</span>
+                <button id="btn-speed" className={speed === 2 ? 'active' : ''} onClick={onToggleSpeed}>
+                  <FastForward size={14} /> {speed}×
+                </button>
+              </label>
+              <label className="settings-row">
+                <span>Âm thanh</span>
+                <button id="btn-mute" onClick={onToggleMute} title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
+                  {muted ? <VolumeX size={15} /> : <Volume2 size={15} />} {muted ? 'Đang tắt' : 'Đang bật'}
+                </button>
+              </label>
+              <label className="settings-row">
+                <span>Sàn đấu</span>
+                <select aria-label="Chọn sàn đấu" value={courtId} onChange={(e) => onSelectCourt(+e.target.value)}>
+                  {courts.map((c, i) => (
+                    <option key={i} value={i} disabled={!openCourt(readSeason(), i)}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+        </div>
 
         <button className="icon-btn square" title="Về sảnh chính" aria-label="Về sảnh chính" onClick={home}><House size={15}/></button>
         <button id="btn-restart"  className="icon-btn square" onClick={onRestart} title="Chơi lại từ đầu">

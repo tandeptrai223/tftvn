@@ -146,7 +146,7 @@ function Guide({
             </h4>
             <div>
               {group.map(({ hero: h, slot, sale }) => (
-                <div className="trait-member" key={h.id + slot}>
+                <div className="trait-member" key={h.id + slot} title={`${h.name} · ${h.cost} vàng`}>
                   <img src={h.portrait} alt="" style={{ borderColor: COST_COLORS[h.cost] }} />
                   <span>
                     {h.name}
@@ -232,6 +232,7 @@ export function TraitBadge({
           onClick={tap}
           className={'trait-item ' + (active ? 'active' : 'inactive')}
           data-trait={id}
+          title={`${def.name} · ${count}/${def.breakpoints.join('/')}`}
         >
           <span className="trait-emblem" style={{ borderColor: def.color }}>
             <Seal id={id} />

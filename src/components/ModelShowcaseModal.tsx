@@ -24,7 +24,11 @@ interface ModelShowcaseModalProps {
   onClose: () => void;
 }
 
+// Đại Bàng là quái tinh anh ngoài HERO_LIST (không vào pool/shop/cân bằng),
+// chỉ thêm vào showcase để xem mẫu shader cel-toon-3d.
+const ELITE_SHOWCASE: HeroId[] = ['dai_bang'];
 const SHOWCASE_HEROES: HeroId[] = [
+  ...ELITE_SHOWCASE,
   'son_tinh',
   'thuy_tinh',
   ...HERO_LIST.map((h) => h.id).filter((id) => !['son_tinh', 'thuy_tinh'].includes(id)),
@@ -41,7 +45,7 @@ const ANIM_OPTIONS: Array<{ id: AnimState; label: string }> = [
 export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, onClose }) => {
   const [heroId, setHeroId] = useState<HeroId>(
     () =>
-      HERO_LIST.find((h) => h.id === new URLSearchParams(location.search).get('tuong'))?.id ?? 'son_tinh',
+      SHOWCASE_HEROES.find((id) => id === new URLSearchParams(location.search).get('tuong')) ?? 'son_tinh',
   );
   const [star, setStar] = useState<1 | 2 | 3>(() =>
     new URLSearchParams(location.search).get('sao') === '3' ? 3 : 1,
@@ -110,7 +114,7 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
                 }}
               >
                 <img alt="" src={HERO_MAP[id].portrait} />
-                {HERO_MAP[id].name}
+                {ELITE_SHOWCASE.includes(id) ? `${HERO_MAP[id].name} tinh anh · mẫu cel` : HERO_MAP[id].name}
               </button>
             ))}
           </div>
@@ -254,8 +258,12 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
             ))}
           </div>
           <div className="sc3d-info-card">
-            <div className="sc3d-name">{def.name}</div>
-            <div className="sc3d-role">{def.roleLabel}</div>
+            <div className="sc3d-name">{ELITE_SHOWCASE.includes(heroId) ? `${def.name} tinh anh` : def.name}</div>
+            <div className="sc3d-role">
+              {ELITE_SHOWCASE.includes(heroId)
+                ? 'Quái tinh anh · mẫu cel-toon-3d (không vào pool/shop)'
+                : def.roleLabel}
+            </div>
             <div className="sc3d-skill">
               <strong>{showing ? core.name : def.skill.name}</strong>{' '}
               {showing ? core.effect : finale

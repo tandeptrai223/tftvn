@@ -297,4 +297,10 @@ export type SoundEffect =
   | 'fire_dash'
   | 'buff'
   | 'victory'
-  | 'defeat';
+  | 'defeat'
+  | 'coin'
+  | 'place'
+  | 'click'
+  | 'levelup'
+  | 'count_tick'
+  | 'count_go';

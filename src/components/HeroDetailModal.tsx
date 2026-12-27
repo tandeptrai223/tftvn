@@ -81,6 +81,13 @@ export const HeroDetailModal: React.FC<HeroDetailModalProps> = ({
                 <span className="md-skill-tag">{activeHero.skill.tag}</span>
               </div>
               <p>{activeHero.skill.shortDesc}</p>
+              <div className="md-skill-values" aria-label="Giá trị chiêu theo sao">
+                {activeHero.skill.values.map((value, index) => (
+                  <span key={index}>
+                    {'★'.repeat(index + 1)} {activeHero.cost === 5 && index === 2 ? 'Kết liễu' : value}
+                  </span>
+                ))}
+              </div>
               {activeHero.cost === 5 && <p>★★★ · Kết liễu toàn bộ địch khi tung chiêu.</p>}
             </div>
 
@@ -92,6 +99,10 @@ export const HeroDetailModal: React.FC<HeroDetailModalProps> = ({
               <div>
                 <span>Công (1★)</span>
                 <strong>{activeHero.stats.ad}</strong>
+              </div>
+              <div>
+                <span>Phép (1★)</span>
+                <strong>{activeHero.stats.ap}</strong>
               </div>
               <div>
                 <span>Giáp / KP</span>

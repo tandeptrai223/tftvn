@@ -127,7 +127,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Sát thủ dọa trẻ",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/ong_ba_bi.jpg",
+    "portrait": "assets/toon/ong_ba_bi.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 490.0,
@@ -166,7 +166,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Đấu sĩ lăn nảy",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/so_dua.jpg",
+    "portrait": "assets/toon/so_dua.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 680.0,
@@ -205,7 +205,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank rối nước",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/chu_teu.jpg",
+    "portrait": "assets/toon/chu_teu.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 850.0,
@@ -244,7 +244,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Mascot hỗ trợ",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/banh_chung_banh_giay.jpg",
+    "portrait": "assets/toon/banh_chung_banh_giay.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 530.0,
@@ -283,7 +283,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Sát thủ vận may",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/chang_ngoc_may_man.jpg",
+    "portrait": "assets/toon/chang_ngoc_may_man.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 540.0,
@@ -322,7 +322,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ quạt mo",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/thang_bom.jpg",
+    "portrait": "assets/toon/thang_bom.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 555.0,
@@ -361,7 +361,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ vỏ ốc",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/co_tien_oc.jpg",
+    "portrait": "assets/toon/co_tien_oc.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 680.0,
@@ -400,7 +400,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank trói đường thẳng",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/cay_tre_tram_dot.jpg",
+    "portrait": "assets/toon/cay_tre_tram_dot.jpg",
     "accentColor": "#7ed9b2",
     "stats": {
       "hp": 925.0,
@@ -439,7 +439,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Pháp sư gọi mưa",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/coc_kien_troi.jpg",
+    "portrait": "assets/toon/coc_kien_troi.jpg",
     "accentColor": "#78b4ff",
     "stats": {
       "hp": 665.0,
@@ -478,7 +478,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank trấn cửa",
     "origin": "Truyền thuyết",
-    "portrait": "/assets/toon/nghe_da.jpg",
+    "portrait": "assets/toon/nghe_da.jpg",
     "accentColor": "#7ed9b2",
     "stats": {
       "hp": 900.0,
@@ -517,7 +517,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Kỵ sĩ vệt lửa",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/ngua_chin_hong_mao.jpg",
+    "portrait": "assets/toon/ngua_chin_hong_mao.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 770.0,
@@ -556,7 +556,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ hiện hình",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/ong_but.jpg",
+    "portrait": "assets/toon/ong_but.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 630.0,
@@ -595,7 +595,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ rải lộc",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/than_tai.jpg",
+    "portrait": "assets/toon/than_tai.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 630.0,
@@ -634,7 +634,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Cung thủ gốc đa",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/chu_cuoi.jpg",
+    "portrait": "assets/toon/chu_cuoi.jpg",
     "accentColor": "#ef82b1",
     "stats": {
       "hp": 770.0,
@@ -673,7 +673,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ chỉ đỏ",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/ong_to_ba_nguyet.jpg",
+    "portrait": "assets/toon/ong_to_ba_nguyet.jpg",
     "accentColor": "#ef82b1",
     "stats": {
       "hp": 880.0,
@@ -712,7 +712,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Đấu sĩ tích vảy",
     "origin": "Truyền thuyết",
-    "portrait": "/assets/toon/ca_chep_hoa_rong.jpg",
+    "portrait": "assets/toon/ca_chep_hoa_rong.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 1030.0,
@@ -751,7 +751,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Cung thủ túi ba gang",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/chim_than_an_khe.jpg",
+    "portrait": "assets/toon/chim_than_an_khe.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 795.0,
@@ -791,7 +791,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Sát thủ kéo xuống sông",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/ma_da.jpg",
+    "portrait": "assets/toon/ma_da.jpg",
     "accentColor": "#c29cff",
     "stats": {
       "hp": 815.0,
@@ -830,7 +830,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Đấu sĩ chín cựa",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/ga_chin_cua.jpg",
+    "portrait": "assets/toon/ga_chin_cua.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 1005.0,
@@ -869,7 +869,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ cầu Ô Thước",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/chuc_nu.jpg",
+    "portrait": "assets/toon/chuc_nu.jpg",
     "accentColor": "#ef82b1",
     "stats": {
       "hp": 805.0,
@@ -908,7 +908,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Pháp sư mây mưa",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/phap_van.jpg",
+    "portrait": "assets/toon/phap_van.jpg",
     "accentColor": "#78b4ff",
     "stats": {
       "hp": 940.0,
@@ -947,7 +947,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Pháp sư sấm sét",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/phap_loi.jpg",
+    "portrait": "assets/toon/phap_loi.jpg",
     "accentColor": "#78b4ff",
     "stats": {
       "hp": 1040.0,
@@ -986,7 +986,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank giữ cổng chùa",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/ho_phap.jpg",
+    "portrait": "assets/toon/ho_phap.jpg",
     "accentColor": "#7ed9b2",
     "stats": {
       "hp": 1250.0,
@@ -1025,7 +1025,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank sóng hồ",
     "origin": "Truyền thuyết",
-    "portrait": "/assets/toon/trau_vang_ho_tay.jpg",
+    "portrait": "assets/toon/trau_vang_ho_tay.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 1275.0,
@@ -1064,7 +1064,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Pháp sư hoán hồn",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/hon_truong_ba.jpg",
+    "portrait": "assets/toon/hon_truong_ba.jpg",
     "accentColor": "#c29cff",
     "stats": {
       "hp": 965.0,
@@ -1103,7 +1103,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Đấu sĩ gáy sáng",
     "origin": "Cổ tích",
-    "portrait": "/assets/toon/bach_ke_tinh.jpg",
+    "portrait": "assets/toon/bach_ke_tinh.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 1205.0,
@@ -1142,7 +1142,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Cung thủ trống đồng",
     "origin": "Truyền thuyết",
-    "portrait": "/assets/toon/chim_lac.jpg",
+    "portrait": "assets/toon/chim_lac.jpg",
     "accentColor": "#eb8652",
     "stats": {
       "hp": 1195.0,
@@ -1181,7 +1181,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Pháp sư sổ sinh tử",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/diem_vuong.jpg",
+    "portrait": "assets/toon/diem_vuong.jpg",
     "accentColor": "#c29cff",
     "stats": {
       "hp": 1290.0,
@@ -1220,7 +1220,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Hỗ trợ chỉnh vận",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/ky_lan.jpg",
+    "portrait": "assets/toon/ky_lan.jpg",
     "accentColor": "#f0c54d",
     "stats": {
       "hp": 1305.0,
@@ -1259,7 +1259,7 @@ export const EXPANSION: HeroDef[] = [
     ],
     "roleLabel": "Tank dựng cột trời",
     "origin": "Thần thoại & tín ngưỡng",
-    "portrait": "/assets/toon/than_tru_troi.jpg",
+    "portrait": "assets/toon/than_tru_troi.jpg",
     "accentColor": "#7ed9b2",
     "stats": {
       "hp": 1500.0,
@@ -1297,7 +1297,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hộ vệ tiên phong',
     origin: 'Truyền thuyết',
     accentColor: '#e5bd58',
-    portrait: '/assets/toon/kim_quy.jpg',
+    portrait: 'assets/toon/kim_quy.jpg',
     stats: {
       hp: 800.0,
       ad: 45.0,
@@ -1327,7 +1327,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Đấu sĩ tích lũy',
     origin: 'Cổ tích',
     accentColor: '#f0ab45',
-    portrait: '/assets/toon/thach_sanh.jpg',
+    portrait: 'assets/toon/thach_sanh.jpg',
     stats: {
       hp: 705.0,
       ad: 52.0,
@@ -1357,7 +1357,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ biến hình',
     origin: 'Cổ tích',
     accentColor: '#f9be6b',
-    portrait: '/assets/toon/tam.jpg',
+    portrait: 'assets/toon/tam.jpg',
     stats: {
       hp: 530.0,
       ad: 37.0,
@@ -1387,7 +1387,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Tank bếp lửa',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#fc6846',
-    portrait: '/assets/toon/tao_quan.jpg',
+    portrait: 'assets/toon/tao_quan.jpg',
     stats: {
       hp: 775.0,
       ad: 44.0,
@@ -1417,7 +1417,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ giữ đất',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#d89643',
-    portrait: '/assets/toon/tho_dia.jpg',
+    portrait: 'assets/toon/tho_dia.jpg',
     stats: {
       hp: 555.0,
       ad: 38.0,
@@ -1447,7 +1447,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Đấu sĩ tạo khiên',
     origin: 'Truyền thuyết',
     accentColor: '#e4af6d',
-    portrait: '/assets/toon/da_trang.jpg',
+    portrait: 'assets/toon/da_trang.jpg',
     stats: {
       hp: 730.0,
       ad: 53.0,
@@ -1477,7 +1477,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Sát thủ cắn carry',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#408dcb',
-    portrait: '/assets/toon/ngu_tinh.jpg',
+    portrait: 'assets/toon/ngu_tinh.jpg',
     stats: {
       hp: 440.0,
       ad: 57.0,
@@ -1507,7 +1507,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ khởi nguồn',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#ffcdbb',
-    portrait: '/assets/toon/au_co.jpg',
+    portrait: 'assets/toon/au_co.jpg',
     stats: {
       hp: 730.0,
       ad: 49.0,
@@ -1537,7 +1537,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Đấu sĩ phép lướt sóng',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#4bdbde',
-    portrait: '/assets/toon/lac_long_quan.jpg',
+    portrait: 'assets/toon/lac_long_quan.jpg',
     stats: {
       hp: 905.0,
       ad: 64.0,
@@ -1567,7 +1567,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Xạ thủ dưa hấu',
     origin: 'Cổ tích',
     accentColor: '#ed6856',
-    portrait: '/assets/toon/mai_an_tiem.jpg',
+    portrait: 'assets/toon/mai_an_tiem.jpg',
     stats: {
       hp: 670.0,
       ad: 69.0,
@@ -1597,7 +1597,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ đánh dấu',
     origin: 'Truyền thuyết',
     accentColor: '#fdc3cc',
-    portrait: '/assets/toon/my_chau.jpg',
+    portrait: 'assets/toon/my_chau.jpg',
     stats: {
       hp: 680.0,
       ad: 47.0,
@@ -1627,7 +1627,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Đấu sĩ phá khiên',
     origin: 'Truyền thuyết',
     accentColor: '#868cec',
-    portrait: '/assets/toon/trong_thuy.jpg',
+    portrait: 'assets/toon/trong_thuy.jpg',
     stats: {
       hp: 880.0,
       ad: 63.0,
@@ -1657,7 +1657,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ vùng hồi máu',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#92e085',
-    portrait: '/assets/toon/chu_dong_tu.jpg',
+    portrait: 'assets/toon/chu_dong_tu.jpg',
     stats: {
       hp: 680.0,
       ad: 47.0,
@@ -1687,7 +1687,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ khiên phản đòn',
     origin: 'Truyền thuyết',
     accentColor: '#f4ade4',
-    portrait: '/assets/toon/tien_dung.jpg',
+    portrait: 'assets/toon/tien_dung.jpg',
     stats: {
       hp: 680.0,
       ad: 47.0,
@@ -1717,7 +1717,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Carry phép lấp biển',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#fe785a',
-    portrait: '/assets/toon/tinh_ve.jpg',
+    portrait: 'assets/toon/tinh_ve.jpg',
     stats: {
       hp: 840.0,
       ad: 64.0,
@@ -1747,7 +1747,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Xạ thủ nỏ thần',
     origin: 'Truyền thuyết',
     accentColor: '#f5c24f',
-    portrait: '/assets/toon/an_duong_vuong.jpg',
+    portrait: 'assets/toon/an_duong_vuong.jpg',
     stats: {
       hp: 770.0,
       ad: 80.0,
@@ -1777,7 +1777,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ tháp nỏ',
     origin: 'Truyền thuyết',
     accentColor: '#d78c4c',
-    portrait: '/assets/toon/cao_lo.jpg',
+    portrait: 'assets/toon/cao_lo.jpg',
     stats: {
       hp: 805.0,
       ad: 59.0,
@@ -1807,7 +1807,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Sát thủ lặn sâu',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#3698bf',
-    portrait: '/assets/toon/ha_ba.jpg',
+    portrait: 'assets/toon/ha_ba.jpg',
     stats: {
       hp: 765.0,
       ad: 81.0,
@@ -1837,7 +1837,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Tank quẫy sóng',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#29b28a',
-    portrait: '/assets/toon/thuong_luong.jpg',
+    portrait: 'assets/toon/thuong_luong.jpg',
     stats: {
       hp: 1050.0,
       ad: 66.0,
@@ -1867,7 +1867,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Pháp sư mê hoặc',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#d983e8',
-    portrait: '/assets/toon/ho_tinh.jpg',
+    portrait: 'assets/toon/ho_tinh.jpg',
     stats: {
       hp: 740.0,
       ad: 60.0,
@@ -1897,7 +1897,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Pháp sư sóng nước',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#95f7fa',
-    portrait: '/assets/toon/mau_thoai.jpg',
+    portrait: 'assets/toon/mau_thoai.jpg',
     stats: {
       hp: 765.0,
       ad: 61.0,
@@ -1927,7 +1927,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Tank hộ mệnh biển',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#76cdfe',
-    portrait: '/assets/toon/ca_ong.jpg',
+    portrait: 'assets/toon/ca_ong.jpg',
     stats: {
       hp: 1250.0,
       ad: 83.0,
@@ -1957,7 +1957,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Carry vật lý lao tuyến sau',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#ff5522',
-    portrait: '/assets/toon/thanh_giong.jpg',
+    portrait: 'assets/toon/thanh_giong.jpg',
     stats: {
       hp: 1195.0,
       ad: 96.0,
@@ -1987,7 +1987,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Đấu sĩ vật lý núi rừng',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#6cce71',
-    portrait: '/assets/toon/mau_thuong_ngan.jpg',
+    portrait: 'assets/toon/mau_thuong_ngan.jpg',
     stats: {
       hp: 1280.0,
       ad: 95.0,
@@ -2017,7 +2017,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Chỉ huy phép Thủy Cung',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#439eff',
-    portrait: '/assets/toon/long_vuong.jpg',
+    portrait: 'assets/toon/long_vuong.jpg',
     stats: {
       hp: 965.0,
       ad: 78.0,
@@ -2047,7 +2047,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Carry đấu sĩ đổi máu',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#99b843',
-    portrait: '/assets/toon/chan_tinh.jpg',
+    portrait: 'assets/toon/chan_tinh.jpg',
     stats: {
       hp: 1180.0,
       ad: 91.0,
@@ -2077,7 +2077,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Khống chế dựng núi',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#98dc71',
-    portrait: '/assets/toon/son_tinh.jpg',
+    portrait: 'assets/toon/son_tinh.jpg',
     stats: {
       hp: 1525.0,
       ad: 104.0,
@@ -2107,7 +2107,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Khống chế dâng nước',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#3cb7ef',
-    portrait: '/assets/toon/thuy_tinh.jpg',
+    portrait: 'assets/toon/thuy_tinh.jpg',
     stats: {
       hp: 1265.0,
       ad: 100.0,
@@ -2137,7 +2137,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Hỗ trợ thiên giới',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#f7cf75',
-    portrait: '/assets/toon/mau_thuong_thien.jpg',
+    portrait: 'assets/toon/mau_thuong_thien.jpg',
     stats: {
       hp: 1230.0,
       ad: 95.0,
@@ -2167,7 +2167,7 @@ export const HERO_LIST: HeroDef[] = [
     roleLabel: 'Pháp sư hoa và sấm',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#ed81c8',
-    portrait: '/assets/toon/lieu_hanh.jpg',
+    portrait: 'assets/toon/lieu_hanh.jpg',
     stats: {
       hp: 1215.0,
       ad: 98.0,
@@ -2200,7 +2200,7 @@ const monsters: HeroDef[] = [
     roleLabel: 'Ác điểu',
     origin: 'Thần thoại & tín ngưỡng',
     accentColor: '#408dcb',
-    portrait: '/assets/heroes/dai_bang.svg',
+    portrait: 'assets/heroes/dai_bang.svg',
     stats: {
       hp: 440.0,
       ad: 57.0,

@@ -4,11 +4,12 @@ import { BattleReport, ReportButton } from './components/BattleReport';
 import { teamReport, type Report } from './engine/report';
 import { arts, savedArt } from './data/finishers';
 import { Finale, TopFour, finalists, familiar, type Duel } from './components/Finale';
-import {complete,readSeason,save} from './data/season';
+import {complete,openCourt,readSeason,save} from './data/season';
+import { courts, HUE_COURT } from './components/Courts';
 import { pets, savedPet } from './data/pets';
 import { Medal, boons } from './components/Medals';
 import { victoryPath, type Prize } from './components/Nghe';
-import { movePlan, relocate, type Place } from './engine/formation';
+import { formationWarning, movePlan, relocate, type Place } from './engine/formation';
 import { UnitInfo } from './components/UnitInfo';
 import { Inventory, Item, ItemTooltip } from './components/Inventory';
 import { Market } from './components/Carousel';
@@ -68,7 +69,7 @@ import {
   type LobbyPlayer,
   type RoundPairing,
 } from './engine/lobby';
-import { isMuted, playSfx, setMuted, unlockAudio, setPrepDeadline, setBattleMusic } from './engine/sound';
+import { isMuted, playSfx, playVoice, resetVoiceKeys, setMuted, unlockAudio, setPrepDeadline, setBattleMusic, setLobbyMusic } from './engine/sound';
 import type { CombatState, GameMode, GamePhase, RosterUnit, ShopSlot } from './engine/types';
 import { ArenaScene } from './components/ArenaScene';
 import { TopHud } from './components/TopHud';
@@ -117,11 +118,24 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   const [gear, setGear] = useState<Gear>({ stock: initialStock(), stored: [], equipped: {} });
   const prepFill = useRef<HTMLSpanElement>(null);
   const [phase, setPhase] = useState<GamePhase>('prep');
+  const [countdown, setCountdown] = useState(0);
   useEffect(() => {
-    if (phase !== 'combat') return;
+    if (phase !== 'combat' || countdown > 0) return;
     setBattleMusic(true);
     return () => setBattleMusic(false);
-  }, [phase]);
+  }, [phase, countdown]);
+  // 3-2-1 countdown before combat actually starts; prep timer is untouched.
+  useEffect(() => {
+    if (countdown <= 0) return;
+    playSfx('count_tick');
+    const id = window.setTimeout(() => {
+      if (countdown === 1) {
+        setCountdown(0);
+        playSfx('count_go');
+      } else setCountdown(countdown - 1);
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [countdown]);
   const [round, setRound] = useState(1);
   const [side, pickSide] = useState<Faction | null>(null);
   const [boon, pickBoon] = useState('');
@@ -150,11 +164,27 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   useEffect(() => {
     const gestures = ['pointerdown', 'keydown', 'touchend'];
     for (const event of gestures) window.addEventListener(event, unlockAudio, true);
+    const click = (e: Event) => {
+      if ((e.target as HTMLElement).closest('button')) playSfx('click');
+    };
+    window.addEventListener('pointerdown', click, true);
     return () => {
       for (const event of gestures) window.removeEventListener(event, unlockAudio, true);
+      window.removeEventListener('pointerdown', click, true);
     };
   }, []);
+  useEffect(() => {
+    if (phase === 'combat') return;
+    setLobbyMusic(true);
+    return () => setLobbyMusic(false);
+  }, [phase]);
   const [muted, setMutedState] = useState(isMuted());
+  const [lite, setLite] = useState(() => localStorage.getItem('lite') !== 'off');
+  const [courtId, setCourtId] = useState(() => {
+    if (new URLSearchParams(location.search).get('san') === 'hue' && !localStorage.getItem('court')) return HUE_COURT;
+    const n = Number(localStorage.getItem('court') ?? 7);
+    return courts[n] && openCourt(readSeason(), n) ? n : 7;
+  });
   const [banner, setBanner] = useState<string | null>(
     'Bấm để xem · Kéo để xếp đội · Kéo xuống cửa hàng để bán',
   );
@@ -258,7 +288,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   // Live combat simulation ref + throttled React render tick
   const combatRef = useRef<CombatState | null>(null);
   const [lineup, setLineup] = useState<{ units: RosterUnit[] }>();
-  const trading = (phase === 'prep' && !market && !drafting && !topFour) || phase === 'combat';
+  const trading = (phase === 'prep' && !market && !drafting && !topFour) || phase === 'combat' || phase === 'round_end';
   const [prize, setPrize] = useState<Prize | null>(null);
   const [gathered, setGathered] = useState(0);
 
@@ -278,6 +308,9 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   function finishBattle(c: CombatState) {
     if (combatRef.current !== c || finishedBattle.current === c) return;
     finishedBattle.current = c;
+    if (mode !== 'sandbox') playSfx(c.winner === 'player' ? 'victory' : 'defeat');
+    if (mode !== 'sandbox' && c.winner === 'player' && hunt && round > 3)
+      playVoice('victory', `victory-boss-${round}`);
     if(mode!=='sandbox' && c.units.some(u=>u.team==='player'&&u.lucky))luck.current=2;
     if(mode !== 'sandbox' && !(story && round === 12 && c.winner !== 'player'))
     {
@@ -365,7 +398,11 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
       setRemovers((n) => n + 1);
       showTempBanner('Đã nhặt dụng cụ tháo đồ');
       playSfx('buy');
-    } else if (pickup.item === undefined) setGold(p.before + p.gold);
+    } else if (pickup.item === undefined) {
+      setGold((g) => g + p.gold);
+      showTempBanner(`Linh thú nhặt +${p.gold} vàng — mua được ngay ở cửa hàng!`);
+      playSfx('coin');
+    }
     else awardShard(pickup.item);
     setGathered((n) => n + 1);
   }
@@ -429,6 +466,24 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
     return [];
   }, [mode, nextOpponent, chapter, story, hunt]);
 
+  // Hương Nhi announcer: important rounds only, once per event/round.
+  useEffect(() => { resetVoiceKeys(); }, []);
+  useEffect(() => {
+    if (mode === 'sandbox' || phase !== 'prep') return;
+    if (market) playVoice('draft', `draft-${round}`);
+    else if (story && round === 12) playVoice('final', 'final-story');
+    else if (mode === 'waves' && lobbyPlayers.filter((p) => p.alive).length <= 2 && round > 3)
+      playVoice('final', 'final-duel');
+    else if (hunt && round > 3) playVoice('boss', `boss-${round}`);
+  }, [mode, phase, market, story, round, hunt, lobbyPlayers]);
+  useEffect(() => {
+    if (mode !== 'sandbox' && hp > 0 && hp <= 20) playVoice('lowhp', 'lowhp');
+  }, [mode, hp]);
+  useEffect(() => {
+    if (phase === 'victory') playVoice('victory', 'victory-match');
+    else if (phase === 'defeat') playVoice('defeat', 'defeat-match');
+  }, [phase]);
+
   // Keep combat visuals and results on the original stars through the reward sequence.
   const snapshot = phase === 'combat' || phase === 'round_end' ? lineup : undefined;
   const displayedRoster = useMemo(
@@ -454,6 +509,50 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   }
   const maxBoard = mode === 'sandbox' ? 9 : level;
   const boardCount = countBoardUnits(roster);
+  const benchUnits = roster
+    .filter((u) => u.location.kind === 'bench')
+    .sort((a, b) =>
+      a.location.kind === 'bench' && b.location.kind === 'bench' ? a.location.slot - b.location.slot : 0,
+    );
+  const formation = formationWarning(roster, maxBoard);
+  const missingOnBoard = formation.missing;
+  const canAutoFill =
+    phase === 'prep' && !isScouting && !drafting && !market && missingOnBoard > 0 && benchUnits.length > 0;
+  // Ưu tiên sao/giá cao; cận chiến đứng hàng trước (gần địch), tầm xa hàng sau, cột giữa trước.
+  const autoFillBoard = () => {
+    if (!canAutoFill) return;
+    const queue = [...benchUnits].sort(
+      (a, b) =>
+        b.star - a.star ||
+        HERO_MAP[b.heroId].cost - HERO_MAP[a.heroId].cost ||
+        HERO_MAP[a.heroId].stats.range - HERO_MAP[b.heroId].stats.range,
+    );
+    const cols = [3, 2, 4, 1, 5, 0, 6].filter((c) => c < BOARD_COLS);
+    let next = roster;
+    let placed = 0;
+    for (const unit of queue) {
+      if (placed >= missingOnBoard) break;
+      const ranged = HERO_MAP[unit.heroId].stats.range > 1.5;
+      const rows = ranged
+        ? [BOARD_ROWS - 1, BOARD_ROWS - 2, BOARD_ROWS - 3, PLAYER_ROW_START]
+        : [PLAYER_ROW_START, PLAYER_ROW_START + 1, PLAYER_ROW_START + 2, BOARD_ROWS - 1];
+      const spot = rows
+        .flatMap((row) => cols.map((col) => ({ kind: 'board' as const, row, col })))
+        .find((p) => !next.some((u) => u.location.kind === 'board' && u.location.row === p.row && u.location.col === p.col));
+      if (!spot) break;
+      const moved = relocate(next, unit.uid, spot, maxBoard);
+      if (moved !== next) {
+        next = moved;
+        placed++;
+      }
+    }
+    if (placed) {
+      setRoster(next);
+      setSelectedUid(null);
+      playSfx('buy');
+      showTempBanner(`Đã xếp nhanh ${placed} tướng lên sân (${boardCount + placed}/${maxBoard}). Kéo để chỉnh vị trí.`);
+    }
+  };
   const selectedUnit = useMemo(
     () => roster.find((u) => u.uid === selectedUid) ?? null,
     [roster, selectedUid],
@@ -490,7 +589,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
   });
   // rAF loop driving smooth 3D combat physics & skills
   useEffect(() => {
-    if (phase !== 'combat') return;
+    if (phase !== 'combat' || countdown > 0) return;
     let rafId = 0;
     let lastTime = performance.now();
     let uiAcc = 0;
@@ -529,7 +628,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
 
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [phase, speed]);
+  }, [phase, speed, countdown]);
 
   const handleToggleMode = (next: GameMode) => {
     if (next === mode) return;
@@ -674,7 +773,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
     combatRef.current = cs;
     setCombatTick((t) => t + 1);
     setPhase('combat');
-    playSfx('combat_start');
+    setCountdown(3);
   };
 
   // A single transition owns the automatic roll, including when shop lock is consumed.
@@ -702,10 +801,13 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
 
     const nextStreak = story ? (won ? 1 : -1) : battleStreak(round, streak, won);
     const reward = prize?.battle === c ? prize : null;
+    const goldTaken = reward?.path.some((p) => p.taken && p.item === undefined && !p.remover);
     if (reward) reward.path.forEach((_, i) => collect(reward, i));
     const before = reward?.before ?? gold;
     const income = getRoundIncome(round, before, won, nextStreak, cap, story);
-    const nextGold = before + (reward?.gold ?? income.total);
+    // Gold picked up during round_end is already in `gold` (minus any shop purchases);
+    // only add it here if the spirit never reached it.
+    const nextGold = reward ? gold + (goldTaken ? 0 : reward.gold) : gold + income.total;
 
     const xpEarned=XP_PER_BATTLE+(won?0:(c.playerTraits.find(t=>t.id==='phuc_loc')?.activeTier??0)*4);
     const { level: nextLevel, xp: nextXp } = gainXP(level, xp, xpEarned);
@@ -915,7 +1017,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
     setGold((g) => g - XP_COST);
     const { level: nextLevel, xp: nextXp } = gainXP(level, xp, XP_PER_PURCHASE);
     if (nextLevel > level) {
-      playSfx('upgrade');
+      playSfx('levelup');
       showTempBanner(`Lên Cấp ${nextLevel}! Có thể ra sân ${nextLevel} tướng.`);
     }
     setXp(nextXp);
@@ -978,6 +1080,8 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
       playSfx('buy');
       if (timing === 'after')
         showTempBanner(def.name + ' sẽ ghép sao sau giao tranh nếu vẫn đủ 3 bản sao.');
+      else if (benchSlot >= 0)
+        showTempBanner(`${def.name} đã vào hàng chờ ô ${benchSlot + 1}/9 · Kéo lên sân hoặc bấm Xếp nhanh.`, 2200);
     }
   };
 
@@ -1048,7 +1152,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
       showTempBanner('Sân đã đầy. Thả lên một tướng để đổi chỗ.');
       return;
     }
-    if (plan) setRoster((prev) => relocate(prev, uid, to, maxBoard));
+    if (plan) { setRoster((prev) => relocate(prev, uid, to, maxBoard)); playSfx('place'); }
   };
   const handleSandboxAddHero = (heroId: HeroId, ultimate = false) => {
     if (!trading || mode !== 'sandbox') return;
@@ -1284,6 +1388,8 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
         )}
         {!showShowcase && (
           <ArenaScene
+            lite={lite}
+            courtId={courtId}
             pet={pet}
             prize={reward}
             onPickup={(index) => {
@@ -1364,6 +1470,16 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
           maxBoard={maxBoard}
           speed={speed}
           muted={muted}
+          lite={lite}
+          courtId={courtId}
+          onToggleLite={() => { localStorage.setItem('lite', lite ? 'off' : 'on'); setLite(!lite); }}
+          onSelectCourt={(n) => {
+            setCourtId(n);
+            localStorage.setItem('court', String(n));
+            const url = new URL(location.href);
+            url.searchParams.delete('san');
+            if (url.href !== location.href) history.replaceState(history.state, '', url);
+          }}
           onStartCombat={() => handleStartCombat()}
           countdown={
             ready ? (
@@ -1469,7 +1585,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
             onChange={setGear}
           />
         )}
-        {(trading || phase === 'round_end') &&
+        {trading &&
           !duel &&
           !isScouting &&
           !showShowcase &&
@@ -1553,7 +1669,7 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
           <div className={`round-banner ${combat.winner === 'player' ? 'victory' : 'defeat'}`}>
             <h2>
               {running
-                ? 'Chuột phải để nhặt thưởng · ' + gathered + '/' + reward.path.length
+                ? 'Di chuột/chạm để linh thú chạy nhặt thưởng · ' + gathered + '/' + reward.path.length
                 : combat.winner === 'player'
                   ? 'Chiến Thắng!'
                   : 'Thất Bại'}
@@ -1644,6 +1760,47 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
           </div>
         )}
 
+        {(phase === 'prep' || phase === 'combat') && !isScouting && !showShowcase && !drafting && !market && (
+          <>
+            {phase === 'prep' && (<div
+              role="status"
+              style={{
+                position: 'fixed', top: 104, left: '50%', transform: 'translateX(-50%)', zIndex: 45,
+                display: 'flex', gap: 14, padding: '5px 14px', borderRadius: 999, pointerEvents: 'none',
+                background: 'rgba(20,14,10,.88)', border: '1px solid rgba(242,193,78,.5)',
+                color: '#ffe8b0', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap',
+              }}
+            >
+              <span style={{ color: '#ff9d8a' }}>
+                ▲ Đội địch phía trên: {hunt?.name ?? (story ? chapter.name : nextOpponent?.name ?? 'Đối thủ')} · {activeEnemies.length} tướng
+              </span>
+              <span style={{ color: missingOnBoard && benchUnits.length ? '#ffd166' : '#9fe8c0' }}>
+                ▼ Đội bạn phía dưới: {boardCount}/{maxBoard} trên sân
+                {formation.message
+                  ? ` · ${formation.message} Kéo tướng từ hàng chờ lên sân!`
+                  : boardCount < maxBoard
+                    ? ` · còn thiếu ${maxBoard - boardCount}, mua thêm tướng ở cửa hàng`
+                    : ' · đã xếp đủ'}
+              </span>
+              {canAutoFill && (
+                <button type="button" onClick={autoFillBoard} style={{
+                  pointerEvents: 'auto', padding: '2px 10px', borderRadius: 999, fontWeight: 800,
+                  fontSize: 12, border: '1px solid #8cf0e7', color: '#fff', cursor: 'pointer',
+                  background: 'linear-gradient(180deg,#28a99e,#186f68)', whiteSpace: 'nowrap',
+                }}>⚡ Xếp nhanh +{Math.min(missingOnBoard, benchUnits.length)}</button>
+              )}
+            </div>)}
+          </>
+        )}
+
+        {countdown > 0 && (
+          <div aria-live="assertive" style={{position:'fixed',inset:0,zIndex:80,display:'grid',placeItems:'center',pointerEvents:'none',background:'radial-gradient(circle,transparent 30%,rgba(10,5,2,.45) 100%)'}}>
+            <div key={countdown} style={{textAlign:'center',color:'#ffe8b0',textShadow:'0 4px 24px rgba(0,0,0,.8)'}}>
+              <div style={{fontSize:22,fontWeight:800,letterSpacing:2}}>VÒNG {round} · CHUẨN BỊ GIAO TRANH</div>
+              <div style={{fontSize:150,fontWeight:900,lineHeight:1.05}}>{countdown}</div>
+            </div>
+          </div>
+        )}
         <ShopBar
           free={free}
           cap={cap}

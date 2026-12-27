@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { AnimState } from './types';
 import type { HeroId } from '../../data/heroes';
 import type { ReactNode } from 'react';
+import { celVertex, celFragment, inkVertex, inkFragment } from './celToon';
 const iron = '#243447',
   steel = '#607584',
   gold = '#f4ab40',
@@ -157,10 +158,22 @@ function animal(id: HeroId) {
       horn(steel, [s * 0.168, 1.535, 0.065], [0.085, 0.42, 0.065], -0.98, -s * 0.51);
     }
     horn(gold, [0, 1.315, 0.462], [0.101, 0.305, 0.101], 2.06);
+    // Tinh anh Đại Bàng: vương miện gai, mỏ dài cong, mắt đỏ rực, giáp ngực gai.
+    for (let i = -3; i <= 3; i++)
+      horn(i % 2 ? bone : gold, [i * 0.075, 1.56 - Math.abs(i) * 0.02, 0.16], [0.045, 0.34 - Math.abs(i) * 0.035, 0.05], -0.55, -i * 0.16);
+    // Đầu mỏ móc đen: nhỏ và ôm sát mỏ vàng, tránh thành mảng tam giác đen chìa ra
+    // (hull mực đẩy normal 0.028 làm nón nhọn phình thêm).
+    horn('#2b1a12', [0, 1.285, 0.585], [0.042, 0.21, 0.042], 2.5);
+    for (const s of sides) {
+      egg('#ff1a1a', [s * 0.105, 1.41, 0.42], [0.055, 0.04, 0.035], 0, s * 0.3);
+      horn(bone, [s * 0.16, 1.5, 0.3], [0.04, 0.3, 0.045], -0.7, -s * 0.45);
+      for (let j = 0; j < 3; j++)
+        horn(steel, [s * (0.14 + j * 0.07), 1.02 - j * 0.13, 0.3 - j * 0.03], [0.05, 0.26, 0.05], 0.5, -s * 0.5);
+    }
     for (const s of sides) {
       egg(flame, [s * 0.105, 1.403, 0.391], [0.061, 0.029, 0.026], 0, s * 0.262);
       for (let j = 0; j < 3; j++)
-        horn(gold, [s * 0.108 + j * 0.035, 0.682, 0.241], [0.029, 0.234, 0.037], 2.741);
+        horn(gold, [s * 0.108 + j * 0.04, 0.66, 0.27], [0.04, 0.36, 0.05], 2.741);
     }
     pieces.push({ g: flush(), p: [0, 0, 0] });
     for (const s of sides) {
@@ -255,6 +268,7 @@ function animal(id: HeroId) {
   }
   return pieces;
 }
+// Cel-toon-3d dùng chung ở ./celToon (mẫu Đại Bàng tinh anh).
 export function Legend({
   heroId,
   animState,
@@ -306,18 +320,39 @@ export function Legend({
     });
   });
   return (
-    <group ref={ref} scale={horse ? 0.892 : 1}>
-      {pieces.map(({ g, p }, i) => (
-        <mesh key={i} geometry={g} position={p} castShadow>
-          <meshStandardMaterial
-            vertexColors
-            metalness={horse ? 0.32 : 0.12}
-            roughness={0.49}
-            emissive={star === 3 ? '#9d5506' : '#050203'}
-            color={star === 3 ? '#ffcf53' : 'white'}
-          />
-        </mesh>
-      ))}
+    <group ref={ref} scale={horse ? 0.892 : wings ? 1.22 : 1}>
+      {pieces.map(({ g, p }, i) =>
+        wings ? (
+          <group key={i} position={p}>
+            <mesh geometry={g} castShadow>
+              <shaderMaterial
+                vertexShader={celVertex}
+                fragmentShader={celFragment}
+                defines={{ USE_VERTEX_COLOR: 1 }}
+                uniforms={{ tint: { value: new T.Color(star === 3 ? '#ffcf53' : 'white') } }}
+              />
+            </mesh>
+            <mesh geometry={g}>
+              <shaderMaterial
+                side={T.BackSide}
+                vertexShader={inkVertex}
+                fragmentShader={inkFragment}
+                uniforms={{ uWidth: { value: 0.028 } }}
+              />
+            </mesh>
+          </group>
+        ) : (
+          <mesh key={i} geometry={g} position={p} castShadow>
+            <meshStandardMaterial
+              vertexColors
+              metalness={horse ? 0.32 : 0.12}
+              roughness={0.49}
+              emissive={star === 3 ? '#9d5506' : '#050203'}
+              color={star === 3 ? '#ffcf53' : 'white'}
+            />
+          </mesh>
+        ),
+      )}
       {children && (
         <group scale={0.81} position={[0, 0.426, -0.105]}>
           {children}

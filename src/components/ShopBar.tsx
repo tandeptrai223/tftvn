@@ -71,7 +71,7 @@ export const ShopBar: React.FC<ShopBarProps> = ({
   onSandboxAddHero,
   onInspectHero,
 }) => {
-  const trading = phase === 'prep' || phase === 'combat';
+  const trading = phase === 'prep' || phase === 'combat' || phase === 'round_end';
   const [selling, setSelling] = React.useState(false);
   React.useEffect(() => setSelling(false), [phase]);
   const bench = roster.filter((u) => u.location.kind === 'bench');

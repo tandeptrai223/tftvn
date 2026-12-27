@@ -11,7 +11,7 @@
   isolation: isolate;
   background:
     radial-gradient(ellipse at 50% 42%, #1b476693, #051325e8 74%),
-    url('/assets/arena_backdrop.jpg') center/cover;
+    url(../assets/arena_backdrop.jpg) center/cover;
 }
 .finale > div:not(.duel-heading, .duel-result) {
   position: absolute !important;

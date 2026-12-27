@@ -1,4 +1,4 @@
-import {openCourt,readSeason} from '../data/season';
+import {readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
 import { CourtFrame } from './CourtFrame';
 import type { PetId } from '../data/pets';
@@ -7,6 +7,7 @@ import { FormationDrag, type DragProps } from './FormationDrag';
 import { HueCourt } from './HueCourt';
 import { courts, CourtDecor, HUE_COURT, MARSH } from './Courts';
 import { RiverCourt, Water, engrave } from './RiverCourt';
+import { CourtGradeDecor, CourtLandscape, clampCourtGrade, courtSky } from './CourtUpgrade';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useTexture } from '@react-three/drei';
@@ -26,6 +27,8 @@ import { Unit3D } from './Unit3D';
 import { VfxLayer3D } from './VfxLayer3D';
 
 interface ArenaSceneProps extends DragProps {
+  lite: boolean;
+  courtId: number;
   pet: PetId;
   paused?: boolean;
   prize: Prize | null;
@@ -40,7 +43,7 @@ interface ArenaSceneProps extends DragProps {
 }
 
 const BackdropPanorama: React.FC = () => {
-  const tex = useTexture('/assets/arena_backdrop.jpg');
+  const tex = useTexture('assets/arena_backdrop.jpg');
   tex.colorSpace = THREE.SRGBColorSpace;
   return (
     <mesh position={[0, 3.2, -16]} rotation={[-0.18, 0, 0]} receiveShadow={false}>
@@ -203,17 +206,15 @@ function CourtView({ night }: { night: boolean }) {
   const { camera, size } = useThree();
   React.useLayoutEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
-    camera.fov = night ? 44 : 38;
-    if (night)
-      camera.setViewOffset(size.width, size.height, 0, size.height * 0.036, size.width, size.height);
-    else camera.clearViewOffset();
+    camera.fov = night ? 46 : 40;
+    camera.setViewOffset(size.width, size.height, 0, size.height * (night ? 0.075 : 0.055), size.width, size.height);
     camera.updateProjectionMatrix();
   }, [night, camera, size.width, size.height]);
   return null;
 }
 const CameraRig: React.FC<{ combat: CombatState | null }> = ({ combat }) => {
   const { camera } = useThree();
-  const basePos = useMemo(() => new THREE.Vector3(0, 9.6, 15.6), []);
+  const basePos = useMemo(() => new THREE.Vector3(0, 10.3, 16.9), []);
 
   useFrame(() => {
     const shake = combat ? combat.screenShake : 0;
@@ -228,8 +229,23 @@ const CameraRig: React.FC<{ combat: CombatState | null }> = ({ combat }) => {
   return null;
 };
 
-const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
+type ArenaBoardProps = {
+  id: number;
+  grade: number;
+  equipment: Record<string, number[]>;
+  phase: GamePhase;
+  roster: ArenaSceneProps['roster'];
+  waveEnemies: WaveUnitPlacement[];
+  combat: CombatState | null;
+  selectedUid: string | null;
+  isScouting?: boolean;
+  onSelectUnit: (uid: string) => void;
+  onInspectEnemy: (index: number) => void;
+};
+
+const ArenaBoard: React.FC<ArenaBoardProps> = ({
   id,
+  grade: rawGrade,
   equipment,
   phase,
   roster,
@@ -268,6 +284,8 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
   const bodies = useRef<THREE.InstancedMesh>(null!),
     rims = useRef<THREE.InstancedMesh>(null!);
   const palette = courts[id].colors;
+  const grade = clampCourtGrade(rawGrade);
+  const gradeRim = ['#6c4a2f', '#d99a35', '#37b8a2', '#f2bd4b', '#6ff2d2'][grade - 1];
   React.useLayoutEffect(() => {
     const mat = new THREE.Matrix4(),
       color = new THREE.Color();
@@ -284,37 +302,40 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
           : '#7f97a3'
         : palette[(isPlayer ? 0 : 2) + ((row + col) % 2)];
       bodies.current.setColorAt(i, color.set(lit ? '#f4c862' : fill));
-      rims.current.setColorAt(i, color.set(lit ? '#ffe07d' : isScouting ? '#2f5866' : palette[4]));
+      rims.current.setColorAt(i, color.set(lit ? '#ffe07d' : isScouting ? '#2f5866' : grade >= 3 ? gradeRim : palette[4]));
     });
     for (const mesh of [bodies.current, rims.current]) {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor!.needsUpdate = true;
     }
-  }, [tiles, isScouting, hoveredTile, palette]);
+  }, [tiles, isScouting, hoveredTile, palette, grade, gradeRim]);
   return (
     <group>
       {/* Heavy carved lacquerboard foundation (shifts to cool slate-bronze when scouting) */}
       <mesh position={[0, -0.22, 0.35]} receiveShadow castShadow>
         <boxGeometry args={[11.4, 0.44, 11.4]} />
         <meshStandardMaterial
-          color={isScouting ? '#23323b' : '#102032'}
-          roughness={0.62}
-          metalness={0.18}
+          color={isScouting ? '#23323b' : ['#2b211c', '#241f2b', '#17332f', '#33231d', '#12333a'][grade - 1]}
+          roughness={grade >= 4 ? 0.42 : 0.62}
+          metalness={grade >= 2 ? 0.28 : 0.12}
+          flatShading
         />
       </mesh>
       {/* Inner gilded brass trim plate */}
       <mesh position={[0, -0.02, 0.12]} receiveShadow>
         <boxGeometry args={[10.7, 0.08, 10.1]} />
         <meshStandardMaterial
-          color={isScouting ? '#3c5d69' : palette[5]}
-          roughness={0.48}
-          metalness={0.35}
+          color={isScouting ? '#3c5d69' : grade === 1 ? palette[5] : gradeRim}
+          roughness={grade >= 4 ? 0.3 : 0.48}
+          metalness={grade >= 2 ? 0.55 : 0.25}
+          emissive={gradeRim}
+          emissiveIntensity={grade >= 5 ? 0.28 : grade >= 3 ? 0.1 : 0}
         />
       </mesh>
       {/* Center line dividing enemy / player sides */}
       <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[10.3, 0.1]} />
-        <meshBasicMaterial color={isScouting ? '#5eead4' : '#d9a441'} transparent opacity={0.85} />
+        <meshBasicMaterial color={isScouting ? '#5eead4' : gradeRim} transparent opacity={grade >= 5 ? 1 : 0.85} />
       </mesh>
 
       <instancedMesh
@@ -329,7 +350,7 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
         onPointerOut={() => setHoveredTile(null)}
       >
         <cylinderGeometry args={[HEX_RADIUS * 0.94, HEX_RADIUS * 0.96, 0.06, 6]} />
-        <meshStandardMaterial onBeforeCompile={engrave} roughness={0.58} metalness={0.08} />
+        <meshStandardMaterial onBeforeCompile={engrave} roughness={grade >= 4 ? 0.44 : 0.58} metalness={grade >= 3 ? 0.16 : 0.08} flatShading />
       </instancedMesh>
       <instancedMesh ref={rims} args={[undefined, undefined, tiles.length]}>
         <ringGeometry args={[HEX_RADIUS * 0.91, HEX_RADIUS * 0.949, 6]} />
@@ -338,7 +359,7 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
       {/* 9-Slot Bench Pedestal Row */}
       <mesh position={[0, -0.06, benchSlots[0].z]} receiveShadow castShadow>
         <boxGeometry args={[11.2, 0.16, 1.48]} />
-        <meshStandardMaterial color={id === HUE_COURT ? '#861e1a' : '#162933'} roughness={0.62} />
+        <meshStandardMaterial color={id === HUE_COURT ? '#861e1a' : ['#2b211c', '#241f2b', '#17332f', '#33231d', '#12333a'][grade - 1]} roughness={grade >= 4 ? 0.42 : 0.62} flatShading />
       </mesh>
       {id === HUE_COURT &&
         [-1, 1].map((s) => (
@@ -452,50 +473,99 @@ const ArenaBoard: React.FC<ArenaSceneProps & { id: number }> = ({
   );
 };
 
+
+/**
+ * The real in-match court world: sky/fog tint, lighting, the chosen court's
+ * own decor (HueCourt / RiverCourt / CourtDecor + sea & lanterns), the
+ * cumulative CourtLandscape and CourtGradeDecor. The match and the lobby
+ * court preview both render this exact scene — the preview is the real
+ * court taken out of the game, not a miniature rebuild.
+ */
+export function CourtWorld({
+  id,
+  grade,
+  lite,
+  children,
+}: {
+  id: number;
+  grade: number;
+  lite: boolean;
+  children?: React.ReactNode;
+}) {
+  const night = id === HUE_COURT || id === MARSH || id === 10;
+  return (
+    <>
+      <color attach="background" args={[night ? '#0b142a' : courtSky[clampCourtGrade(grade) - 1].bg]} />
+      <fog attach="fog" args={[night ? '#10172e' : courtSky[clampCourtGrade(grade) - 1].fog, 26, 58]} />
+      <ambientLight intensity={night ? 0.54 : 0.68} color={night ? '#efe7ff' : '#fff2d8'} />
+      <hemisphereLight args={night ? ['#b0d6ff', '#633844', 0.78] : ['#ffe8bd', '#224a52', 0.78]} />
+      <directionalLight
+        position={[8, 16, 9]}
+        intensity={night ? 1.24 : 1.5}
+        color="#fff0cf"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
+      />
+      <directionalLight position={[-10, 6, -8]} intensity={1.7} color="#9edbff" />
+      <Suspense fallback={null}>
+        {id === HUE_COURT ? (
+          <HueCourt lite={lite} />
+        ) : (
+          <>
+            {!night && <BackdropPanorama />}
+            <AnimatedSeaAndLanterns id={id} />
+            {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
+          </>
+        )}
+        <CourtLandscape grade={grade} />
+        <CourtGradeDecor grade={grade} />
+        {children}
+      </Suspense>
+    </>
+  );
+}
+
+/**
+ * Lobby court preview: the real ArenaBoard (foundation, hex tiles, bench)
+ * inside the real CourtWorld at the previewed grade, empty roster. Pressing
+ * grade 1-5 in the lobby re-renders this exact in-match court + cumulative
+ * landscape at that grade.
+ */
+export function ArenaCourtPreview({ courtId, grade }: { courtId: number; grade: number }) {
+  return (
+    <CourtWorld id={courtId} grade={grade} lite={false}>
+      <ArenaBoard
+        id={courtId}
+        grade={grade}
+        equipment={{}}
+        phase="prep"
+        roster={[]}
+        waveEnemies={[]}
+        combat={null}
+        selectedUid={null}
+        onSelectUnit={() => {}}
+        onInspectEnemy={() => {}}
+      />
+    </CourtWorld>
+  );
+}
+
 export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
   const dragHud = useRef<HTMLDivElement>(null);
-  const [id, setId] = useState(() => {
-    if (new URLSearchParams(location.search).get('san') === 'hue' && !localStorage.getItem('court')) return HUE_COURT;
-    const n = Number(localStorage.getItem('court') ?? 7);
-    return courts[n]&&openCourt(readSeason(),n) ? n : 7;
-  });
+  const id = props.courtId;
   const night = id === HUE_COURT || id===MARSH||id===10;
   const season=useMemo(readSeason,[]);
   const grade=season.courts[id]??1;
   const film = props.phase === 'combat' ? props.combat?.finale : undefined;
   const caster = film ? props.combat?.units.find((u) => u.uid === film.caster) : undefined;
-  const [lite, setLite] = useState(() => localStorage.getItem('lite') !== 'off');
+  const lite = props.lite;
   return (
     <div className="arena-canvas-wrap" onContextMenu={(e) => e.preventDefault()}>
       {film && caster ? <ExecutionTitle id={caster.heroId} clock={film} /> : <CourtFrame />}
-      <div className="courtOptions">
-        <select
-          aria-label="Chọn sàn đấu"
-          value={id}
-          onChange={(e) => {
-            setId(+e.target.value);
-            localStorage.setItem('court', e.target.value);
-            const url = new URL(location.href);
-            url.searchParams.delete('san');
-            if (url.href !== location.href) history.replaceState(history.state, '', url);
-          }}
-        >
-          {courts.map((c, i) => (
-            <option key={i} value={i} disabled={!openCourt(season,i)}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <button
-          aria-pressed={lite}
-          onClick={() => {
-            localStorage.setItem('lite', lite ? 'off' : 'on');
-            setLite(!lite);
-          }}
-        >
-          {lite ? '✓ Đồ họa nhẹ' : 'Đồ họa đẹp'}
-        </button>
-      </div>
       <div ref={dragHud} hidden className="unit-drag">
         <strong />
         <output />
@@ -504,45 +574,10 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
         frameloop={props.paused ? 'demand' : 'always'}
         shadows={!lite}
         dpr={lite ? 0.85 : [1, 1.5]}
-        camera={{ position: [0, 9.6, 15.6], fov: 38, near: 0.5, far: 85 }}
+        camera={{ position: [0, 10.3, 16.9], fov: 40, near: 0.5, far: 85 }}
         gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
       >
-        <color attach="background" args={[night ? '#0b142a' : '#1d3a42']} />
-        <fog attach="fog" args={[night ? '#10172e' : '#243f45', 26, 52]} />
-
-        {/* Warm golden-hour Vietnamese lighting */}
-        <ambientLight intensity={night ? 0.54 : 0.68} color={night ? '#efe7ff' : '#fff2d8'} />
-        <hemisphereLight args={night ? ['#b0d6ff', '#633844', 0.78] : ['#ffe8bd', '#224a52', 0.78]} />
-        <directionalLight
-          position={[8, 16, 9]}
-          intensity={night ? 1.24 : 1.5}
-          color="#fff0cf"
-          castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-camera-left={-10}
-          shadow-camera-right={10}
-          shadow-camera-top={10}
-          shadow-camera-bottom={-10}
-        />
-        <directionalLight position={[-10, 6, -8]} intensity={1.7} color="#9edbff" />
-
-        <Suspense fallback={null}>
-          {id === HUE_COURT ? (
-            <HueCourt lite={lite} />
-          ) : (
-            <>
-              {!night && <BackdropPanorama />}
-              <AnimatedSeaAndLanterns id={id} />
-              {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
-            </>
-          )}
-          {grade>=2&&[-1,1].map(side=><group key={side}>
-            {Array.from({length:grade+1},(_,i)=><group key={i} position={[side*5.56,1,8*i/grade-4]}>
-              <mesh><cylinderGeometry args={[.045,.06,1.75,6]}/><meshStandardMaterial color="#803626"/></mesh>
-              <mesh position={[0,1,0]}><sphereGeometry args={[.21,10,8]}/><meshBasicMaterial color={grade>=4?'#ffdd7d':'#ff5638'}/></mesh>
-            </group>)}
-            {grade>=3&&<mesh position={[side*5.28,.17,0]}><boxGeometry args={[.065,.065,10]}/><meshBasicMaterial color={grade===5?'#fff0a1':'#73fff5'}/></mesh>}
-          </group>)}
+        <CourtWorld id={id} grade={grade} lite={lite}>
           {!film && !props.isScouting && (
             <Companion
               won={props.phase === 'round_end' && props.combat?.winner === 'player'}
@@ -552,14 +587,14 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
               battle={props.phase === 'combat' ? props.combat : null}
             />
           )}
-          <ArenaBoard id={id} {...props} />
+          <ArenaBoard id={id} grade={grade} {...props} />
           {!film &&
             (props.phase === 'prep' || props.phase === 'combat') &&
             !props.paused &&
             !props.isScouting && (
               <FormationDrag benchOnly={props.phase === 'combat'} hud={dragHud} {...props} />
             )}
-        </Suspense>
+        </CourtWorld>
 
         <CourtView night={night} />
         {film && caster ? (

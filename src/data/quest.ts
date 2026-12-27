@@ -692,3 +692,24 @@ export function swapRelic(gear: Gear, uid: string, slot: number, recipe: number)
   ordered[slot] = recipe;
   return { ...next, equipped: { ...next.equipped, [uid]: ordered } };
 }
+
+/** Dummy used only by finisher previews; it never affects a real match. */
+export const practiceTarget = {
+  name: 'Mục tiêu giả',
+  hp: 8,
+  damage: 12,
+  note: 'Mục tiêu giả có 8 máu; đòn kết liễu mẫu gây 12 sát thương để xem trọn hiệu ứng.',
+} as const;
+
+/** Read-only PvE numbers shown before entering a story stage. */
+export function questSummary(round: number, side: Faction | null) {
+  const stage = questStage(round, side);
+  return {
+    round: Math.min(Math.max(round, 1), chapters.length),
+    name: stage.name,
+    enemyCount: stage.enemies.length,
+    enemyStars: stage.enemies.reduce((total, enemy) => total + enemy.star, 0),
+    loot: stage.loot.map((index) => shards[index]),
+    tip: stage.tip,
+  };
+}

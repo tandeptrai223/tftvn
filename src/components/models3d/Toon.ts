@@ -34,7 +34,7 @@ export function dress(
   }
   const palette = Array.from({ length: 24 }, () => new T.Matrix4());
   const mat = new T.ShaderMaterial({
-    defines: { TANVIEN: 1 },
+    defines: key === 'son_tinh' || key === 'thuy_tinh' ? { TANVIEN: 1, CEL_SON: 1 } : { TANVIEN: 1 },
     side: T.DoubleSide,
     uniforms: {
       bones: { value: palette },
@@ -90,6 +90,7 @@ export function dress(
  vec3 outc=c*shadow+metal*(vec3(1.,.88,.49)*glint*.8+c*.074*sin(18.*N.y))+vec3(.084,.07,.13)*glint*(1.-v) +vec3(.96,.69,.32)*smoothstep(.93,.98,d)*.17*v;
  outc+=edge*(vec3(.79,.64,.45)*max(0.,N.y+.22)+vec3(.31,.6,.95)*max(.0,N.x)*.43)*(.23+v);
  outc*=1.-.46*smoothstep(.66,.97,edge);
+
  #ifdef TANVIEN
  if(surface.z<0.){
    float wrap=smoothstep(-.78,.92,d);
@@ -104,6 +105,16 @@ export function dress(
    float sheen=smoothstep(.43,.81,reflection.y)+.54*smoothstep(.93,.995,abs(reflection.x));
    outc=base*(.24+.76*smoothstep(-.63,.928,d)+sheen)+vec3(1.,.691,.245)*(spec*.93+edge*.473);
  }
+ #endif
+ #ifdef CEL_SON
+ // Cel-toon-3d như mẫu Đại Bàng anh khen: 3 dải sáng cứng, bóng tím lạnh,
+ // rim ấm, viền mực qua edge — thử riêng Sơn Tinh (anh yêu cầu 27/12).
+ float band=d<-.15?.48:d<.35?.84:1.06;
+ vec3 cel=pigment*band;
+ cel=mix(cel,vec3(.38,.31,.46)*(.4+.6*v),step(d,-.15)*.25); cel=mix(cel,vec3(v),.12);
+ cel+=vec3(1.,.72,.38)*smoothstep(.55,.95,edge)*.2;
+ cel*=1.-.35*smoothstep(.82,.99,edge);
+ outc=cel;
  #endif
  gl_FragColor=vec4(outc+flash*vec3(.86,.44,.16),1.);
  #include <colorspace_fragment>

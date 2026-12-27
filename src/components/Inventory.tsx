@@ -86,14 +86,14 @@ const icons = [
   Flame,
 ];
 const art = [
-  '/assets/shards/0.svg',
-  '/assets/shards/1.svg',
-  '/assets/shards/2.svg',
-  '/assets/shards/3.svg',
-  '/assets/shards/4.svg',
-  '/assets/shards/5.svg',
-  '/assets/shards/6.svg',
-  '/assets/shards/7.svg',
+  'assets/shards/0.svg',
+  'assets/shards/1.svg',
+  'assets/shards/2.svg',
+  'assets/shards/3.svg',
+  'assets/shards/4.svg',
+  'assets/shards/5.svg',
+  'assets/shards/6.svg',
+  'assets/shards/7.svg',
 ];
 const colors = ['#ff936c', '#aada63', '#db9ffc', '#76c7ff', '#5af0d1', '#ffbf89', '#56baff', '#ffe079'];
 export function Item({ id, size = 17 }: { id: number; size?: number }) {

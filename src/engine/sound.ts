@@ -4,15 +4,63 @@ import type { SoundEffect } from './types';
 let ctx: AudioContext | null = null;
 let master: GainNode;
 let noise: AudioBuffer;
-let muted = false;
+let muted = typeof localStorage !== 'undefined' && localStorage.getItem('tft-muted') === '1';
 let bank: AudioBuffer | undefined;
 let mix: DynamicsCompressorNode;
 
 let theme: AudioBuffer | undefined;
 let warDrums: AudioBuffer | undefined;
 let fighting = false;
+let lobbyMusic = false;
+let synthTimer = 0;
+let synthStep = 0;
 let bell: AudioBuffer | undefined;
 const alerts: AudioBufferSourceNode[] = [];
+
+// Vietnamese announcer lines (Hương Nhi) for important rounds only.
+export type VoiceLine = 'welcome' | 'draft' | 'boss' | 'final' | 'lowhp' | 'victory' | 'defeat';
+const voiceBuffers: Partial<Record<VoiceLine, AudioBuffer>> = {};
+const voicePlayed = new Set<string>();
+let voiceSource: AudioBufferSourceNode | null = null;
+let pendingVoice: { line: VoiceLine; key: string } | null = null;
+
+export function resetVoiceKeys() {
+  for (const key of [...voicePlayed]) if (!key.startsWith('welcome')) voicePlayed.delete(key);
+}
+
+function startVoice(line: VoiceLine) {
+  if (!ctx || muted || voiceSource) return false;
+  const buffer = voiceBuffers[line];
+  if (!buffer) return false;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.95;
+  source.connect(gain).connect(ctx.destination);
+  voiceSource = source;
+  // Duck music/SFX under the voice, restore afterwards.
+  master.gain.setTargetAtTime(0.3, ctx.currentTime, 0.08);
+  source.onended = () => {
+    if (voiceSource === source) voiceSource = null;
+    if (ctx && !muted) master.gain.setTargetAtTime(1, ctx.currentTime, 0.15);
+    source.disconnect();
+    gain.disconnect();
+  };
+  source.start();
+  return true;
+}
+
+/** Play an announcer line once per key; never overlaps another line. */
+export function playVoice(line: VoiceLine, key: string = line) {
+  if (muted || voicePlayed.has(key) || voiceSource) return;
+  voicePlayed.add(key);
+  if (!ctx || ctx.state !== 'running' || !voiceBuffers[line]) {
+    pendingVoice = { line, key };
+    unlockAudio();
+    return;
+  }
+  if (!startVoice(line)) pendingVoice = { line, key };
+}
 
 // A short bronze strike with a woody attack. Its inharmonic overtones decay
 // independently so the cue stays distinct from both the flute and combat hits.
@@ -53,16 +101,43 @@ function scheduleAlerts(ac: AudioContext, left: number) {
 let prepDeadline = 0;
 let playing: { source: AudioBufferSourceNode; volume: GainNode } | undefined;
 
+// Procedural Vietnamese pentatonic loop (dan tranh-like plucks + soft drum),
+// used in the lobby and as fallback if the mp3 tracks cannot load.
+function startSynthBgm() {
+  if (!ctx || muted || synthTimer) return;
+  const scale = [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99];
+  const melody = [0, 2, 4, 3, 2, 1, 2, 4, 5, 4, 2, 1, 0, 1, 2, -1];
+  const tick = () => {
+    if (!ctx || muted) return;
+    const i = synthStep++ % melody.length;
+    const note = melody[i];
+    if (note >= 0) {
+      playTone(scale[note], scale[note] * 0.995, 0.55, 'triangle', fighting ? 0.035 : 0.045);
+      playTone(scale[note] * 2, scale[note] * 2, 0.3, 'sine', 0.012);
+    }
+    if (i % 4 === 0) playTone(fighting ? 98 : 130.81, 65, 0.32, 'sine', fighting ? 0.09 : 0.05);
+    if (fighting && i % 2 === 0) playNoiseBurst(0.08, 900, 0.025);
+  };
+  tick();
+  synthTimer = window.setInterval(tick, fighting ? 300 : 420);
+}
+function stopSynthBgm() {
+  if (synthTimer) window.clearInterval(synthTimer);
+  synthTimer = 0;
+}
+
 function syncTheme() {
   if (!ctx || muted || ctx.state !== 'running') return;
   const left = (prepDeadline - performance.now()) / 1000;
-  if (!fighting) scheduleAlerts(ctx, left);
+  if (!fighting && !lobbyMusic) scheduleAlerts(ctx, left);
   const track = fighting ? warDrums : theme;
-  if (playing || !track || (!fighting && left < 0.5)) return;
+  if (!track) { startSynthBgm(); return; }
+  stopSynthBgm();
+  if (playing || (!fighting && !lobbyMusic && left < 0.5)) return;
   const source = ctx.createBufferSource();
   const volume = ctx.createGain();
   source.buffer = track;
-  source.loop = fighting;
+  source.loop = fighting || lobbyMusic;
   source.connect(volume).connect(master);
   const now = ctx.currentTime;
   volume.gain.setValueAtTime(0, now);
@@ -71,7 +146,7 @@ function syncTheme() {
     volume.gain.setTargetAtTime(0.26, now + Math.max(0.21, left - 5.2), 0.1);
   }
   // A late first gesture should still hear the ending in time with the bar.
-  source.start(now, fighting ? 0 : Math.max(0, track.duration - left));
+  source.start(now, fighting || lobbyMusic ? 0 : Math.max(0, track.duration - left));
   playing = { source, volume };
   source.onended = () => {
     if (playing?.source === source) playing = undefined;
@@ -81,6 +156,7 @@ function syncTheme() {
 }
 
 function stopTheme() {
+  stopSynthBgm();
   for (const cue of alerts.splice(0)) {
     cue.stop();
     cue.disconnect();
@@ -105,6 +181,15 @@ export function setBattleMusic(active: boolean) {
   if (active === fighting) return;
   stopTheme();
   fighting = active;
+  if (active) lobbyMusic = false;
+  syncTheme();
+}
+
+export function setLobbyMusic(active: boolean) {
+  if (active === lobbyMusic) return;
+  stopTheme();
+  lobbyMusic = active;
+  if (active) fighting = false;
   syncTheme();
 }
 
@@ -131,7 +216,7 @@ export function unlockAudio() {
     mix.connect(master);
     const ac = ctx;
     ac.onstatechange = syncTheme;
-    void fetch('/audio/war-drums.mp3')
+    void fetch('assets/audio/war-drums.mp3')
       .then((r) => r.arrayBuffer())
       .then((bytes) => ac.decodeAudioData(bytes))
       .then((decoded) => {
@@ -141,7 +226,7 @@ export function unlockAudio() {
       .catch(() => {
         /* The other tracks remain independent. */
       });
-    void fetch('/audio/prepare.mp3')
+    void fetch('assets/audio/prepare.mp3')
       .then((r) => r.arrayBuffer())
       .then((bytes) => ac.decodeAudioData(bytes))
       .then((decoded) => {
@@ -151,7 +236,19 @@ export function unlockAudio() {
       .catch(() => {
         /* A missing theme must never block the round. */
       });
-    void fetch('/audio/battle.mp3')
+    for (const line of ['welcome', 'draft', 'boss', 'final', 'lowhp', 'victory', 'defeat'] as VoiceLine[]) {
+      void fetch(`assets/voice/${line}.mp3`)
+        .then((r) => r.arrayBuffer())
+        .then((bytes) => ac.decodeAudioData(bytes))
+        .then((decoded) => {
+          voiceBuffers[line] = decoded;
+          if (pendingVoice?.line === line && ac.state === 'running' && startVoice(line)) pendingVoice = null;
+        })
+        .catch(() => {
+          /* Missing voice line must never block the game. */
+        });
+    }
+    void fetch('assets/audio/battle.mp3')
       .then((r) => r.arrayBuffer())
       .then((bytes) => ac.decodeAudioData(bytes))
       .then((decoded) => {
@@ -170,11 +267,28 @@ export function unlockAudio() {
       samples[i] = seed / 2147483648 - 1;
     }
   }
-  if (ctx.state !== 'running') void ctx.resume().catch(() => {});
+  if (ctx.state !== 'running')
+    void ctx
+      .resume()
+      .then(() => {
+        if (pendingVoice && startVoice(pendingVoice.line)) pendingVoice = null;
+      })
+      .catch(() => {});
+  else if (pendingVoice && startVoice(pendingVoice.line)) pendingVoice = null;
 }
 
 export function setMuted(m: boolean) {
   muted = m;
+  try { localStorage.setItem('tft-muted', m ? '1' : '0'); } catch {}
+  if (m) {
+    stopSynthBgm();
+    pendingVoice = null;
+    if (voiceSource) {
+      const source = voiceSource;
+      voiceSource = null;
+      try { source.stop(); } catch {}
+    }
+  }
   if (!m) {
     unlockAudio();
     syncTheme();
@@ -247,6 +361,9 @@ const spacing: Partial<Record<SoundEffect, number>> = {
   wave: 0.15,
   shatter: 0.1,
   boulder: 0.1,
+  click: 0.06,
+  coin: 0.08,
+  place: 0.08,
 };
 const nextSound: Partial<Record<SoundEffect, number>> = {};
 const heavy = new Set(['son_tinh', 'thach_sanh', 'cao_lo', 'da_trang', 'thanh_giong', 'chan_tinh']);
@@ -428,6 +545,30 @@ export function playSfx(sfx: SoundEffect, hero?: HeroId, x = 0) {
       playTone(440, 440, 0.3, 'sine', 0.05);
       playTone(587.33, 587.33, 0.35, 'sine', 0.05, 0.05);
       playTone(880, 880, 0.45, 'triangle', 0.04, 0.1);
+      break;
+    case 'coin':
+      playTone(1318.5, 1318.5, 0.14, 'sine', 0.07);
+      playTone(1760, 1760, 0.22, 'sine', 0.06, 0.055);
+      playNoiseBurst(0.05, 6000, 0.03);
+      break;
+    case 'place':
+      playNoiseBurst(0.07, 700, 0.09);
+      playTone(220, 147, 0.14, 'triangle', 0.09);
+      break;
+    case 'click':
+      playTone(880, 660, 0.06, 'triangle', 0.035);
+      break;
+    case 'levelup':
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f, 0.4, 'triangle', 0.07, i * 0.07));
+      break;
+    case 'count_tick':
+      playTone(660, 660, 0.16, 'sine', 0.1);
+      playNoiseBurst(0.04, 2500, 0.04);
+      break;
+    case 'count_go':
+      playTone(98, 49, 0.5, 'sine', 0.22);
+      playNoiseBurst(0.25, 500, 0.1);
+      playTone(1046.5, 1046.5, 0.45, 'triangle', 0.09, 0.02);
       break;
     case 'victory':
       playTone(523.25, 523.25, 0.3, 'triangle', 0.08);

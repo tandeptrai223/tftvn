@@ -44,13 +44,14 @@ export function tuneHunt(battle: CombatState, round: number) {
       u.maxMana = 1000;
       continue;
     }
-    const scale = u.heroId === 'thuong_luong' ? 0.5 : 0.6;
+    const openingEase = round === 3 ? 0.78 : 1;
+    const scale = (u.heroId === 'thuong_luong' ? 0.5 : 0.6) * openingEase;
     if (u.heroId === 'thuong_luong') u.maxMana = Math.ceil(u.maxMana * 1.6);
     u.hp = u.maxHp = Math.round(u.maxHp * scale);
-    u.ad = Math.round(u.ad * 0.55);
-    u.ap = Math.round(u.ap * 0.5);
-    u.armor = Math.round(u.armor * 0.6);
-    u.mr = Math.round(u.mr * 0.6);
+    u.ad = Math.round(u.ad * 0.55 * openingEase);
+    u.ap = Math.round(u.ap * 0.5 * openingEase);
+    u.armor = Math.round(u.armor * 0.6 * openingEase);
+    u.mr = Math.round(u.mr * 0.6 * openingEase);
     u.mana = 0;
   }
 }

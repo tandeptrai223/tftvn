@@ -161,7 +161,7 @@ void main(){
  vec3 c=mix(tint,vec3(1.,.95,.78),.45*core+.26*inner);
  gl_FragColor=vec4(c,intensity*wave*min(1.,sin(phase*3.14159)*4.));
 }`;
-useTexture.preload('/assets/lac_viet.png');
+useTexture.preload('assets/lac_viet.png');
 // Share immutable strips between casts. Keep timing, uniforms and transforms per instance.
 const ribbonCache = new Map<string, T.BufferGeometry>();
 const lightning = (width: number) =>
@@ -184,7 +184,7 @@ export function Signature({
 }) {
   const [shape, r, h, spin] = motifs[id],
     color = HERO_MAP[id].skill.color;
-  const sheet = useTexture('/assets/lac_viet.png'),
+  const sheet = useTexture('assets/lac_viet.png'),
     tex = useMemo(() => {
       const t = sheet.clone();
       t.repeat.set(0.25, 0.25);

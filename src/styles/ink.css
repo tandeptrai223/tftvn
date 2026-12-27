@@ -487,3 +487,133 @@
 .trait-guide .trait-effects .tt-tier{line-height:1.45;padding:3px 0}
 .sc-trait-chip{cursor:help}
 .sc-trait-chip:hover{color:#ffdf93;background:#a773382e}
+
+/* UI readability pass: 1920x899 and 1366x768 */
+.game-shell .trait-panel{max-height:calc(100dvh - 300px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.trait-item,.trait-meta{min-width:0}
+.trait-name,.trait-bps{overflow-wrap:anywhere}
+.trait-guide header{flex-wrap:wrap}
+.trait-guide header b{margin-left:0}
+.trait-member{min-width:0}
+.trait-member span{min-width:0;overflow-wrap:anywhere}
+.trait-member img{flex:none}
+.combat-feed{max-height:calc(100dvh - 330px);overflow:hidden}
+.feed-entry{line-height:1.35;overflow-wrap:anywhere}
+.unit-hud{width:70px;background:rgba(10,14,18,.88);border-color:rgba(255,224,150,.55)}
+.unit-hud.mini{width:50px}
+.unit-hud-top{flex-wrap:wrap;font-size:9px}
+.unit-name-tiny{font-size:9px;overflow-wrap:anywhere}
+.hp-bar{height:7px;border:1px solid rgba(0,0,0,.55)}
+.mana-bar{height:4px;border:1px solid rgba(0,0,0,.45)}
+.floating-dmg{font-size:15px;text-shadow:0 2px 0 #000,0 0 7px #000,1px 0 0 #000,-1px 0 0 #000}
+.courtOptions{width:196px;max-width:calc(100vw - 24px)}
+.courtOptions select,.courtOptions button{width:100%;min-width:0;text-overflow:ellipsis}
+.court-swatch{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #bb8947;border-radius:7px;background:#101d26f2;color:#fff0c4;font-size:12px;font-weight:700;line-height:1.25}
+.court-swatch i{flex:none;width:34px;height:24px;border:1px solid #ffe1a0;border-radius:5px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.28)}
+.court-swatch span{min-width:0;overflow-wrap:anywhere}
+.roster-modal{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+.modal-grid{grid-template-columns:minmax(210px,260px) minmax(0,1fr);max-height:calc(100dvh - 24px);min-height:0}
+.modal-list,.modal-detail{min-width:0;min-height:0;overscroll-behavior:contain}
+.ml-item{min-width:0}
+.ml-item>div{min-width:0}
+.ml-name,.ml-meta{overflow-wrap:anywhere;line-height:1.3}
+.md-top{min-width:0}
+.md-header{min-width:0}
+.md-cost-line,.md-skill-head{flex-wrap:wrap}
+.md-origin,.md-header h2,.md-role,.md-skill-box p,.md-lore,.modal-detail details p{overflow-wrap:anywhere}
+.md-stats-grid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.md-stats-grid>div{min-width:0}
+.md-skill-values{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.md-skill-values span{padding:3px 7px;border-radius:999px;background:#352620;color:#ffe9bd;font-size:12px;font-weight:700}
+.game-shell .unit-info{width:min(360px,calc(100vw - 24px))}
+.unit-info header>div{min-width:0}
+.unit-info h2,.unit-info header p,.unit-info header small{overflow-wrap:anywhere}
+.ui-stat-grid>div{min-width:0}
+.ui-stat-grid small{flex-wrap:wrap;line-height:1.25}
+.ui-skill>div{flex-wrap:wrap}
+.ui-equipped>div{min-width:0}
+.ui-equipped p{overflow-wrap:anywhere}
+@media(max-height:900px){
+  .game-shell .trait-panel{max-height:calc(100dvh - 282px)}
+  .combat-feed{max-height:calc(100dvh - 300px)}
+  .game-shell .unit-info{top:64px;max-height:calc(100dvh - 238px)}
+}
+@media(max-width:1400px), (max-height:800px){
+  .game-shell .trait-panel{width:150px;max-height:calc(100dvh - 268px)}
+  .trait-name{font-size:11.5px}
+  .trait-bps{font-size:10.5px}
+  .combat-feed{width:210px;max-height:calc(100dvh - 286px)}
+  .feed-entry{font-size:11.5px;padding:5px 8px}
+  .game-shell .unit-info{top:60px;right:12px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 224px)}
+  .unit-info header{min-height:88px;padding-left:38%}
+  .unit-info h2{font-size:19px}
+  .courtOptions{width:176px;bottom:202px}
+  .modal-backdrop{padding:10px}
+  .roster-modal,.modal-grid{max-height:calc(100dvh - 20px)}
+  .modal-list{padding:12px}
+  .modal-detail{padding:16px 18px}
+  .roster-modal .md-portrait{height:112px}
+}
+@media(max-width:830px){
+  .modal-grid{grid-template-columns:minmax(0,1fr)}
+  .modal-list{max-height:24dvh}
+  .md-top{align-items:flex-start}
+  .roster-modal .md-portrait{width:104px;height:104px}
+}
+
+/* Settings gear popup + compact shop so original bench stays visible */
+.settings-wrap{position:relative}
+.settings-popup{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:280px;padding:12px 14px;border-radius:14px;background:rgba(24,16,12,.97);border:1.5px solid rgba(242,193,78,.55);box-shadow:0 14px 36px rgba(0,0,0,.6);color:#ffe8b0;display:flex;flex-direction:column;gap:10px}
+.settings-head{display:flex;align-items:center;justify-content:space-between}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}
+.settings-row button,.settings-row select{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;border:1px solid rgba(242,193,78,.5);background:rgba(255,232,176,.08);color:#ffe8b0;font-weight:700;cursor:pointer;max-width:160px}
+.settings-row button.active{border-color:#8cf0e7;color:#fff}
+.game-shell .shop-bar{padding:8px 10px;gap:10px}
+.shop-card .sc-img-wrap{height:56px}
+@media(max-height:900px){.shop-card .sc-img-wrap{height:46px}.game-shell .shop-bar{bottom:8px}}
+
+/* Hub polish: bxh / toc he / kho do / feed — lacquer + gold, village-court style */
+.trait-panel,.leaderboard-rail,.satchel,.combat-feed,.unit-info{
+  background:linear-gradient(165deg,rgba(58,26,22,.92),rgba(24,16,18,.94))!important;
+  border:1.5px solid rgba(217,164,65,.65)!important;border-radius:16px!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,226,164,.35),inset 0 0 0 3px rgba(43,17,24,.55)!important;
+  backdrop-filter:blur(8px)}
+.trait-panel .panel-mini-title,.lb-header{
+  background:linear-gradient(90deg,#7a1f24,#a52a2a 55%,#7a1f24)!important;
+  color:#ffe9b8!important;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;
+  border-radius:10px 10px 4px 4px;padding:6px 10px!important;clip-path:none!important}
+.trait-list{gap:5px;padding:7px}
+.trait-list>*{border-radius:11px;padding:6px 8px;background:rgba(255,232,176,.05);border:1px solid rgba(217,164,65,.18);transition:background .15s,transform .15s}
+.trait-list>*:hover{background:rgba(255,232,176,.12);transform:translateX(2px)}
+.trait-emblem{filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+.lb-list{gap:5px;padding:7px}
+.lb-row{border-radius:12px!important;padding:6px 8px!important;background:linear-gradient(90deg,rgba(255,232,176,.06),rgba(255,232,176,.02))!important;border:1px solid rgba(217,164,65,.16)!important;transition:background .15s,transform .15s}
+.lb-row:hover{background:rgba(255,232,176,.13)!important;transform:translateX(-2px)}
+.lb-row.is-human{background:linear-gradient(90deg,rgba(242,193,78,.28),rgba(165,42,42,.25))!important;border-color:rgba(242,193,78,.75)!important;box-shadow:0 0 0 1px rgba(242,193,78,.35),0 4px 14px rgba(0,0,0,.35)}
+.lb-avatar-wrap{border-radius:50%!important;border:2px solid rgba(242,193,78,.7)!important;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.lb-hp-track{height:6px!important;border-radius:99px;background:rgba(0,0,0,.55)!important;overflow:hidden}
+.lb-hp-fill{background:linear-gradient(90deg,#2fbf9a,#8cf0c8)!important;border-radius:99px;box-shadow:0 0 8px rgba(80,230,180,.55)}
+.lb-hp-num{font-weight:900;color:#ffe9b8;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lb-hint{color:#ffd9a0!important;font-size:11.5px}
+.satchel{padding:9px!important}
+.satchel>strong{border-radius:9px}
+.combat-feed{padding:8px!important}
+.feed-entry{border-radius:10px;background:rgba(255,232,176,.06);border:1px solid rgba(217,164,65,.14);margin-bottom:5px}
+.top-hud .stat-chip{border-radius:999px!important;border:1px solid rgba(242,193,78,.5)!important;background:rgba(255,232,176,.08)!important;box-shadow:inset 0 1px 0 rgba(255,226,164,.3)}
+.shop-card{border-radius:13px!important;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s}
+.shop-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.5)}
+
+/* Court upgrade preview */
+.court-preview{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.court-mini{flex:1 1 180px;margin:0;border-radius:14px;padding:12px;position:relative;border:2px solid rgba(217,164,65,.35);color:#fff8ed;overflow:hidden}
+.court-mini.grade-2{border-color:#d9a43d;box-shadow:inset 0 0 0 3px rgba(217,164,65,.55)}
+.court-mini.grade-3{border-color:#73fff5;box-shadow:inset 0 0 0 3px rgba(115,255,245,.4)}
+.court-mini.grade-4{border-color:#ffdf73;box-shadow:inset 0 0 24px rgba(255,223,115,.45)}
+.court-mini.grade-5{border-color:#40f1d5;box-shadow:inset 0 0 0 3px rgba(64,241,213,.65),0 0 22px rgba(64,241,213,.45)}
+.court-mini-board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:8px}
+.court-mini-board i{height:14px;background:rgba(255,232,176,.35);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.court-mini figcaption{font-weight:800;display:flex;flex-direction:column;gap:2px}
+.court-mini figcaption small{font-weight:600;opacity:.9}
+.cm-lanterns,.cm-pillars,.cm-drum,.cm-glow{position:absolute;top:6px;right:10px;font-size:15px}
+.cm-pillars{right:52px}.cm-drum{right:84px;color:#ffdf73;font-size:20px}.cm-glow{top:auto;bottom:44px;color:#a8fff0}
+.court-preview-note{flex-basis:100%;margin:0;font-size:13px;opacity:.92}

@@ -7,7 +7,7 @@ const server = await createServer({
 });
 try {
   const { initCombatState, stepCombat } = await server.ssrLoadModule('/src/engine/combat.ts');
-  const { chapters, questStage, relics, forge, shards } = await server.ssrLoadModule('/src/data/quest.ts');
+  const { chapters, questStage, questSummary, practiceTarget, relics, forge, shards } = await server.ssrLoadModule('/src/data/quest.ts');
   const gear = { stock: shards.map(() => 3), stored: [], equipped: {} };
   for (let i = 0; i < relics.length; i++) {
     const equipped = forge(gear, 'test', i);
@@ -17,6 +17,12 @@ try {
   const full = [1, 2, 3].reduce((g, i) => forge(g, 'test', i), gear);
   assert.equal(forge(full, 'test', 4), full);
   assert.equal(chapters.length, 12);
+  assert.deepEqual(
+    (({ enemyCount, enemyStars, loot }) => ({ enemyCount, enemyStars, loot }))(questSummary(1, null)),
+    { enemyCount: 2, enemyStars: 2, loot: ['Kiếm Sắt', 'Cung Gỗ'] },
+  );
+  assert.equal(practiceTarget.hp, 8);
+  assert.equal(practiceTarget.damage, 12);
   for (let n = 1; n <= 13; n++) {
     const i = Math.min(n, 12);
     const ch = questStage(i, n === 13 ? 'thuy_tinh' : 'son_tinh');

@@ -1,0 +1,30 @@
+.court-grade{display:grid;grid-template-columns:minmax(190px,.92fr) 1.08fr;gap:14px;align-items:center;margin:0 0 16px;padding:12px;border:1px solid #c8a56888;border-radius:10px;background:linear-gradient(135deg,#0b2f38d9,#071923e8);box-shadow:inset 0 0 0 3px #02151966}
+.court-grade-stage{position:relative;min-height:168px;overflow:hidden;border:2px solid #241611;border-radius:9px;background:radial-gradient(circle at 50% 8%,#ffe6a855,transparent 34%),linear-gradient(180deg,#173d45,#071923 72%);isolation:isolate}
+.court-grade-stage:before{content:"";position:absolute;inset:auto 7% 18px;height:18px;border-radius:50%;background:#0009;filter:blur(7px);z-index:-1}
+.court-grade-back{position:absolute;inset:0 0 auto;height:54px;background:linear-gradient(180deg,#ffffff14,transparent)}
+.court-grade-halo{position:absolute;left:50%;top:7px;width:42px;height:42px;transform:translateX(-50%);border:4px solid #ffe08a;border-radius:50%;box-shadow:0 0 0 3px #6ff2d288,0 0 22px #ffe08a}
+.court-grade-flags{position:absolute;left:16%;right:16%;top:25px;height:18px;background:repeating-linear-gradient(90deg,#c93b32 0 10px,transparent 10px 15px,#f2bd4b 15px 25px,transparent 25px 30px,#2f8f7d 30px 40px,transparent 40px 45px);clip-path:polygon(0 0,100% 0,96% 100%,88% 35%,78% 100%,68% 35%,58% 100%,48% 35%,38% 100%,28% 35%,18% 100%,8% 35%,0 100%)}
+.court-grade-board{position:absolute;left:13%;right:13%;top:48px;height:78px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:2px;padding:7px;transform:perspective(240px) rotateX(48deg);transform-origin:50% 100%;background:linear-gradient(135deg,var(--court-rim),var(--court-accent));border:3px solid #241611;box-shadow:0 9px 0 #241611,0 15px 20px #0008}
+.court-grade-board i{background:var(--court-a);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:inset 0 0 0 2px #241611}
+.court-grade-board i.alt{background:var(--court-b)}
+.grade-2 .court-grade-board{box-shadow:0 0 0 3px #d99a35,0 9px 0 #241611,0 15px 20px #0008}
+.grade-3 .court-grade-board{box-shadow:0 0 0 3px #37b8a2,0 9px 0 #241611,0 0 18px #37b8a266}
+.grade-4 .court-grade-board{box-shadow:0 0 0 4px #f2bd4b,0 9px 0 #241611,0 0 22px #f2bd4b55}
+.grade-5 .court-grade-board{box-shadow:0 0 0 4px #6ff2d2,0 9px 0 #241611,0 0 30px #6ff2d299}
+.court-grade-lanterns i{position:absolute;width:13px;height:17px;border:2px solid #5d211b;border-radius:50%;background:#ff6a3d;box-shadow:0 0 13px #ff8a4d}
+.court-grade-lanterns i:nth-child(1){left:5%;top:48px}.court-grade-lanterns i:nth-child(2){left:5%;top:84px}.court-grade-lanterns i:nth-child(3){left:5%;top:118px}
+.court-grade-lanterns i:nth-child(4){right:5%;top:48px}.court-grade-lanterns i:nth-child(5){right:5%;top:84px}.court-grade-lanterns i:nth-child(6){right:5%;top:118px}
+.grade-5 .court-grade-lanterns i{background:#ffd166;box-shadow:0 0 18px #ffe08a}
+.court-grade-rails{position:absolute;left:8%;right:8%;top:42px;bottom:34px;border-left:4px solid #37b8a2;border-right:4px solid #37b8a2;border-top:3px solid #37b8a2;pointer-events:none;filter:drop-shadow(0 2px 0 #241611)}
+.court-grade-drums i{position:absolute;top:35px;width:30px;height:30px;border:4px solid #ffe08a;border-radius:50%;background:radial-gradient(circle,#fff0a1 0 12%,#b98235 13% 48%,#6c3a24 49% 62%,#d99a35 63%);box-shadow:0 3px 0 #241611}
+.court-grade-drums i:first-child{left:7%}.court-grade-drums i:last-child{right:7%}
+.court-grade-bench{position:absolute;left:10%;right:10%;bottom:12px;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:4px;background:#162933;border:2px solid var(--court-accent);box-shadow:0 4px 0 #241611}
+.court-grade-bench i{aspect-ratio:1.25;background:#735333;border:1px solid #241611}
+.grade-5 .court-grade-bench i{background:#274b4a;box-shadow:inset 0 0 0 2px #6ff2d255}
+.court-grade-copy{min-width:0}
+.court-grade-buttons{display:flex;gap:6px;margin-bottom:10px}
+.palace .court-grade-buttons button{width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid #bb9559;border-radius:50%;background:#102a36;color:#ffe6a8;font-weight:800}
+.palace .court-grade-buttons button[aria-pressed=true]{background:var(--court-accent,#d99a35);color:#241611;border-color:#fff0a1;box-shadow:0 0 0 2px #241611,0 0 14px #f2bd4b66}
+.court-grade-copy strong{display:block;color:#ffe6a8;font:700 16px var(--font-display)}
+.court-grade-copy p{margin:6px 0 0;line-height:1.45}
+@media(max-width:760px){.court-grade{grid-template-columns:1fr}.court-grade-stage{min-height:158px}}

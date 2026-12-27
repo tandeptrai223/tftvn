@@ -1,4 +1,4 @@
-.palace{height:100%;overflow:auto;display:flex;flex-direction:column;position:relative;color:#fff1ce;background:linear-gradient(90deg,#04151be8,#092733a6 36%,transparent 75%),linear-gradient(0deg,#051a24d9,transparent 60%),url(/assets/arena_backdrop.jpg) center/cover;font:15px var(--font-ui)}
+.palace{height:100%;overflow:auto;display:flex;flex-direction:column;position:relative;color:#fff1ce;background:linear-gradient(90deg,#04151be8,#092733a6 36%,transparent 75%),linear-gradient(0deg,#051a24d9,transparent 60%),url(../assets/arena_backdrop.jpg) center/cover;font:15px var(--font-ui)}
 .palace>header,.palace>footer,.palace>header nav,.palace-wrap button,.palace>header button,.palace>footer button{display:flex;align-items:center;gap:12px}
 .palace>header,.palace>footer{padding:10px 5%;background:#071e26ed;border-bottom:1px solid #c5944b;justify-content:space-between}
 .palace>header nav{margin-right:auto;flex-wrap:wrap}
@@ -17,13 +17,14 @@
 .palace i{display:block;font:400 12px var(--font-ui);color:#d9e3da;margin-top:3px}
 .palace svg:not([role=img]):not(.core-art){color:#ffdc94}
 .palace .altar{position:absolute;right:4%;width:50%;height:100%;top:0;z-index:-1}
-.altar .pedestal{width:78%;height:24%;position:absolute;left:11%;top:61%;border-radius:100%;box-shadow:0 6px #452216,0 9px #c39341,0 17px 26px #020d14ce}
+.altar .pedestal{width:72%;height:19%;position:absolute;left:14%;top:67%;border-radius:100%;box-shadow:0 6px #452216,0 9px #c39341,0 17px 26px #020d14ce}
 .altar svg[role=img]{width:100%;height:100%;display:block}
-.altar .pet-title{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);white-space:nowrap;font:700 18px var(--font-display);background:#061d25dd;border:1px solid #e6b558;border-radius:80px}
+.altar .pet-title{position:absolute;left:50%;bottom:2.2%;transform:translateX(-50%);white-space:nowrap;font:700 18px var(--font-display);background:#061d25dd;border:1px solid #e6b558;border-radius:80px}
 .palace-panel{background:linear-gradient(135deg,#092a34f7,#041520ed);border:1px solid #c8a568;border-radius:12px;padding:clamp(14px,2vw,30px);box-shadow:inset 0 0 0 4px #10242d,0 16px 48px #02141d55}
 .kennel,.places,.rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kennel button,.places button,.rewards button{background:#16404a99;border-color:#7c846d;font-size:13px;padding:9px;gap:8px}
 .kennel img,.places b{width:clamp(30px,3.3vw,59px);aspect-ratio:1;border-radius:50%;border:1px solid #ddb566;display:grid;place-items:center;font-size:24px}
+.kennel img{height:auto;object-fit:cover;flex:none;background:#12303c}
 .kennel button[aria-pressed=true],.places button[aria-pressed=true]{border-color:gold;color:#ffda70;background:#634429}
 .kennel i{color:#f9d074}
 .places{grid-template-columns:1fr 1fr;margin-bottom:18px}
@@ -51,3 +52,23 @@
 .palace-wrap .exit-lobby{position:fixed;z-index:20}
 .palace-wrap .exit-lobby section{width:min(530px,94vw)}
 .palace-wrap .exit-lobby .passActions{justify-content:center}
+.altar .evo-preview{position:absolute;left:50%;bottom:8.2%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;flex-wrap:nowrap;justify-content:center;width:max-content;max-width:96%}
+.altar .evo-preview button{padding:5px 9px;border-radius:999px;font:700 11.5px var(--font-display);background:#061d25cc;border:1px solid #e6b55888;color:#ffe8b0;cursor:pointer;white-space:nowrap}
+.altar .evo-preview button[aria-pressed="true"]{background:linear-gradient(180deg,#b8862e,#8a5a16);color:#fff;border-color:#ffd166}
+.altar .evo-preview button.evo-done{opacity:.8}
+.altar .evo-preview button.evo-on{background:linear-gradient(180deg,#b8862e,#8a5a16);color:#fff;border-color:#ffd166}
+.altar .evo-preview button.evo-up{border-color:#ffd166}
+.altar .evo-notice{position:absolute;left:50%;bottom:calc(8.2% + 34px);transform:translateX(-50%);z-index:3;padding:5px 12px;border-radius:999px;background:#061d25e6;border:1px solid #e6b558;color:#ffe8b0;font:700 12px var(--font-display);white-space:nowrap;max-width:96%}
+@media(max-width:740px){.altar .evo-preview{bottom:6%;width:min(96%,360px);flex-wrap:wrap}.altar .evo-preview button{font-size:10.5px;padding:4px 7px;flex:1 1 30%}.altar .evo-notice{bottom:calc(6% + 72px)}}
+/* Mobile (bà 2 test 27/12): nav + nút sao một hàng cuộn ngang, không quấn che bệ/vỡ chữ */
+@media(max-width:740px){
+ .palace>header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .palace>header::-webkit-scrollbar{display:none}
+ .palace>header nav{flex-wrap:nowrap;flex:none}
+ .palace>header button{white-space:nowrap;flex:none}
+ .altar .evo-preview{flex-wrap:nowrap;width:min(98%,380px);overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:2px}
+ .altar .evo-preview::-webkit-scrollbar{display:none}
+ .altar .evo-preview button{flex:none;white-space:nowrap}
+}
+/* Nav mobile bị palace-wrap che mất (kiểm chứng 27/12): ghim header trên cùng */
+@media(max-width:740px){.palace>header{position:sticky;top:0;z-index:20;flex:0 0 auto}.palace-wrap{flex:0 0 auto}}

@@ -424,3 +424,14 @@
 .live-sales img {width:30px;height:32px;object-fit:cover;border-radius:4px}
 .live-sales small {display:block;color:#ebc586}
 .live-sales b {margin-left:auto;color:#ffd665}
+/* Shop tên/tộc không cắt chữ (anh báo 27/12): tộc xuống hàng gọn trong thẻ */
+.royal-market .sc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.royal-market .sc-traits{display:flex;flex-wrap:wrap;gap:2px 5px;justify-content:center}
+.royal-market .sc-trait-chip{min-width:0;white-space:nowrap;font-size:9.5px}
+.royal-market .sc-body{height:auto;min-height:41px}
+.royal-market .shop-card{height:auto;min-height:124px}
+/* Shop: phần tên đẩy xuống dưới, ảnh tướng chiếm diện tích chính (anh sửa 27/12) */
+.royal-market .sc-img-wrap{height:94px}
+.royal-market .sc-body{min-height:30px;padding:2px 4px 3px}
+.royal-market .sc-name{font-size:13px;line-height:15px}
+.royal-market .sc-trait-chip{font-size:9px;line-height:11px}
