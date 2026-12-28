@@ -1299,7 +1299,7 @@ export const EXPANSION: HeroDef[] = [
       "tro_chien",
       "doc_cuoc"
     ],
-    "roleLabel": "Nhất Thể Song Thân: Sơn trụ bờ / Thủy lướt bè",
+    "roleLabel": "Sơn trụ bờ / Thủy lướt bè theo đội hình",
     "origin": "Thần thoại & tín ngưỡng",
     "portrait": "assets/toon/doc_cuoc.jpg",
     "accentColor": "#2fbfae",
@@ -1316,7 +1316,7 @@ export const EXPANSION: HeroDef[] = [
     },
     "skill": {
       "name": "Trụ Bờ – Lướt Bè",
-      "shortDesc": "Hệ độc nhất Nhất Thể Song Thân: xếp hàng trước mang dạng Sơn (HP 1150, giáp 45, mana 0/90), xếp hàng sau/cạnh carry mang dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80), khóa dạng cả giao tranh. Sơn Trụ Bờ: khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Thủy Lướt Bè: lướt tới đồng minh thấp máu nhất, khiên 380/560/900 cho đồng minh và 50% cho bản thân, đẩy lùi + làm chậm 30% địch xung quanh, gây 220/330/550 sát thương và hồi 120/180/300 (tối đa 1 lần/mục tiêu). Khiên không cộng dồn vô hạn, tổng giảm sát thương tối đa 45%.",
+      "shortDesc": "Hệ độc nhất Nhất Thể Song Thân: biến đổi toàn thân theo đội hình hiện tại (tính các đồng minh khác trên bàn). Đội thiên chống chịu (Hộ Vệ, Đấu Sĩ, Trấn Trạch) hoặc cân bằng hóa dạng Sơn (HP 1150, giáp 45, mana 0/90): Trụ Bờ dựng khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Đội thiên tuyến sau/hỗ trợ (Trợ Chiến, Thuật Sĩ, Cung Thủ, Thủy Cung) hóa dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80): Lướt Bè lướt tới đồng minh thấp máu nhất, khiên 380/560/900 cho đồng minh và 50% cho bản thân, đẩy lùi + làm chậm 30% địch xung quanh, gây 220/330/550 sát thương và hồi 120/180/300 mỗi lần lướt. Khiên không cộng dồn vô hạn, tổng giảm sát thương tối đa 45%.",
       "color": "#2fbfae",
       "tag": "Nhất Thể Song Thân",
       "values": [
@@ -1325,9 +1325,9 @@ export const EXPANSION: HeroDef[] = [
         1200
       ]
     },
-    "lore": "Thần Sầm Sơn một thân một tay một chân: khi giữ bờ giữ làng, khi theo bè giữ dân chài.",
+    "lore": "Thần Sầm Sơn oai phong hiển linh hai dạng theo thế trận: theo tướng chống chịu thì hóa Sơn trụ bờ, theo tướng phép/trợ chiến thì hóa Thủy lướt bè.",
     "rig": "son_tinh",
-    "guide": "Điểm mạnh\nMột tướng hai vai khóa theo vị trí xếp: hàng trước dạng Sơn trụ bờ khiêu khích che carry, hàng sau dạng Thủy lướt bè dựng khiên hồi máu.\nĐiểm yếu\nDạng khóa cả giao tranh nên xếp sai hàng là sai vai; dạng Thủy mỏng, dạng Sơn ít sát thương.\nTình huống nên chọn\nKhi đội Sơn Thủy/Hộ Vệ cần mảnh 4 tiền linh hoạt tank hoặc hỗ trợ tùy bài.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nDạng Sơn: đừng dồn vào khiên Trụ Bờ, vòng qua bằng Thích Khách/Kỵ Sĩ. Dạng Thủy: bắt lẻ hàng sau trước khi kịp Lướt Bè.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
+    "guide": "Điểm mạnh\nMột tướng hai dạng nguyên vẹn tự đổi theo đội hình hiện tại: nhiều tank hóa Sơn trụ bờ, nhiều tuyến sau hóa Thủy lướt bè cứu carry.\nĐiểm yếu\nDạng khóa khi vào giao tranh nên đổi quân phải chuẩn bị trước; dạng Thủy mỏng, dạng Sơn ít sát thương.\nTình huống nên chọn\nKhi đội Sơn Thủy/Hộ Vệ/Trợ Chiến cần mảnh 4 tiền linh hoạt tùy bài.\nChỉ số phác thảo (1 sao)\nTrang bị hợp\nKhiên Mai Rùa\nGiáp Đồng Cổ Loa\nDây Chuyền Cá Ông\nCách khắc chế\nDạng Sơn: đừng dồn vào khiên Trụ Bờ, vòng qua bằng Thích Khách/Kỵ Sĩ. Dạng Thủy: bắt lẻ hàng sau trước khi kịp Lướt Bè.\nHướng chơi phù hợp\nSơn Thủy cứu nguy · Hộ Vệ giữ tuyến"
   }
 ];
 export const HERO_LIST: HeroDef[] = [
@@ -2285,3 +2285,25 @@ export const STAR_MULTIPLIERS: Record<1 | 2 | 3, number> = {
   2: 1.8,
   3: 3.24,
 };
+
+const DOC_FRONT: ReadonlySet<TraitId> = new Set(['ho_ve', 'dau_si', 'tran_trach']);
+const DOC_BACK: ReadonlySet<TraitId> = new Set(['tro_chien', 'thuat_si', 'cung_thu', 'thuy_cung']);
+
+/**
+ * Xác định dạng nguyên vẹn của Độc Cước (Sơn Trụ Bờ / Thủy Lướt Bè) dựa trên đội hình
+ * đồng minh khác hiện có trên bàn: nhiều chống chịu hoặc cân bằng -> 'son', nhiều tuyến sau/hỗ trợ -> 'thuy'.
+ */
+export function docCuocForm(teamHeroIds: HeroId[]): 'son' | 'thuy' {
+  let front = 0;
+  let back = 0;
+  for (const id of teamHeroIds) {
+    if (id === 'doc_cuoc') continue;
+    const def = HERO_MAP[id];
+    if (!def) continue;
+    for (const t of def.traits) {
+      if (DOC_FRONT.has(t)) front++;
+      if (DOC_BACK.has(t)) back++;
+    }
+  }
+  return back > front ? 'thuy' : 'son';
+}

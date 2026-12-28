@@ -26,6 +26,7 @@ interface Unit3DProps {
   onHover?: (hovered: boolean) => void;
   showBars?: boolean;
   labelMini?: boolean;
+  docForm?: 'son' | 'thuy';
 }
 
 const STAR_COLORS: Record<1 | 2 | 3, string> = {
@@ -50,6 +51,7 @@ export const Unit3D: React.FC<Unit3DProps> = ({
   onHover,
   showBars = true,
   labelMini = false,
+  docForm,
 }) => {
   const def = HERO_MAP[heroId];
 
@@ -262,6 +264,7 @@ export const Unit3D: React.FC<Unit3DProps> = ({
             team={team}
             star={star}
             isFlashing={isFlashing}
+            docForm={docForm}
           />
         )}
       </group>

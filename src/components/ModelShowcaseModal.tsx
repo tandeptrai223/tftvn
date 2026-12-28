@@ -59,6 +59,9 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
   );
 
   const [detail, zoom] = useState(() => new URLSearchParams(location.search).has('can-canh'));
+  const [docForm, setDocForm] = useState<'son' | 'thuy'>(() =>
+    new URLSearchParams(location.search).get('dang') === 'thuy' ? 'thuy' : 'son',
+  );
   const female = (id: HeroId) =>
     ['tam', 'my_chau', 'tien_dung', 'tinh_ve', 'au_co', 'lieu_hanh', 'co_tien_oc', 'chuc_nu', 'ma_da'].includes(id) ||
     id.startsWith('mau_');
@@ -193,6 +196,7 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
                   animState={anim}
                   team="player"
                   star={star}
+                  docForm={heroId === 'doc_cuoc' ? docForm : undefined}
                 />
               </group>
 
@@ -241,6 +245,20 @@ export const ModelShowcaseModal: React.FC<ModelShowcaseModalProps> = ({ open, on
             >
               {detail ? 'Toàn thân' : 'Cận cảnh'}
             </button>
+          )}
+          {heroId === 'doc_cuoc' && (
+            <div style={{ position: 'absolute', top: 12, left: anim !== 'cast' ? 104 : 12, display: 'flex', gap: 5 }}>
+              {([['son', 'Dạng Sơn'], ['thuy', 'Dạng Thủy']] as const).map(([f, label]) => (
+                <button
+                  key={f}
+                  id={`doc-form-${f}`}
+                  className={'sc3d-tab ' + (docForm === f ? 'active' : '')}
+                  onClick={() => setDocForm(f)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
           <div className="grades">
             {([1, 2, 3] as const).map((n) => (

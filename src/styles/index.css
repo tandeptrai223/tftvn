@@ -1746,7 +1746,7 @@ button:disabled {
 }
 .sc3d-info-card {
   max-width: 28%;
-  max-height: calc(100% - 24px);
+  max-height: calc(100% - 68px);
   overflow-y: auto;
   pointer-events: auto;
   scrollbar-width: thin;

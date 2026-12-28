@@ -1,3 +1,4 @@
+import { docCuocForm } from '../data/heroes';
 import {readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
 import { CourtFrame } from './CourtFrame';
@@ -411,30 +412,36 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
       })}
 
       {/* Keep rigs mounted as the same unit moves between planning and combat. */}
-      {roster.map((u) => {
-        const loc = u.location,
-          bench = loc.kind === 'bench';
-        const [x, z] = loc.kind === 'board' ? oddRToWorld(loc.row, loc.col) : benchSlotToWorld(loc.slot);
-        const cu = inCombat ? combat?.units.find((c) => c.uid === u.uid) : undefined;
-        if (inCombat && !bench && !cu) return null;
-        return (
-          <Unit3D
-            key={u.uid}
-            receiver={u.uid}
-            heroId={u.heroId}
-            team={isScouting ? 'enemy' : 'player'}
-            star={u.star}
-            x={x}
-            z={z}
-            labelMini={bench}
-            selected={!inCombat && !isScouting && selectedUid === u.uid}
-            equipment={isScouting ? undefined : equipment[u.uid]}
-            film={phase === 'combat' ? combat?.finale : undefined}
-            combatUnit={cu}
-            onClick={() => onSelectUnit(u.uid)}
-          />
+      {(() => {
+        const playerDocForm = docCuocForm(
+          roster.filter((u) => u.location.kind === 'board').map((u) => u.heroId),
         );
-      })}
+        return roster.map((u) => {
+          const loc = u.location,
+            bench = loc.kind === 'bench';
+          const [x, z] = loc.kind === 'board' ? oddRToWorld(loc.row, loc.col) : benchSlotToWorld(loc.slot);
+          const cu = inCombat ? combat?.units.find((c) => c.uid === u.uid) : undefined;
+          if (inCombat && !bench && !cu) return null;
+          return (
+            <Unit3D
+              key={u.uid}
+              receiver={u.uid}
+              heroId={u.heroId}
+              team={isScouting ? 'enemy' : 'player'}
+              star={u.star}
+              x={x}
+              z={z}
+              labelMini={bench}
+              selected={!inCombat && !isScouting && selectedUid === u.uid}
+              equipment={isScouting ? undefined : equipment[u.uid]}
+              film={phase === 'combat' ? combat?.finale : undefined}
+              combatUnit={cu}
+              docForm={u.heroId === 'doc_cuoc' ? playerDocForm : undefined}
+              onClick={() => onSelectUnit(u.uid)}
+            />
+          );
+        });
+      })()}
       {inCombat && combat
         ? combat.units
             .filter((c) => !roster.some((u) => u.uid === c.uid))
@@ -453,20 +460,24 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
               />
             ))
         : !isScouting &&
-          waveEnemies.map((e, i) => {
-            const [x, z] = oddRToWorld(e.row, e.col);
-            return (
-              <Unit3D
-                key={'foe' + i + e.heroId}
-                heroId={e.heroId}
-                team="enemy"
-                star={e.star}
-                x={x}
-                z={z}
-                onClick={() => onInspectEnemy(i)}
-              />
-            );
-          })}
+          (() => {
+            const enemyDocForm = docCuocForm(waveEnemies.map((w) => w.heroId));
+            return waveEnemies.map((e, i) => {
+              const [x, z] = oddRToWorld(e.row, e.col);
+              return (
+                <Unit3D
+                  key={'foe' + i + e.heroId}
+                  heroId={e.heroId}
+                  team="enemy"
+                  star={e.star}
+                  x={x}
+                  z={z}
+                  docForm={e.heroId === 'doc_cuoc' ? enemyDocForm : undefined}
+                  onClick={() => onInspectEnemy(i)}
+                />
+              );
+            });
+          })()}
       {/* 3D VFX Layer */}
       {!isScouting && !combat?.finale && <VfxLayer3D combat={combat} />}
     </group>
