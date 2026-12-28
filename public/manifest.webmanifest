@@ -1,0 +1,17 @@
+{
+  "name": "TFT Việt Nam — Truyền Thuyết Sơn Thủy",
+  "short_name": "Sơn Thủy TFT",
+  "description": "Game cờ tự động thuần Việt 3D theo truyền thuyết Sơn Thủy.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#071e26",
+  "theme_color": "#38161c",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

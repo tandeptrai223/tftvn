@@ -389,109 +389,160 @@ function sculpt(pet: PetId,skin:PetId,grade:number) {
     return { body, head, tail, foot: finish() };
   }
   if (skin === 'trau') {
-    // Trâu Vàng Con: thân mượt liền khối một đường lưng-u vai-mông chắc khỏe,
-    // cổ dày ăn sâu vào vai (KHÔNG còn head.translate làm rời đầu!), sừng lưỡi liềm thuôn sắc nét.
-    taper('#d69c36', 0.4, 0.37, [[0, 0.56, -0.46], [0, 0.56, -0.05], [0, 0.63, 0.34]]);
-    ball('#e0aa42', 0, 0.72, 0.18, 0.36, 0.32, 0.38);
-    ball('#d69c36', 0, 0.58, -0.44, 0.36, 0.35, 0.32);
-    ball('#f7dfa0', 0, 0.42, 0.04, 0.31, 0.23, 0.45);
-    for (const s of [-1, 1]) {
-      ball('#d69c36', s * 0.26, 0.49, 0.24, 0.19, 0.25, 0.24);
-      ball('#d69c36', s * 0.26, 0.5, -0.36, 0.19, 0.26, 0.24);
-    }
-    // Vòng cổ đỏ ôm cong tự nhiên quanh cổ-vai + chuông đồng treo sát ngực (luôn khớp mọi bậc sao!)
-    add(new T.TorusGeometry(0.32, 0.031, 10, 28).rotateX(Math.PI / 2 - 0.52), ruby, 0, 0.63, 0.28);
-    ball(gold, 0, 0.43, 0.57, 0.088, 0.098, 0.088);
-    add(new T.TorusGeometry(0.086, 0.016, 8, 20).rotateX(Math.PI / 2), '#8a5a10', 0, 0.39, 0.57);
+    // Trâu Vàng Con (bản dựng lại hoàn toàn): dáng nghé Đông Hồ bầu bĩnh đáng yêu,
+    // lưng u vai tròn mềm liền mạch, bụng kem ấm, vòng cổ lụa đỏ ôm sát ngực + chuông đồng tròn,
+    // sừng lưỡi liềm cong ra sau tự nhiên, chỏm lông xoáy nhỏ xinh, chân thon chắc + móng chẻ sạch sẽ.
+    const honey = '#e6a938', caramel = '#c98924', belly = '#fdeac0';
+    taper(honey, 0.31, 0.33, [[0, 0.56, -0.38], [0, 0.55, -0.02], [0, 0.62, 0.3]]);
+    ball(honey, 0, 0.68, 0.22, 0.29, 0.28, 0.31);
+    ball(caramel, 0, 0.58, -0.38, 0.3, 0.29, 0.29);
+    ball(belly, 0, 0.44, 0.04, 0.24, 0.2, 0.38);
+    // Dải lụa đỏ ôm khít đường cong cổ-vai (không còn thanh đỏ cứng vắt ngang)
+    tube(ruby, 0.03,
+      [-0.25, 0.64, 0.14],
+      [-0.26, 0.56, 0.32],
+      [-0.14, 0.48, 0.48],
+      [0, 0.46, 0.52],
+      [0.14, 0.48, 0.48],
+      [0.26, 0.56, 0.32],
+      [0.25, 0.64, 0.14],
+    );
+    ball(gold, 0, 0.38, 0.54, 0.082, 0.09, 0.082);
+    add(new T.TorusGeometry(0.078, 0.014, 8, 20).rotateX(Math.PI / 2), '#8a5a10', 0, 0.35, 0.54);
+    ball('#5c3808', 0, 0.3, 0.54, 0.028);
     const body = finish();
-    // Cổ dày nối sâu vào vai (zero gap!)
-    taper('#e0aa42', 0.28, 0.24, [[0, -0.28, -0.32], [0, -0.1, -0.14], [0, 0.05, -0.02]]);
-    ball('#e0aa42', 0, 0.08, 0.02, 0.35, 0.32, 0.34);
-    ball('#f2c872', 0, -0.04, 0.27, 0.28, 0.19, 0.23);
-    ball('#e0aa42', 0, -0.17, 0.14, 0.25, 0.17, 0.22);
-    // Chỏm lông trán mềm ôm giữa 2 sừng
-    ball('#9c681c', 0, 0.38, 0.06, 0.19, 0.11, 0.19);
-    ball('#c98f2e', -0.09, 0.36, 0.14, 0.085, 0.095, 0.085);
-    ball('#c98f2e', 0.09, 0.36, 0.14, 0.085, 0.095, 0.085);
-    for (const s of [-1, 1]) {
-      // Sừng lưỡi liềm thuôn mượt mọc chắc từ ụ sừng
-      ball('#9c681c', s * 0.25, 0.24, -0.02, 0.1, 0.088, 0.095);
-      taper('#fff2cc', 0.072, 0.014, [
-        [s * 0.24, 0.24, -0.02],
-        [s * 0.5, 0.27, -0.06],
-        [s * 0.68, 0.43, -0.11],
-        [s * 0.64, 0.64, -0.12],
-      ]);
-      // Tai tròn ấm áp ôm sát má
-      ball('#d19632', s * 0.36, 0.04, 0.02, 0.155, 0.08, 0.11);
-      ball('#ffc2b0', s * 0.37, 0.035, 0.06, 0.105, 0.052, 0.07);
-      eye(s, 0.23, 0.16, 0.31, 0.068);
-      ball('#ff9e9e', s * 0.28, 0.04, 0.29, 0.048, 0.03, 0.024);
-      ball(ink, s * 0.11, -0.04, 0.485, 0.042, 0.032, 0.026);
+    // Cổ dày liền khít vào ngực-vai (zero gap ở mọi cấp sao)
+    taper(honey, 0.24, 0.22, [[0, -0.26, -0.26], [0, -0.09, -0.11], [0, 0.05, 0.0]]);
+    // Đầu tròn phúc hậu + mõm kem đào bầu bĩnh đáng yêu
+    ball(honey, 0, 0.08, 0.02, 0.32, 0.28, 0.31);
+    ball('#f7d8a8', 0, -0.04, 0.26, 0.25, 0.17, 0.2);
+    ball('#ffe8c4', 0, -0.09, 0.31, 0.18, 0.11, 0.14);
+    // Chỏm lông trán mềm 3 lọn nhỏ duyên dáng (hết khối vuông đội mũ)
+    for (const [tx, ty, tz, r, tilt, sw] of [
+      [0, 0.34, 0.1, 0.068, 0.45, 0],
+      [-0.08, 0.32, 0.08, 0.052, 0.35, 0.45],
+      [0.08, 0.32, 0.08, 0.052, 0.35, -0.45],
+    ] as const) {
+      plume('#9c661c', tx, ty, tz, r, r * 1.4, tilt, sw);
     }
-    add(new T.TorusGeometry(0.1, 0.02, 10, 24), gold, 0, -0.16, 0.44);
+    for (const s of [-1, 1]) {
+      // Sừng lưỡi liềm cong mềm lên & hơi ngả sau đúng chất trâu Việt (đặc, có khấc gốc sừng)
+      ball('#a67228', s * 0.2, 0.24, -0.02, 0.082, 0.072, 0.078);
+      add(new T.TorusGeometry(0.068, 0.014, 8, 18).rotateY(s * 0.9), '#c48f3e', s * 0.24, 0.25, -0.04);
+      taper('#fff2cc', 0.068, 0.014, [
+        [s * 0.2, 0.24, -0.02],
+        [s * 0.42, 0.3, -0.1],
+        [s * 0.52, 0.46, -0.18],
+        [s * 0.42, 0.62, -0.22],
+      ]);
+      // Tai giọt nước mềm cụp ngang nhẹ dưới sừng
+      ball('#d99830', s * 0.34, 0.04, 0.0, 0.135, 0.068, 0.095);
+      ball('#ffc7b8', s * 0.35, 0.032, 0.038, 0.092, 0.042, 0.062);
+      // Mắt tròn long lanh + má hồng nhẹ + lông mày cong vui tươi
+      eye(s, 0.195, 0.145, 0.285, 0.064);
+      tube('#7a4d12', 0.013, [s * 0.13, 0.24, 0.29], [s * 0.2, 0.265, 0.275], [s * 0.26, 0.235, 0.25]);
+      ball('#ff9e9e', s * 0.26, 0.025, 0.26, 0.048, 0.028, 0.022);
+      ball('#6e4724', s * 0.095, -0.025, 0.44, 0.032, 0.026, 0.022);
+    }
+    // Nụ cười hiền & vòng mũi vàng thanh thoát
+    tube('#8a5a18', 0.012, [-0.085, -0.125, 0.42], [0, -0.145, 0.44], [0.085, -0.125, 0.42]);
+    add(new T.TorusGeometry(0.082, 0.017, 10, 24), gold, 0, -0.135, 0.445);
     const head = finish();
-    taper('#b57e24', 0.055, 0.022, [[0, 0.14, 0.08], [0.04, -0.14, -0.12], [0.03, -0.42, -0.2]]);
-    plume('#7a4d12', 0.03, -0.5, -0.22, 0.088, 0.16, 0.2);
+    // Đuôi cong mềm có chùm lông sẫm gọn gàng
+    taper(caramel, 0.046, 0.02, [[0, 0.14, 0.1], [0.06, -0.06, -0.1], [0.1, -0.26, -0.22], [0.06, -0.4, -0.26]]);
+    plume('#7a4d12', 0.05, -0.46, -0.27, 0.072, 0.13, 0.32, 0.18);
     const tail = finish();
-    // Chân mập khỏe ăn liền vào vai/hông + móng guốc sạch
-    ball('#d69c36', 0, 0.06, 0, 0.15, 0.22, 0.16);
-    ball('#e0aa42', 0, -0.16, 0.01, 0.118, 0.18, 0.128);
-    ball('#8a5a10', 0, -0.32, 0.02, 0.115, 0.06, 0.14);
-    ball('#543610', 0, -0.38, 0.035, 0.124, 0.055, 0.158);
+    // Chân trâu gọn chắc + chỏm vai tròn ăn mượt vào thân, móng guốc sẫm sạch đẹp
+    ball(honey, 0, 0.095, 0, 0.118, 0.105, 0.118);
+    taper(honey, 0.115, 0.078, [[0, 0.1, 0], [0, -0.12, 0.01], [0, -0.3, 0.02]]);
+    ball('#a87228', 0, -0.305, 0.022, 0.082, 0.042, 0.09);
+    ball('#543618', 0, -0.358, 0.034, 0.092, 0.052, 0.112);
     return { body, head, tail, foot: finish() };
   }
   if (skin === 'lan') {
-    // Kỳ Lân Con: thân hươu ngọc liền một đường cong mượt (không còn 3 quả bóng nối khúc!),
-    // sừng vàng cong xoắn đặc sắc, bờm lửa san hô-ngọc ôm má, râu quét mềm ra sau, chân hươu thon vững.
-    taper('#38b08a', 0.28, 0.29, [[0, 0.62, -0.44], [0, 0.6, -0.04], [0, 0.66, 0.3]]);
-    ball('#48bf98', 0, 0.68, 0.28, 0.27, 0.29, 0.31);
-    ball('#38b08a', 0, 0.63, -0.42, 0.27, 0.28, 0.29);
-    ball('#d8faeb', 0, 0.5, 0.14, 0.19, 0.16, 0.36);
+    // Kỳ Lân Con (bản dựng lại hoàn toàn): dáng hươu thần thanh thoát kiêu hãnh (KHÔNG còn thân tròn bulldog!),
+    // ngực bồng lông mây kem, cổ cao uyển chuyển, đầu quý phái với sừng vàng cong S duyên dáng,
+    // bờm lửa san hô-ngọc bồng bềnh, râu rồng uốn S thanh mảnh, chân hươu thon dài có túm lông mây cổ chân!
+    const jadeTop = '#28a68b', jadeMid = '#42c4a5', jadeLite = '#d9f8ec', coral = '#ff8b4a', flameGold = '#ffd059';
+    // Thân hươu thon gọn, ngực hơi cao, eo thắt duyên dáng
+    taper(jadeTop, 0.21, 0.23, [[0, 0.62, -0.4], [0, 0.59, -0.02], [0, 0.68, 0.26]]);
+    ball(jadeMid, 0, 0.69, 0.23, 0.22, 0.25, 0.25);
+    ball(jadeTop, 0, 0.62, -0.38, 0.21, 0.23, 0.23);
+    // Bụng thon sáng + chỏm lông mây bồng bềnh trước ngực
+    ball(jadeLite, 0, 0.53, 0.08, 0.16, 0.14, 0.34);
+    ball('#fff6de', 0, 0.62, 0.36, 0.165, 0.16, 0.16);
+    plume('#fff6de', -0.08, 0.52, 0.4, 0.085, 0.16, -0.5, 0.22);
+    plume('#fff6de', 0.08, 0.52, 0.4, 0.085, 0.16, -0.5, -0.22);
+    // Vảy ngọc xếp lớp thanh nhã dọc sườn
     for (const s of [-1, 1]) {
-      ball('#48bf98', s * 0.2, 0.56, 0.26, 0.14, 0.2, 0.2);
-      ball('#38b08a', s * 0.21, 0.57, -0.38, 0.15, 0.21, 0.2);
-      // Vảy ngọc nhỏ mịn xếp lớp ôm sát sườn
       for (let j = 0; j < 4; j++) {
-        ball(j % 2 ? '#299474' : '#6ae0b6', s * 0.272, 0.68 - j * 0.03, 0.16 - j * 0.17, 0.024, 0.068, 0.062);
+        ball(j % 2 ? '#1f8a74' : '#6de6c4', s * 0.215, 0.66 - j * 0.025, 0.14 - j * 0.14, 0.018, 0.056, 0.05);
       }
     }
-    // Bờm lưng ngọc-san hô mềm mượt
-    for (let j = 0; j < 5; j++) {
-      plume(j % 2 ? '#ff9d5c' : '#2ee0aa', 0, 0.9 - j * 0.035, 0.24 - j * 0.16, 0.058, 0.145, -0.78);
+    // Dải bờm lửa san hô-vàng uốn lượn dọc sống lưng
+    for (let j = 0; j < 6; j++) {
+      plume(j % 3 === 0 ? coral : j % 3 === 1 ? flameGold : '#3be6bc', 0, 0.88 - j * 0.032, 0.2 - j * 0.125, 0.048, 0.14, -0.95);
     }
     const body = finish();
-    // Cổ hươu vươn thanh thoát nối sâu vào ngực
-    taper('#48bf98', 0.23, 0.18, [[0, -0.34, -0.26], [0, -0.16, -0.12], [0, 0.02, 0.0]]);
-    ball('#48bf98', 0, 0.05, 0.02, 0.32, 0.3, 0.34);
-    ball('#d8faeb', 0, -0.1, 0.23, 0.23, 0.16, 0.24);
-    // Sừng vàng cong thuôn nhọn đặc (taper đã sửa normal hướng ra ngoài!)
-    ball(gold, 0, 0.3, 0.14, 0.092, 0.066, 0.092);
-    taper(gold, 0.068, 0.012, [[0, 0.29, 0.13], [0, 0.47, 0.08], [0, 0.65, -0.02]]);
-    for (const [yy, zz, rr] of [[0.36, 0.115, 0.058], [0.45, 0.085, 0.046], [0.54, 0.045, 0.034]] as const) {
-      add(new T.TorusGeometry(rr, 0.012, 8, 18).rotateX(Math.PI / 2 - 0.38), '#fff099', 0, yy, zz);
-    }
+    // Cổ hươu vươn cao thanh mảnh, nối mượt vào ngực mây
+    taper(jadeMid, 0.165, 0.135, [[0, -0.34, -0.22], [0, -0.14, -0.1], [0, 0.04, 0.0]]);
+    // Đầu quý phái thon gọn + mõm trắng kem tinh tế
+    ball(jadeMid, 0, 0.08, 0.02, 0.245, 0.23, 0.27);
+    ball('#f2fbf5', 0, -0.05, 0.22, 0.165, 0.125, 0.19);
+    ball('#fff6de', 0, -0.12, 0.19, 0.125, 0.075, 0.14);
+    // Sừng vàng cong chữ S thanh thoát mọc liền từ vương miện trán (bỏ hẳn đống vòng donut!)
+    ball(flameGold, 0, 0.26, 0.11, 0.078, 0.052, 0.078);
+    ball(coral, 0, 0.23, 0.16, 0.044, 0.036, 0.036);
+    taper('#ffe073', 0.054, 0.008, [
+      [0, 0.26, 0.1],
+      [0, 0.44, 0.04],
+      [0, 0.58, -0.06],
+      [0, 0.68, -0.02],
+    ]);
+    // 2 nhánh gạc nhỏ phụ phía sau tạo nét thần thú Việt cao quý
     for (const s of [-1, 1]) {
-      // Bờm san hô + tai hươu ôm mềm quanh hàm
-      plume('#ff9d5c', s * 0.25, 0.12, -0.12, 0.072, 0.21, -0.88, -s * 0.45);
-      plume('#6ae0b6', s * 0.23, 0.24, -0.08, 0.052, 0.15, -0.42, -s * 0.58);
-      eye(s, 0.21, 0.09, 0.29, 0.074);
-      // Râu ngọc quét duyên dáng ra sau dọc má (hết chĩa đơ xuống dưới!)
-      taper(cream, 0.022, 0.007, [[s * 0.17, -0.12, 0.33], [s * 0.3, -0.08, 0.24], [s * 0.34, -0.14, 0.08]]);
-      ball('#ff94a8', s * 0.09, -0.07, 0.445, 0.042, 0.028, 0.028);
+      taper(flameGold, 0.028, 0.008, [[s * 0.02, 0.36, 0.05], [s * 0.11, 0.46, -0.02], [s * 0.14, 0.54, -0.08]]);
+      // Bờm má lửa mây xếp lớp ôm mềm quanh hàm + tai hươu thanh mảnh
+      plume(coral, s * 0.21, 0.11, -0.1, 0.062, 0.2, -0.92, -s * 0.45);
+      plume(flameGold, s * 0.2, 0.0, -0.04, 0.052, 0.16, -0.65, -s * 0.52);
+      plume(jadeMid, s * 0.18, 0.24, -0.08, 0.044, 0.155, -0.45, -s * 0.62);
+      plume('#ffe6c7', s * 0.18, 0.23, -0.05, 0.026, 0.105, -0.45, -s * 0.62);
+      // Mắt ngọc to sáng + chân mày lửa vàng thanh tú
+      eye(s, 0.165, 0.095, 0.22, 0.062);
+      tube(flameGold, 0.014, [s * 0.1, 0.185, 0.24], [s * 0.18, 0.215, 0.21], [s * 0.24, 0.18, 0.15]);
+      // Râu rồng vàng kem uốn lượn S thanh mảnh ra sau
+      taper('#fff2cc', 0.018, 0.005, [
+        [s * 0.125, -0.06, 0.31],
+        [s * 0.25, -0.04, 0.25],
+        [s * 0.32, -0.11, 0.12],
+        [s * 0.37, -0.07, -0.02],
+      ]);
+      ball('#ff94a8', s * 0.062, -0.025, 0.39, 0.028, 0.02, 0.02);
     }
-    ball(ruby, 0, 0.24, 0.31, 0.056);
+    ball(ruby, 0, 0.19, 0.255, 0.042);
+    tube('#3d7a6c', 0.011, [-0.075, -0.09, 0.35], [0, -0.108, 0.37], [0.075, -0.09, 0.35]);
     const head = finish();
-    taper('#38b08a', 0.068, 0.03, [[0, 0.18, 0.1], [0, 0.04, -0.14], [0, -0.08, -0.28]]);
-    for (let k = -1; k <= 1; k++) {
-      plume(k ? '#2ee0aa' : '#ff9d5c', k * 0.065, -0.16, -0.34, 0.072, 0.18, 0.25, -k * 0.32);
+    // Đuôi S thanh thoát xòe chùm lông lửa san hô-vàng-ngọc rực rỡ
+    taper(jadeTop, 0.052, 0.022, [[0, 0.16, 0.08], [0, 0.06, -0.12], [0, 0.02, -0.28], [0, -0.08, -0.4]]);
+    for (let k = -2; k <= 2; k++) {
+      plume(
+        k === 0 ? coral : Math.abs(k) === 1 ? flameGold : '#3be6bc',
+        k * 0.058,
+        -0.15 + Math.abs(k) * 0.02,
+        -0.44,
+        0.058,
+        0.2 - Math.abs(k) * 0.022,
+        0.35,
+        -k * 0.38,
+      );
     }
     const tail = finish();
-    // Chân hươu thon gọn liền mạch với bả vai/hông + móng vàng sắc nét
-    ball('#38b08a', 0, 0.06, 0, 0.11, 0.19, 0.12);
-    taper('#48bf98', 0.088, 0.056, [[0, 0.0, 0.0], [0, -0.18, 0.015], [0, -0.35, 0.03]]);
-    ball('#d4a63a', 0, -0.36, 0.035, 0.066, 0.036, 0.078);
-    ball(gold, 0, -0.405, 0.045, 0.078, 0.056, 0.1);
+    // Chân hươu thon dài thanh nhã + chỏm vai/hông bo tròn liền thân, lông mây cổ chân + móng vàng
+    ball(jadeMid, 0, 0.085, 0, 0.092, 0.11, 0.096);
+    taper(jadeMid, 0.086, 0.048, [[0, 0.08, 0], [0, -0.12, 0.01], [0, -0.34, 0.025]]);
+    plume('#fff6de', 0, -0.27, -0.032, 0.044, 0.09, 0.65);
+    ball('#d4a02c', 0, -0.35, 0.03, 0.056, 0.036, 0.066);
+    ball(gold, 0, -0.398, 0.042, 0.064, 0.056, 0.088);
     return { body, head, tail, foot: finish() };
   }
   if (skin === 'banh') {
@@ -1139,6 +1190,20 @@ const KE_MATURITY = [
   { name: 'Đại uy', overall: 1.19, body: [1.16, 1.08, 1.08], head: 0.92, headY: 0.92, headZ: 1.02, tail: 1.3, legs: [1.2, 1.04, 1.2], pitch: -0.07, lift: 0.07 },
   { name: 'Vương giả', overall: 1.28, body: [1.22, 1.12, 1.12], head: 0.9, headY: 0.94, headZ: 1.04, tail: 1.42, legs: [1.28, 1.08, 1.28], pitch: -0.09, lift: 0.08 },
 ] as const;
+const TRAU_MATURITY = [
+  { name: 'Con non', overall: 0.78, body: [0.98, 0.88, 0.82], head: 1.24, headY: 0.9, headZ: 0.88, tail: 0.65, legs: [0.92, 0.8, 0.92], pitch: 0.03, lift: 0 },
+  { name: 'Thiếu niên', overall: 0.94, body: [0.98, 0.96, 1.0], head: 1.04, headY: 0.97, headZ: 0.98, tail: 0.9, legs: [0.96, 0.96, 0.96], pitch: 0, lift: 0.01 },
+  { name: 'Trưởng thành', overall: 1.06, body: [1.02, 1.02, 1.08], head: 0.92, headY: 1.02, headZ: 1.02, tail: 1.08, legs: [1.0, 1.04, 1.0], pitch: -0.02, lift: 0.02 },
+  { name: 'Đại uy', overall: 1.15, body: [1.05, 1.06, 1.12], head: 0.86, headY: 1.05, headZ: 1.04, tail: 1.2, legs: [1.03, 1.1, 1.03], pitch: -0.04, lift: 0.03 },
+  { name: 'Vương giả', overall: 1.24, body: [1.08, 1.1, 1.16], head: 0.82, headY: 1.08, headZ: 1.06, tail: 1.32, legs: [1.06, 1.14, 1.06], pitch: -0.05, lift: 0.04 },
+] as const;
+const LAN_MATURITY = [
+  { name: 'Con non', overall: 0.78, body: [0.88, 0.9, 0.88], head: 1.18, headY: 0.94, headZ: 0.92, tail: 0.7, legs: [0.86, 0.9, 0.86], pitch: 0.02, lift: 0.02 },
+  { name: 'Thiếu niên', overall: 0.94, body: [0.88, 0.98, 1.06], head: 1.0, headY: 1.02, headZ: 1.0, tail: 0.98, legs: [0.88, 1.08, 0.88], pitch: -0.01, lift: 0.04 },
+  { name: 'Trưởng thành', overall: 1.08, body: [0.92, 1.04, 1.18], head: 0.88, headY: 1.08, headZ: 1.06, tail: 1.2, legs: [0.9, 1.22, 0.9], pitch: -0.03, lift: 0.06 },
+  { name: 'Đại uy', overall: 1.17, body: [0.94, 1.08, 1.24], head: 0.82, headY: 1.12, headZ: 1.09, tail: 1.34, legs: [0.92, 1.3, 0.92], pitch: -0.05, lift: 0.07 },
+  { name: 'Vương giả', overall: 1.26, body: [0.96, 1.12, 1.3], head: 0.78, headY: 1.16, headZ: 1.12, tail: 1.48, legs: [0.94, 1.38, 0.94], pitch: -0.06, lift: 0.08 },
+] as const;
 export const maturityFor = (pet: PetId, grade: number, skin?: PetId) =>
   pet === 'ho'
     ? HO_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
@@ -1146,9 +1211,13 @@ export const maturityFor = (pet: PetId, grade: number, skin?: PetId) =>
       ? ONG_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
       : skin === 'ke'
         ? KE_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
-        : pet === 'lac' || pet === 'phuong' || skin === 'hac'
-          ? BIRD_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
-          : maturityOf(grade);
+        : skin === 'trau'
+          ? TRAU_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
+          : skin === 'lan'
+            ? LAN_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
+            : pet === 'lac' || pet === 'phuong' || skin === 'hac'
+              ? BIRD_MATURITY[Math.min(5, Math.max(1, grade)) - 1]
+              : maturityOf(grade);
 
 function EvolutionParts({ grade, pet, skin }: { grade: number; pet: PetId; skin: PetId }) {
   if (pet === 'ly') return null; // rồng theo ảnh mẫu: chi tiết gắn cơ thể trong sculpt/DragonFlight, không khối thừa
