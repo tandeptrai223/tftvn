@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -164,6 +164,16 @@ function Half({
         side: T.DoubleSide,
       }),
     [],
+  );
+  useEffect(
+    () => () => {
+      geo.body.dispose();
+      geo.arm.dispose();
+      mat.dispose();
+      ink.dispose();
+      seamMat.dispose();
+    },
+    [geo, mat, ink, seamMat],
   );
 
   useFrame(({ clock }) => {

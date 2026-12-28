@@ -147,25 +147,30 @@ export function initCombatState(
 
   // Độc Cước — hệ độc nhất Nhất Thể Song Thân: dạng khóa cả giao tranh theo
   // vị trí xếp. Hàng trước dạng Sơn trụ bờ, hàng sau/cạnh carry dạng Thủy lướt bè.
+  // Giữ nguyên bonus chỉ số từ tộc/hệ (vd: Hộ Vệ +25 giáp/kháng phép) đã cộng ở createUnit.
+  const docBase = HERO_MAP.doc_cuoc.stats;
   for (const u of units) {
     if (u.heroId !== 'doc_cuoc') continue;
     const frontHalf = u.team === 'player' ? u.row <= 5 : u.row >= 2;
     const mul = STAR_MULTIPLIERS[u.star];
+    const hpBonus = u.maxHp - Math.round(docBase.hp * mul);
+    const armorBonus = u.armor - docBase.armor;
+    const mrBonus = u.mr - docBase.mr;
     if (frontHalf) {
       u.half = 'son';
-      u.maxHp = Math.round(1150 * mul);
+      u.maxHp = Math.round(1150 * mul) + hpBonus;
       u.hp = u.maxHp;
-      u.armor = 45;
-      u.mr = 45;
+      u.armor = 45 + armorBonus;
+      u.mr = 45 + mrBonus;
       u.mana = 0;
       u.maxMana = 90;
       u.range = 1;
     } else {
       u.half = 'thuy';
-      u.maxHp = Math.round(950 * mul);
+      u.maxHp = Math.round(950 * mul) + hpBonus;
       u.hp = u.maxHp;
-      u.armor = 35;
-      u.mr = 40;
+      u.armor = 35 + armorBonus;
+      u.mr = 40 + mrBonus;
       u.mana = 30;
       u.maxMana = 80;
       u.range = 3;

@@ -74,6 +74,7 @@ export function contact(id: string) {
     case 'chim_lac':
       return 0.38;
     case 'than_tru_troi':
+    case 'doc_cuoc':
       return 0.31;
     case 'diem_vuong':
       return 0.33;

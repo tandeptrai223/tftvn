@@ -143,8 +143,9 @@ try {
     const thuy = thuyBattle.units.find((u) => u.heroId === 'doc_cuoc');
     assert.equal(thuy.half, 'thuy');
     assert.equal(thuy.maxHp, 950);
-    assert.equal(thuy.armor, 35);
-    assert.equal(thuy.mr, 40);
+    // kim_quy + doc_cuoc kích Hộ Vệ 2 (+25 giáp, +25 kháng phép) nên phải cộng dồn trên nền 35/40.
+    assert.equal(thuy.armor, 60);
+    assert.equal(thuy.mr, 65);
     assert.equal(thuy.mana, 30);
     assert.equal(thuy.maxMana, 80);
     assert.equal(thuy.range, 3);

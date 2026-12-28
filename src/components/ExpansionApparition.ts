@@ -52,6 +52,7 @@ const EXPANSION_SET = new Set<string>([
   'diem_vuong',
   'ky_lan',
   'than_tru_troi',
+  'doc_cuoc',
 ]);
 
 export function hasExpansionApparition(id: HeroId) {
@@ -717,6 +718,73 @@ export function buildExpansionApparition(id: HeroId, k: ApparitionKit) {
         const p = polar(a, 1.48, 0.2);
         spike(i % 2 ? '#8a8572' : '#58c99a', p, [p[0] * 1.06, 0.86 + (i % 3) * 0.2, p[2] * 1.06], 0.13, 0.018);
       });
+      break;
+    }
+
+    case 'doc_cuoc': {
+      // Nhất Thể Song Thân: split totem echoing Độc Cước's left/right halves!
+      // Glowing vertical golden seam dividing Sơn (left) and Thủy (right)
+      setDelay(0);
+      spike(gold, [0, 0.14, -0.58], [0, 2.52, -0.58], 0.055, 0.025);
+      line('#fff6cc', 0.022, [0, 0.16, -0.52], [0, 1.32, -0.5], [0, 2.48, -0.52]);
+
+      // LEFT HALF — SƠN (Trụ Bờ): terraced crimson-stone peaks + floating stone hammer silhouette + warm amber ring
+      setDelay(0.03);
+      spike('#7a523e', [-0.72, 0.12, -0.78], [-0.42, 2.28, -0.78], 0.42, 0.045);
+      spike('#b5422c', [-1.24, 0.12, -0.72], [-0.94, 1.68, -0.72], 0.34, 0.038);
+      spike('#d9843b', [-0.36, 0.12, -0.68], [-0.18, 1.44, -0.68], 0.24, 0.028);
+      // Floating earth-hammer crest on mountain side
+      setDelay(0.07);
+      spike('#8a5a32', [-1.05, 1.48, -0.45], [-0.52, 2.15, -0.42], 0.045, 0.045);
+      box('#7a6a5c', [-0.48, 2.18, -0.42], 0.42, 0.28, 0.24, 0, 0, 0.52);
+      hoop(gold, [-0.48, 2.18, -0.42], 0.22, 0.028, 0.52);
+      // Ground arc left (terracotta gold)
+      blade(
+        (t) => [-Math.sin(t * pi) * 1.56, 0.24 + Math.sin(t * pi) * 0.18, Math.cos(t * pi) * 1.56],
+        0.13,
+        '#c0392b',
+        '#ffc252',
+        board ? 12 : 20,
+      );
+
+      // RIGHT HALF — THỦY (Lướt Bè): curling turquoise-jade wave blades + bamboo-raft oar + cyan foam arc
+      setDelay(0.03);
+      blade(
+        (t) => [
+          0.22 + t * 1.28,
+          0.26 + Math.sin(t * pi * 0.85) * 1.92,
+          -0.68 + Math.sin(t * pi) * 0.28,
+        ],
+        0.24,
+        '#146b82',
+        '#7ef7eb',
+        board ? 14 : 24,
+      );
+      blade(
+        (t) => [
+          0.42 + t * 1.05,
+          0.18 + Math.sin(t * pi * 0.9) * 1.28,
+          -0.5 + Math.sin(t * pi) * 0.24,
+        ],
+        0.18,
+        '#1d9db8',
+        '#d9fffc',
+        board ? 12 : 20,
+      );
+      // Floating carved oar silhouette on wave side
+      setDelay(0.07);
+      spike('#8f683c', [1.14, 1.02, -0.42], [0.46, 2.26, -0.38], 0.038, 0.038);
+      box('#2fbfae', [1.2, 0.88, -0.42], 0.22, 0.52, 0.055, 0, 0.2, 0.5);
+      // Ground arc right (jade aqua)
+      blade(
+        (t) => [Math.sin(t * pi) * 1.56, 0.24 + Math.sin(t * pi) * 0.18, Math.cos(t * pi) * 1.56],
+        0.13,
+        '#147a94',
+        '#7ef7eb',
+        board ? 12 : 20,
+      );
+      // Shared golden seal halo linking both halves at top
+      hoop(gold, [0, 1.56, -0.68], 1.18, 0.034);
       break;
     }
 

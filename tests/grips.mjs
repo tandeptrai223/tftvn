@@ -9,7 +9,7 @@ const server = await createServer({
 });
 try {
   const { HERO_LIST } = await server.ssrLoadModule('/src/data/heroes.ts');
-  for (const h of HERO_LIST) assert.ok(existsSync('public' + h.portrait), h.name);
+  for (const h of HERO_LIST) assert.ok(existsSync('public/' + h.portrait.replace(/^\//, '')), h.name);
   const { createHeroRig } = await server.ssrLoadModule('/src/components/models3d/SonTinhModel.tsx');
   for (const id of [
     'thuy_tinh',
