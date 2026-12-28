@@ -8,7 +8,7 @@ import { FormationDrag, type DragProps } from './FormationDrag';
 import { HueCourt } from './HueCourt';
 import { courts, CourtDecor, HUE_COURT, MARSH } from './Courts';
 import { RiverCourt, Water, engrave } from './RiverCourt';
-import { CourtGradeDecor, CourtLandscape, clampCourtGrade, courtSky } from './CourtUpgrade';
+import { CourtGradeDecor, CourtIdContext, CourtLandscape, clampCourtGrade, courtSky } from './CourtUpgrade';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useTexture } from '@react-three/drei';
@@ -301,9 +301,32 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
         ? isPlayer
           ? '#a2c1c7'
           : '#7f97a3'
-        : palette[(isPlayer ? 0 : 2) + ((row + col) % 2)];
+        : id === 8
+          ? col < 3
+            ? ['#5f9970', '#4d825d', '#3e6d56', '#335947'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+            : col === 3
+              ? ['#478d8e', '#3b797c', '#306173', '#274f63'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+              : ['#2f89b0', '#26759c', '#1d5682', '#17456b'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+          : palette[(isPlayer ? 0 : 2) + ((row + col) % 2)];
       bodies.current.setColorAt(i, color.set(lit ? '#f4c862' : fill));
-      rims.current.setColorAt(i, color.set(lit ? '#ffe07d' : isScouting ? '#2f5866' : grade >= 3 ? gradeRim : palette[4]));
+      rims.current.setColorAt(
+        i,
+        color.set(
+          lit
+            ? '#ffe07d'
+            : isScouting
+              ? '#2f5866'
+              : id === 8
+                ? col < 3
+                  ? '#e6b85c'
+                  : col === 3
+                    ? '#a3f0d9'
+                    : '#5ad2eb'
+                : grade >= 3
+                  ? gradeRim
+                  : palette[4],
+        ),
+      );
     });
     for (const mesh of [bodies.current, rims.current]) {
       mesh.instanceMatrix.needsUpdate = true;
@@ -532,9 +555,11 @@ export function CourtWorld({
             {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
           </>
         )}
-        <CourtLandscape grade={grade} />
-        <CourtGradeDecor grade={grade} />
-        {children}
+        <CourtIdContext.Provider value={id}>
+          <CourtLandscape grade={grade} />
+          <CourtGradeDecor grade={grade} />
+          {children}
+        </CourtIdContext.Provider>
       </Suspense>
     </>
   );

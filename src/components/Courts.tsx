@@ -80,42 +80,63 @@ function scenery(id: number) {
         rock(x, 2.15, z, 0.12, 0.18, 0.12, gold);
       }
       for (let j = 0; j < 7; j++) {
-        const x = s * (2 + j * 1.6),
+        const x = id === 8 ? -(6.6 + j * 1.45) : s * (2 + j * 1.6),
+          z = id === 8 ? -10.8 - (j % 2) * 1.5 : -10,
           h = 2.7 + 1.7 * Math.cos(j * 14);
-        rock(x, 0, -10, 2.5, h, 2.1, '#446e62');
-        rock(x, h * 0.78, -10, 1.4, 0.68, 1.4, '#699b61');
+        rock(x, 0, z, 2.3, h, 2.0, '#446e62');
+        rock(x, h * 0.78, z, 1.35, 0.58, 1.3, '#699b61');
       }
     }
     if (id === 2 || (id===8&&s>0)) {
       for (const z of [-5.2, 1.5, 5]) {
-        const x = s * (z === 1.5 ? 8.4 : 7.3);
-        put(new T.CylinderGeometry(1, 0.7, 0.64, 10).scale(0.77, 1, 1.98), x, 0.08, z, wood);
-        pillar(x, 1.59, z, 0.06, 3.18, wood);
+        const x = s * (id === 8 ? (z === 1.5 ? 9.15 : 8.05) : z === 1.5 ? 8.6 : 7.5);
+        put(new T.CylinderGeometry(1, 0.7, 0.64, 10).scale(0.77, 1, 1.98), x, 0.04, z, wood);
+        pillar(x, 1.55, z, 0.06, 3.18, wood);
         for (let j = 0; j < 8; j++)
           box(
             x + s * 0.52,
-            2.8 - j * 0.24,
+            2.76 - j * 0.24,
             z,
             0.51 + j * 0.099,
             0.225,
             0.09,
             j % 2 ? '#ffd689' : '#f3aa58',
           );
-        box(x + s * 0.32, 3.18, z, 0.7, 0.32, 0.09, red);
+        box(x + s * 0.32, 3.14, z, 0.7, 0.32, 0.09, red);
       }
-      for (let j = 0; j < 10; j++)
-        put(
-          new T.ConeGeometry(0.23, 0.55, 3).rotateX(Math.PI),
-          s * (0.32 + j * 0.55),
-          1.4 + 0.008 * j * j,
-          -5.7,
-          [red, gold, '#4aecd0'][j % 3],
-        );
-      pillar(5.63 * s, 1.2, -5.7, 0.07, 2.5, wood);
-      const x = s * 6.67;
-      rock(x, 0.03, -1, 0.75, 0.56, 1.85, '#30608b');
-      rock(x, 0.09, -0.04, 0.68, 0.36, 0.79, '#85bbce');
-      for (const k of [-1, 1]) rock(x + 0.4 * k, 0.5, -2.78, 0.55, 0.15, 0.42, '#4988aa');
+      if (id !== 8) {
+        for (let j = 0; j < 10; j++)
+          put(
+            new T.ConeGeometry(0.23, 0.55, 3).rotateX(Math.PI),
+            s * (0.32 + j * 0.55),
+            1.4 + 0.008 * j * j,
+            -5.7,
+            [red, gold, '#4aecd0'][j % 3],
+          );
+        pillar(5.63 * s, 1.2, -5.7, 0.07, 2.5, wood);
+      } else {
+        // Right coastal pennants run neatly along the outer harbor dock without crossing the hall.
+        for (let j = 0; j < 6; j++)
+          put(
+            new T.ConeGeometry(0.21, 0.48, 3).rotateX(Math.PI),
+            6.5 + j * 0.65,
+            1.85 + 0.04 * Math.sin(j * 1.1),
+            -6.2,
+            [red, gold, '#4aecd0'][j % 3],
+          );
+        pillar(6.45, 1.05, -6.2, 0.07, 2.25, wood);
+        pillar(10.0, 1.05, -6.2, 0.07, 2.25, wood);
+      }
+      const x = s * 6.85;
+      rock(x, 0.01, -1.2, 0.78, 0.48, 1.95, '#2b6f94');
+      rock(x + 0.25, 0.07, -0.1, 0.72, 0.28, 0.85, '#9ce8f5');
+      for (const k of [-1, 1]) rock(x + 0.45 * k, 0.12, -3.2 + k * 0.9, 0.62, 0.14, 0.48, '#55b8d4');
+      // Extra white sea-foam crescent rings on the open right sea
+      if (id === 8) {
+        for (const [fx, fz, fr] of [[8.8, -2.1, 1.15], [9.4, 3.6, 0.95], [7.2, 5.9, 0.8]] as const) {
+          put(new T.TorusGeometry(fr, 0.07, 6, 20).rotateX(Math.PI / 2), fx, -0.16, fz, '#d4fbff');
+        }
+      }
     }
     if (id === 3) {
       for (let j = 0; j < 3; j++)
