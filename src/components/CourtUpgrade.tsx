@@ -325,7 +325,9 @@ function Mountain({ position, height, grade, flip = 1, misty = false }: {
 
 export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
   const grade = clampCourtGrade(rawGrade);
-  const sonThuy = useContext(CourtIdContext) === 8;
+  const courtId = useContext(CourtIdContext);
+  const sonThuy = courtId === 8;
+  const hue = courtId === 5;
   const clouds = useRef<THREE.Group>(null);
   const mist = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -334,6 +336,68 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
     if (mist.current) mist.current.position.x = Math.sin(t * 0.16 + 1.4) * 0.55;
   });
   const grass = sonThuy ? '#558752' : '#6d9a52';
+
+  // Đại Nội Huế: giữ trọn mặt hồ nước & đầm sen hoàng thành lung linh từ HueCourt —
+  // KHÔNG phủ thảm cỏ, cây xanh, hàng rào tre hay đình làng chồng lên Ngọ Môn.
+  if (hue) {
+    return (
+      <group>
+        {/* Cầu đá Kim Thủy viền lan can son thếp vàng bắc qua hồ sen phía trước */}
+        <group position={[0, -0.18, 8.2]}>
+          <mesh receiveShadow castShadow>
+            <boxGeometry args={[2.9, 0.16, 3.2]} />
+            <meshToonMaterial color="#c4b29e" />
+          </mesh>
+          {[-1, 1].map((s) => (
+            <group key={s} position={[s * 1.42, 0.24, 0]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.14, 0.42, 3.2]} />
+                <meshToonMaterial color="#962822" />
+              </mesh>
+              <mesh position={[0, 0.24, 0]}>
+                <boxGeometry args={[0.18, 0.08, 3.24]} />
+                <meshStandardMaterial color="#f0bc52" metalness={0.5} roughness={0.35} />
+              </mesh>
+              {[-1.35, 0, 1.35].map((pz) => (
+                <mesh key={pz} position={[0, 0.34, pz]}>
+                  <sphereGeometry args={[0.11, 10, 8]} />
+                  <meshStandardMaterial color="#ffd16b" emissive="#ff9f38" emissiveIntensity={0.45} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+        {/* Hoa đăng sen thả nổi quanh hồ hoàng thành */}
+        {grade >= 2 &&
+          ([
+            [-7.2, 7.2],
+            [7.2, 7.2],
+            [-9.6, 3.8],
+            [9.6, 3.8],
+            [-8.4, -1.2],
+            [8.4, -1.2],
+            [-4.1, 7.8],
+            [4.1, 7.8],
+          ] as const).map(([lx, lz], i) => (
+            <group key={`hue-lamp-${i}`} position={[lx, -0.17, lz]}>
+              <mesh scale={[1, 0.65, 1]}>
+                <sphereGeometry args={[0.17, 10, 8]} />
+                <meshStandardMaterial
+                  color={i % 2 ? '#ffb84d' : '#ff6f96'}
+                  emissive={i % 2 ? '#ffae2e' : '#ff5588'}
+                  emissiveIntensity={1.65}
+                  flatShading
+                />
+              </mesh>
+              <mesh position={[0, -0.09, 0]}>
+                <cylinderGeometry args={[0.24, 0.16, 0.045, 10]} />
+                <meshToonMaterial color="#1f7a68" />
+              </mesh>
+            </group>
+          ))}
+      </group>
+    );
+  }
 
   return (
     <group>
