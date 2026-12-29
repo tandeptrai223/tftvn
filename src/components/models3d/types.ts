@@ -12,6 +12,7 @@ export interface HeroModelProps {
   phaseOffset?: number;
   live?: import('../../engine/types').CombatUnit;
   castClock?: { time: number; draw?: number };
+  docForm?: 'son' | 'thuy';
 }
 
 export const MODELED_3D_HEROES: ReadonlySet<HeroId> = new Set(Object.keys(HERO_MAP) as HeroId[]);

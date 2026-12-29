@@ -1745,7 +1745,11 @@ button:disabled {
   height: clamp(360px, 54vh, 680px);
 }
 .sc3d-info-card {
-  max-width: 26%;
+  max-width: 28%;
+  max-height: calc(100% - 68px);
+  overflow-y: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
 }
 @media (max-width: 700px) {
   .sc3d-info-card {

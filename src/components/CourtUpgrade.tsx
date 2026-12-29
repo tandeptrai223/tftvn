@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import './court-upgrade.css';
+
+export const CourtIdContext = createContext<number>(7);
 
 export const courtGradeInfo = [
   {
@@ -290,22 +292,26 @@ function VillageHall({ grade }: { grade: number }) {
   );
 }
 
-function Mountain({ position, height, grade, flip = 1 }: {
-  position: [number, number, number]; height: number; grade: number; flip?: number;
+function Mountain({ position, height, grade, flip = 1, misty = false }: {
+  position: [number, number, number]; height: number; grade: number; flip?: number; misty?: boolean;
 }) {
   return (
     <group position={position}>
       <mesh position={[0, height / 2 - 0.25, 0]} castShadow>
         <coneGeometry args={[height * 0.62, height, 7]} />
-        <meshToonMaterial color="#4e7d66" emissive="#22463a" emissiveIntensity={0.08} />
+        <meshToonMaterial color={misty ? '#3e6e58' : '#4e7d66'} emissive="#22463a" emissiveIntensity={0.08} />
       </mesh>
       <mesh position={[flip * height * 0.42, height * 0.3, 0.7]} castShadow>
         <coneGeometry args={[height * 0.4, height * 0.62, 7]} />
-        <meshToonMaterial color="#5c8a6d" emissive="#2c5040" emissiveIntensity={0.06} />
+        <meshToonMaterial color={misty ? '#4d8264' : '#5c8a6d'} emissive="#2c5040" emissiveIntensity={0.06} />
       </mesh>
       <mesh position={[0, height - 0.42, 0]}>
         <coneGeometry args={[height * 0.17, height * 0.3, 7]} />
-        <meshToonMaterial color="#eef3e4" emissive="#dfe8d2" emissiveIntensity={0.12} />
+        <meshToonMaterial
+          color={misty ? '#7eb09a' : '#eef3e4'}
+          emissive={misty ? '#4e8a74' : '#dfe8d2'}
+          emissiveIntensity={0.14}
+        />
       </mesh>
       {grade >= 4 && (
         <mesh position={[flip * height * 0.2, height * 0.42, height * 0.34]} rotation={[0.32, flip * 0.35, 0]}>
@@ -319,6 +325,9 @@ function Mountain({ position, height, grade, flip = 1 }: {
 
 export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
   const grade = clampCourtGrade(rawGrade);
+  const courtId = useContext(CourtIdContext);
+  const sonThuy = courtId === 8;
+  const hue = courtId === 5;
   const clouds = useRef<THREE.Group>(null);
   const mist = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -326,26 +335,138 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
     if (clouds.current) clouds.current.position.x = Math.sin(t * 0.11) * 0.9;
     if (mist.current) mist.current.position.x = Math.sin(t * 0.16 + 1.4) * 0.55;
   });
-  const grass = '#6d9a52';
+  const grass = sonThuy ? '#558752' : '#6d9a52';
+
+  // Đại Nội Huế: giữ trọn mặt hồ nước & đầm sen hoàng thành lung linh từ HueCourt —
+  // KHÔNG phủ thảm cỏ, cây xanh, hàng rào tre hay đình làng chồng lên Ngọ Môn.
+  if (hue) {
+    return (
+      <group>
+        {/* Cầu đá Kim Thủy viền lan can son thếp vàng bắc qua hồ sen phía trước */}
+        <group position={[0, -0.18, 8.2]}>
+          <mesh receiveShadow castShadow>
+            <boxGeometry args={[2.9, 0.16, 3.2]} />
+            <meshToonMaterial color="#c4b29e" />
+          </mesh>
+          {[-1, 1].map((s) => (
+            <group key={s} position={[s * 1.42, 0.24, 0]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.14, 0.42, 3.2]} />
+                <meshToonMaterial color="#962822" />
+              </mesh>
+              <mesh position={[0, 0.24, 0]}>
+                <boxGeometry args={[0.18, 0.08, 3.24]} />
+                <meshStandardMaterial color="#f0bc52" metalness={0.5} roughness={0.35} />
+              </mesh>
+              {[-1.35, 0, 1.35].map((pz) => (
+                <mesh key={pz} position={[0, 0.34, pz]}>
+                  <sphereGeometry args={[0.11, 10, 8]} />
+                  <meshStandardMaterial color="#ffd16b" emissive="#ff9f38" emissiveIntensity={0.45} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+        {/* Hoa đăng sen thả nổi quanh hồ hoàng thành */}
+        {grade >= 2 &&
+          ([
+            [-7.2, 7.2],
+            [7.2, 7.2],
+            [-9.6, 3.8],
+            [9.6, 3.8],
+            [-8.4, -1.2],
+            [8.4, -1.2],
+            [-4.1, 7.8],
+            [4.1, 7.8],
+          ] as const).map(([lx, lz], i) => (
+            <group key={`hue-lamp-${i}`} position={[lx, -0.17, lz]}>
+              <mesh scale={[1, 0.65, 1]}>
+                <sphereGeometry args={[0.17, 10, 8]} />
+                <meshStandardMaterial
+                  color={i % 2 ? '#ffb84d' : '#ff6f96'}
+                  emissive={i % 2 ? '#ffae2e' : '#ff5588'}
+                  emissiveIntensity={1.65}
+                  flatShading
+                />
+              </mesh>
+              <mesh position={[0, -0.09, 0]}>
+                <cylinderGeometry args={[0.24, 0.16, 0.045, 10]} />
+                <meshToonMaterial color="#1f7a68" />
+              </mesh>
+            </group>
+          ))}
+      </group>
+    );
+  }
 
   return (
     <group>
-      {/* Grass apron the court sits on — wider and greener as grade rises. */}
-      <mesh position={[0, -0.31, 0.1]} receiveShadow>
-        <boxGeometry args={[27, 0.18, 22]} />
-        <meshToonMaterial color={grass} />
-      </mesh>
-      <mesh position={[0, -0.2, 7.9]} receiveShadow>
-        <boxGeometry args={[2.6, 0.06, 2.6]} />
-        <meshToonMaterial color="#c9b088" />
-      </mesh>
+      {/* Ground apron: full lawn for village courts; left mountain terrace only for Sơn Thủy so the right half opens directly to the sea! */}
+      {sonThuy ? (
+        <>
+          <mesh position={[-6.8, -0.31, 0.1]} receiveShadow>
+            <boxGeometry args={[13.6, 0.18, 22]} />
+            <meshToonMaterial color={grass} />
+          </mesh>
+          {/* Mossy rocky shoreline dividing Mountain (left) from Sea (right) */}
+          {([-8.2, -6.2, 7.15, 8.7] as const).map((rz, idx) => (
+            <mesh key={`shore-${idx}`} position={[-0.25 + (idx % 2) * -0.45, -0.26, rz]} scale={[1.3, 0.36, 1.05]} receiveShadow>
+              <dodecahedronGeometry args={[0.72, 0]} />
+              <meshToonMaterial color={idx % 2 ? '#5a6e5c' : '#6d8267'} />
+            </mesh>
+          ))}
+          {/* Curved golden sandbar & coastal reef tucked behind the right bay */}
+          <mesh position={[6.9, -0.3, -7.2]} scale={[3.4, 0.12, 2.2]} receiveShadow>
+            <cylinderGeometry args={[1, 1.15, 0.4, 16]} />
+            <meshToonMaterial color="#d9c293" />
+          </mesh>
+          <mesh position={[3.2, -0.28, -8.2]} scale={[2.6, 0.12, 1.5]} receiveShadow>
+            <cylinderGeometry args={[1, 1.15, 0.36, 14]} />
+            <meshToonMaterial color="#7d8f72" />
+          </mesh>
+          {/* Warm sandy footpath on the mountain side */}
+          <mesh position={[-2.2, -0.2, 7.9]} receiveShadow>
+            <boxGeometry args={[4.4, 0.06, 2.6]} />
+            <meshToonMaterial color="#c9b088" />
+          </mesh>
+          {/* Carved wooden sea-pier deck on the right shoreline */}
+          <group position={[3.6, -0.17, 7.8]}>
+            <mesh receiveShadow castShadow>
+              <boxGeometry args={[4.8, 0.12, 2.2]} />
+              <meshToonMaterial color="#7a5131" />
+            </mesh>
+            {[-2.0, -0.7, 0.7, 2.0].map((px) => (
+              <mesh key={px} position={[px, -0.12, 0.95]} castShadow>
+                <cylinderGeometry args={[0.1, 0.11, 0.85, 8]} />
+                <meshToonMaterial color="#593a22" />
+              </mesh>
+            ))}
+          </group>
+        </>
+      ) : (
+        <>
+          {/* Grass apron the court sits on — wider and greener as grade rises. */}
+          <mesh position={[0, -0.31, 0.1]} receiveShadow>
+            <boxGeometry args={[27, 0.18, 22]} />
+            <meshToonMaterial color={grass} />
+          </mesh>
+          <mesh position={[0, -0.2, 7.9]} receiveShadow>
+            <boxGeometry args={[2.6, 0.06, 2.6]} />
+            <meshToonMaterial color="#c9b088" />
+          </mesh>
+        </>
+      )}
 
-      {/* Grade 1: plain village green — trees, bushes, bamboo fence. */}
+      {/* Grade 1: mountain trees & bamboo fence (both sides on village courts, LEFT mountain only on Sơn Thủy). */}
       <Tree position={[-8.3, -0.2, -4.6]} scale={1.15} />
-      <Tree position={[8.3, -0.2, -4.6]} scale={1.05} canopy="#57854c" />
       <Tree position={[-8.6, -0.2, 2.2]} scale={0.95} canopy="#639152" />
-      <Tree position={[8.6, -0.2, 2.2]} scale={1.0} />
-      {[-1, 1].map((side) => (
+      {!sonThuy && (
+        <>
+          <Tree position={[8.3, -0.2, -4.6]} scale={1.05} canopy="#57854c" />
+          <Tree position={[8.6, -0.2, 2.2]} scale={1.0} />
+        </>
+      )}
+      {(sonThuy ? [-1] : [-1, 1]).map((side) => (
         <group key={`fence-${side}`}>
           {Array.from({ length: 9 }, (_, i) => (
             <mesh key={i} position={[side * 7.15, 0.12, -4.6 + i * 1.15]} castShadow>
@@ -360,7 +481,7 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
             </mesh>
           ))}
           {[[-6.9, -6.1], [6.9, -6.1], [-6.9, 4.9], [6.9, 4.9]].map(([x, z], i) => (
-            <mesh key={`bush-${i}`} position={[side > 0 ? x : -x, 0.02, z]} scale={[1, 0.66, 1]} castShadow>
+            <mesh key={`bush-${i}`} position={[side > 0 ? Math.abs(x) : -Math.abs(x), 0.02, z]} scale={[1, 0.66, 1]} castShadow>
               <sphereGeometry args={[0.52, 10, 8]} />
               <meshToonMaterial color="#55804a" />
             </mesh>
@@ -368,23 +489,42 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
         </group>
       ))}
 
-      {/* Grade 2: lotus ponds in the front corners + peach blossom trees. */}
+      {/* Grade 2: lotus ponds + peach blossoms (right sea gets glowing floating hoa đăng lanterns on Sơn Thủy!). */}
       {grade >= 2 && (
         <>
           <LotusPond position={[-8.7, -0.12, 5.9]} grade={grade} />
-          <LotusPond position={[8.7, -0.12, 5.9]} grade={grade} />
           <Tree position={[-8.5, -0.2, -1.4]} scale={0.92} canopy="#e8a7bd" trunk="#4a2f22" />
-          <Tree position={[8.5, -0.2, -1.4]} scale={0.92} canopy="#edaec4" trunk="#4a2f22" />
+          {sonThuy ? (
+            <>
+              {([[7.6, 6.2], [9.4, 4.2], [8.8, -0.8], [6.9, -4.6], [10.4, 0.8]] as const).map(([lx, lz], i) => (
+                <group key={`hoa-dang-${i}`} position={[lx, -0.14, lz]}>
+                  <mesh scale={[1, 0.62, 1]}>
+                    <sphereGeometry args={[0.18, 12, 8]} />
+                    <meshStandardMaterial color={i % 2 ? '#ffae38' : '#ff6f5e'} emissive={i % 2 ? '#ffd266' : '#ff5544'} emissiveIntensity={1.6} flatShading />
+                  </mesh>
+                  <mesh position={[0, -0.09, 0]}>
+                    <cylinderGeometry args={[0.24, 0.16, 0.05, 8]} />
+                    <meshToonMaterial color="#f5d796" />
+                  </mesh>
+                </group>
+              ))}
+            </>
+          ) : (
+            <>
+              <LotusPond position={[8.7, -0.12, 5.9]} grade={grade} />
+              <Tree position={[8.5, -0.2, -1.4]} scale={0.92} canopy="#edaec4" trunk="#4a2f22" />
+            </>
+          )}
         </>
       )}
 
-      {/* Grade 3: village hall behind the court, green mountains, stone lanterns. */}
+      {/* Grade 3: village hall behind the court, mountains (LEFT ONLY on Sơn Thủy!), stone lanterns. */}
       {grade >= 3 && (
         <>
           <VillageHall grade={grade} />
-          <Mountain position={[-10.2, -0.2, -10.5]} height={5.2} grade={grade} flip={1} />
-          <Mountain position={[10.2, -0.2, -10.5]} height={4.6} grade={grade} flip={-1} />
-          {[-1, 1].map((side) => (
+          <Mountain position={[-10.2, -0.2, -10.5]} height={5.2} grade={grade} flip={1} misty={sonThuy} />
+          {!sonThuy && <Mountain position={[10.2, -0.2, -10.5]} height={4.6} grade={grade} flip={-1} />}
+          {(sonThuy ? [-1] : [-1, 1]).map((side) => (
             <group key={`stone-lantern-${side}`} position={[side * 6.7, -0.1, 7.6]}>
               <mesh position={[0, 0.32, 0]} castShadow>
                 <cylinderGeometry args={[0.11, 0.15, 0.66, 7]} />
@@ -403,7 +543,7 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
         </>
       )}
 
-      {/* Grade 4: festival flags, lantern strings to the hall, ancient banyan. */}
+      {/* Grade 4: festival flags, lantern strings to the hall, ancient banyan (left mountain only on Sơn Thủy). */}
       {grade >= 4 && (
         <>
           <FestivalFlag position={[-6.9, -0.15, -7.4]} color="#c93b32" flip={1} />
@@ -440,8 +580,8 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
               </mesh>
             ))}
           </group>
-          <Mountain position={[-13.5, -0.2, -13]} height={7.2} grade={grade} flip={1} />
-          <Mountain position={[13.5, -0.2, -13]} height={6.4} grade={grade} flip={-1} />
+          <Mountain position={[-13.5, -0.2, -13]} height={7.2} grade={grade} flip={1} misty={sonThuy} />
+          {!sonThuy && <Mountain position={[13.5, -0.2, -13]} height={6.4} grade={grade} flip={-1} />}
         </>
       )}
 
@@ -489,6 +629,7 @@ export function CourtLandscape({ grade: rawGrade }: { grade: number }) {
  */
 export function CourtGradeDecor({ grade: rawGrade }: { grade: number }) {
   const grade = clampCourtGrade(rawGrade);
+  const sonThuy = useContext(CourtIdContext) === 8;
   const accent = gradeAccent[grade - 1];
   const halo = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -501,28 +642,31 @@ export function CourtGradeDecor({ grade: rawGrade }: { grade: number }) {
 
   return (
     <group>
-      {/* Cel-toon foundation rim: dark outline first, then the grade material. */}
-      {[-1, 1].map((side) => (
-        <group key={`rim-${side}`}>
-          <ToonBox position={[side * 5.86, -0.03, 0.35]} size={[0.34, 0.2, 11.35]} color={outline} />
-          <ToonBox
-            position={[side * 5.86, 0.09, 0.35]}
-            size={[0.24, 0.13, 11.2]}
-            color={grade === 1 ? '#7a4a2c' : accent}
-            emissive={accent}
-            emissiveIntensity={grade >= 5 ? 0.55 : grade >= 3 ? 0.16 : 0.04}
-          />
-          {grade >= 2 && (
+      {/* Cel-toon foundation rim: dark outline first, then the grade material (split Sơn/Thủy on id===8). */}
+      {[-1, 1].map((side) => {
+        const sideAccent = sonThuy ? (side < 0 ? '#d9a441' : '#35c4d6') : grade === 1 ? '#7a4a2c' : accent;
+        return (
+          <group key={`rim-${side}`}>
+            <ToonBox position={[side * 5.86, -0.03, 0.35]} size={[0.34, 0.2, 11.35]} color={outline} />
             <ToonBox
-              position={[side * 5.68, 0.17, 0.35]}
-              size={[0.07, 0.055, 10.85]}
-              color={grade >= 5 ? '#b8fff0' : '#f2bd4b'}
-              emissive={grade >= 5 ? '#6ff2d2' : '#d99a35'}
-              emissiveIntensity={grade >= 5 ? 0.9 : 0.28}
+              position={[side * 5.86, 0.09, 0.35]}
+              size={[0.24, 0.13, 11.2]}
+              color={sideAccent}
+              emissive={sideAccent}
+              emissiveIntensity={grade >= 5 ? 0.55 : grade >= 3 ? 0.16 : 0.04}
             />
-          )}
-        </group>
-      ))}
+            {grade >= 2 && (
+              <ToonBox
+                position={[side * 5.68, 0.17, 0.35]}
+                size={[0.07, 0.055, 10.85]}
+                color={sonThuy ? (side < 0 ? '#ffe08a' : '#8cf5ff') : grade >= 5 ? '#b8fff0' : '#f2bd4b'}
+                emissive={sonThuy ? (side < 0 ? '#d99a35' : '#35c4d6') : grade >= 5 ? '#6ff2d2' : '#d99a35'}
+                emissiveIntensity={grade >= 5 ? 0.9 : 0.28}
+              />
+            )}
+          </group>
+        );
+      })}
       <ToonBox position={[0, -0.03, -5.62]} size={[11.9, 0.2, 0.34]} color={outline} />
       <ToonBox
         position={[0, 0.09, -5.62]}
@@ -538,12 +682,12 @@ export function CourtGradeDecor({ grade: rawGrade }: { grade: number }) {
           <group key={`${sx}-${z}`} position={[sx * 5.86, 0.16, z]}>
             <mesh castShadow>
               <dodecahedronGeometry args={[0.24, 0]} />
-              <meshToonMaterial color={grade >= 3 ? '#7d8b82' : '#8a6a4d'} />
+              <meshToonMaterial color={sonThuy ? (sx < 0 ? '#6e7c64' : '#3a7a8f') : grade >= 3 ? '#7d8b82' : '#8a6a4d'} />
             </mesh>
             {grade >= 5 && (
               <mesh position={[0, 0.38, 0]}>
                 <octahedronGeometry args={[0.17, 0]} />
-                <meshStandardMaterial color="#6ff2d2" emissive="#37f2c8" emissiveIntensity={1.5} flatShading />
+                <meshStandardMaterial color={sonThuy && sx < 0 ? '#ffcf5c' : '#6ff2d2'} emissive={sonThuy && sx < 0 ? '#ff9e38' : '#37f2c8'} emissiveIntensity={1.5} flatShading />
               </mesh>
             )}
           </group>
@@ -561,23 +705,33 @@ export function CourtGradeDecor({ grade: rawGrade }: { grade: number }) {
         <>
           {[-1, 1].map((side) => (
             <group key={`rail-${side}`}>
-              <ToonBox position={[side * 6.08, 0.58, 0.15]} size={[0.1, 0.09, 9.4]} color="#2f8f7d" emissive="#37b8a2" emissiveIntensity={grade >= 5 ? 0.55 : 0.18} />
-              <ToonBox position={[side * 6.08, 0.24, 0.15]} size={[0.08, 0.07, 9.4]} color="#276f63" />
+              <ToonBox
+                position={[side * 6.08, 0.58, 0.15]}
+                size={[0.1, 0.09, 9.4]}
+                color={sonThuy ? (side < 0 ? '#4d825d' : '#268ea8') : '#2f8f7d'}
+                emissive={sonThuy ? (side < 0 ? '#699e63' : '#38c9d6') : '#37b8a2'}
+                emissiveIntensity={grade >= 5 ? 0.55 : 0.18}
+              />
+              <ToonBox
+                position={[side * 6.08, 0.24, 0.15]}
+                size={[0.08, 0.07, 9.4]}
+                color={sonThuy ? (side < 0 ? '#386145' : '#1b6478') : '#276f63'}
+              />
               {Array.from({ length: 13 }, (_, i) => (
                 <mesh key={i} position={[side * 6.08, 0.4, -4.35 + i * 0.75]} castShadow>
                   <cylinderGeometry args={[0.045, 0.055, 0.42, 7]} />
-                  <meshToonMaterial color={i % 3 === 0 ? '#d9c49a' : '#3aa58d'} />
+                  <meshToonMaterial color={i % 3 === 0 ? '#d9c49a' : sonThuy ? (side < 0 ? '#5c946b' : '#32a6bf') : '#3aa58d'} />
                 </mesh>
               ))}
               {[-4.65, 4.95].map((z) => (
                 <group key={z} position={[side * 6.08, 0, z]}>
                   <mesh position={[0, 0.48, 0]} castShadow>
                     <cylinderGeometry args={[0.14, 0.18, 1.05, 8]} />
-                    <meshToonMaterial color="#7d8b82" />
+                    <meshToonMaterial color={sonThuy && side > 0 ? '#4e6f7d' : '#7d8b82'} />
                   </mesh>
                   <mesh position={[0, 1.08, 0]}>
                     <coneGeometry args={[0.25, 0.28, 4]} />
-                    <meshToonMaterial color={grade >= 4 ? '#b64036' : '#2f8f7d'} />
+                    <meshToonMaterial color={sonThuy ? (side < 0 ? '#b64036' : '#268ea8') : grade >= 4 ? '#b64036' : '#2f8f7d'} />
                   </mesh>
                 </group>
               ))}

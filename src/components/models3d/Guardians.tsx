@@ -1,7 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { celVertexColorMaterial, inkMaterial } from "./celToon";
 import type { HeroModelProps } from "./types";
 
 type V = [number, number, number];
@@ -9,6 +10,8 @@ const sides = [-1, 1];
 const gold = "#ffba49",
   light = "#ffe59b",
   ink = "#101125";
+
+// ---------------- Original Sơn Tinh sculptor (preserved) ----------------
 function sculpt(water: boolean) {
   const jade = water ? "#2578df" : "#128577",
     deep = water ? "#262060" : "#0b3836",
@@ -51,7 +54,6 @@ function sculpt(water: boolean) {
   function ring(c: string, p: V, r: number, w: number) {
     add(new T.TorusGeometry(r, w, 6, 48), c, p);
   }
-  // Tapered curved crests, blades and streamers
   function plume(c: string, a: V, b: V, e: V, w: number, d = 0.45) {
     const path = new T.QuadraticBezierCurve3(
       ...[a, b, e].map((v) => new T.Vector3(...v)),
@@ -111,7 +113,6 @@ function sculpt(water: boolean) {
       -i * 0.524,
     );
   gem(glow, [0, 1, 0.33], [0.061, 0.076, 0.04]);
-  // Backplate with radial sun or pearl moon
   ring(gold, [0, 1.38, -0.34], 0.55, 0.018);
   ring(jade, [0, 1.38, -0.34], 0.51, 0.009);
   for (let i = 0; i < 32; i++) {
@@ -124,7 +125,6 @@ function sculpt(water: boolean) {
     );
   }
   const body = finish();
-  // Lacquer mask
   add(
     new T.DodecahedronGeometry(1, 1).scale(0.256, 0.28, 0.23),
     ink,
@@ -234,12 +234,386 @@ function sculpt(water: boolean) {
   }
   return { body, head, arms, cloth: finish() };
 }
+
+// ---------------- Rebuilt Thủy Tinh (Sea God — cel-toon + smooth lofts/lathes/sweeps) ----------------
+// Applies threejs-procedural-geometry (continuous lathe/sweep silhouettes, clean outward winding,
+// paired datum joins) + pro-3d-animator (bold stylized proportions, cel/anime harmony).
+function sculptWaterGod() {
+  const navy = "#122959",
+    sapphire = "#1d5fa8",
+    azure = "#2e96dc",
+    aqua = "#7cf6ff",
+    foam = "#dff9ff",
+    violet = "#5a3bb8",
+    skin = "#cbe8f5",
+    skinShade = "#9dc4db",
+    sovereign = "#f0be52",
+    champagne = "#ffebb0",
+    bronze = "#9e6b21";
+
+  let parts: T.BufferGeometry[] = [];
+  function add(g: T.BufferGeometry, c: string, p: V = [0, 0, 0], r: V = [0, 0, 0], s: V = [1, 1, 1]) {
+    const a = g.index ? g.toNonIndexed() : g;
+    a.deleteAttribute("uv");
+    a.scale(...s);
+    a.rotateX(r[0]).rotateY(r[1]).rotateZ(r[2]).translate(...p);
+    const col = new T.Color(c);
+    const data = new Float32Array(a.attributes.position.count * 3);
+    for (let i = 0; i < data.length; i += 3) col.toArray(data, i);
+    a.setAttribute("color", new T.BufferAttribute(data, 3));
+    parts.push(a);
+  }
+  const finish = () => {
+    const g = mergeGeometries(parts);
+    parts = [];
+    return g;
+  };
+  const ball = (c: string, p: V, s: V, r: V = [0, 0, 0], seg = 20) =>
+    add(new T.SphereGeometry(1, seg, Math.max(10, Math.round(seg * 0.7))), c, p, r, s);
+  const lathe = (c: string, pts: [number, number][], seg = 28, p: V = [0, 0, 0], s: V = [1, 1, 1]) =>
+    add(
+      new T.LatheGeometry(
+        pts.map(([rx, y]) => new T.Vector2(Math.max(0.002, rx), y)),
+        seg,
+      ),
+      c,
+      p,
+      [0, 0, 0],
+      s,
+    );
+  const ring = (c: string, p: V, R: number, tr: number, r: V = [0, 0, 0], arc = Math.PI * 2, s: V = [1, 1, 1]) =>
+    add(new T.TorusGeometry(R, tr, 10, 32, arc), c, p, r, s);
+
+  // Outward-CCW tapered curve loft (verified N × B = T => (a, b, d) outward) with closed end-caps
+  function sweep(c: string, r0: number, r1: number, pts: V[], segs = 16, sidesN = 12, squashZ = 1, squashX = 1) {
+    const curve = new T.CatmullRomCurve3(pts.map((v) => new T.Vector3(...v)));
+    const frames = curve.computeFrenetFrames(segs, false);
+    const pos: number[] = [];
+    const idx: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const pt = curve.getPointAt(t);
+      const r = r0 + (r1 - r0) * t;
+      for (let j = 0; j < sidesN; j++) {
+        const a = (j / sidesN) * Math.PI * 2;
+        const cs = Math.cos(a) * r * squashX;
+        const sn = Math.sin(a) * r * squashZ;
+        pos.push(
+          pt.x + cs * frames.normals[i].x + sn * frames.binormals[i].x,
+          pt.y + cs * frames.normals[i].y + sn * frames.binormals[i].y,
+          pt.z + cs * frames.normals[i].z + sn * frames.binormals[i].z,
+        );
+      }
+    }
+    for (let i = 0; i < segs; i++) {
+      for (let j = 0; j < sidesN; j++) {
+        const a = i * sidesN + j;
+        const b = i * sidesN + ((j + 1) % sidesN);
+        const d = (i + 1) * sidesN + j;
+        const e = (i + 1) * sidesN + ((j + 1) % sidesN);
+        idx.push(a, b, d, b, e, d);
+      }
+    }
+    const c0 = pos.length / 3;
+    const p0 = curve.getPointAt(0);
+    pos.push(p0.x, p0.y, p0.z);
+    for (let j = 0; j < sidesN; j++) idx.push(c0, (j + 1) % sidesN, j);
+    const c1 = pos.length / 3;
+    const p1 = curve.getPointAt(1);
+    const last = segs * sidesN;
+    pos.push(p1.x, p1.y, p1.z);
+    for (let j = 0; j < sidesN; j++) idx.push(c1, last + j, last + ((j + 1) % sidesN));
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    add(g, c);
+  }
+
+  // ---- BODY: Flowing imperial sea-god robe + sculpted sapphire-gold cuirass ----
+  // Outer continuous lathe lower robe flaring gracefully like a swirling wave
+  lathe(
+    navy,
+    [
+      [0.44, 0.04],
+      [0.41, 0.14],
+      [0.34, 0.34],
+      [0.25, 0.56],
+      [0.21, 0.72],
+    ],
+    28,
+    [0, 0, 0],
+    [1.04, 1, 0.84],
+  );
+  // Gold embroidered lower hem wave band + aqua lining ring
+  ring(sovereign, [0, 0.11, 0], 0.41, 0.022, [Math.PI / 2, 0, 0], Math.PI * 2, [1.04, 0.84, 1]);
+  ring(aqua, [0, 0.06, 0], 0.435, 0.015, [Math.PI / 2, 0, 0], Math.PI * 2, [1.04, 0.84, 1]);
+  // Inner swirling water-silk front apron panel (paired bevel relief, not floating oct)
+  sweep(sapphire, 0.12, 0.18, [[0, 0.7, 0.19], [0, 0.45, 0.255], [0, 0.16, 0.335]], 12, 10, 0.28, 1);
+  sweep(sovereign, 0.018, 0.022, [[-0.1, 0.7, 0.205], [-0.13, 0.44, 0.26], [-0.16, 0.14, 0.335]], 10, 8);
+  sweep(sovereign, 0.018, 0.022, [[0.1, 0.7, 0.205], [0.13, 0.44, 0.26], [0.16, 0.14, 0.335]], 10, 8);
+  ball(aqua, [0, 0.48, 0.29], [0.042, 0.072, 0.024]);
+
+  // Layered waist sash & imperial dragon-belt medallion
+  lathe(
+    violet,
+    [
+      [0.24, 0.67],
+      [0.255, 0.74],
+      [0.24, 0.82],
+    ],
+    24,
+    [0, 0, 0],
+    [1.04, 1, 0.82],
+  );
+  ring(sovereign, [0, 0.74, 0], 0.252, 0.018, [Math.PI / 2, 0, 0], Math.PI * 2, [1.04, 0.82, 1]);
+  ring(sovereign, [0, 0.74, 0.215], 0.075, 0.018);
+  ball(aqua, [0, 0.74, 0.228], [0.046, 0.046, 0.026]);
+
+  // Sculpted athletic sea-god torso cuirass (continuous lathe taper waist -> broad chest -> proud collar)
+  lathe(
+    sapphire,
+    [
+      [0.22, 0.79],
+      [0.25, 0.94],
+      [0.315, 1.12],
+      [0.305, 1.25],
+      [0.21, 1.33],
+      [0.125, 1.39],
+    ],
+    28,
+    [0, 0, 0],
+    [1.04, 1, 0.78],
+  );
+  // Sculpted azure pectoral armor plates & high mandarin collar
+  for (const s of sides) {
+    ball(azure, [s * 0.12, 1.12, 0.185], [0.145, 0.115, 0.085], [0.08, s * 0.22, -s * 0.12]);
+    // Swept gold collar trim curving cleanly down to chest core
+    sweep(sovereign, 0.022, 0.016, [
+      [s * 0.29, 1.22, 0.06],
+      [s * 0.22, 1.16, 0.21],
+      [s * 0.08, 1.03, 0.265],
+      [0, 0.96, 0.26],
+    ], 12, 8);
+    // Flanking hip wave-tassets (`giáp hông sóng nước`)
+    sweep(azure, 0.085, 0.018, [
+      [s * 0.22, 0.7, 0.04],
+      [s * 0.34, 0.44, 0.06],
+      [s * 0.43, 0.17, -0.05],
+    ], 12, 10, 0.4, 1.1);
+    sweep(sovereign, 0.016, 0.008, [
+      [s * 0.24, 0.7, 0.07],
+      [s * 0.37, 0.45, 0.08],
+      [s * 0.45, 0.2, -0.02],
+    ], 10, 8);
+  }
+  // High sculpted neck collar + neck cylinder seamlessly anchored into head
+  lathe(navy, [[0.145, 1.3], [0.165, 1.36], [0.14, 1.43]], 24, [0, 0, 0], [1, 1, 0.9]);
+  ring(sovereign, [0, 1.425, 0], 0.142, 0.014, [Math.PI / 2, 0, 0], Math.PI * 2, [1, 0.9, 1]);
+  lathe(skin, [[0.095, 1.34], [0.088, 1.54]], 18);
+
+  // Chest Tidal Sunburst Medallion & glowing aqua core
+  ring(sovereign, [0, 1.07, 0.258], 0.098, 0.019);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ball(champagne, [Math.sin(a) * 0.098, 1.07 + Math.cos(a) * 0.098, 0.264], [0.018, 0.04, 0.014], [0, 0, -a]);
+  }
+  ball(aqua, [0, 1.07, 0.275], [0.054, 0.068, 0.03]);
+
+  // Imperial Tidal Wave Halo behind shoulders (`vòng hào quang hải vân`)
+  ring(sovereign, [0, 1.38, -0.31], 0.56, 0.02);
+  ring(aqua, [0, 1.38, -0.31], 0.515, 0.011);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const major = i % 2 === 0;
+    ball(
+      major ? aqua : champagne,
+      [Math.sin(a) * 0.56, 1.38 + Math.cos(a) * 0.56, -0.31],
+      [major ? 0.024 : 0.016, major ? 0.07 : 0.038, 0.02],
+      [0, 0, -a],
+    );
+  }
+  const body = finish();
+
+  // ---- HEAD: Noble sea-god face, flowing pearl-aqua hair, dragon-horn crown ----
+  // Smooth sculpted head (NO faceted dodecahedron!)
+  ball(skin, [0, 0.03, 0.01], [0.205, 0.235, 0.215], [0, 0, 0], 28);
+  ball(skin, [0, -0.09, 0.055], [0.155, 0.135, 0.16], [0, 0, 0], 20);
+  // Subtle sculpted nose bridge & stern confident thin lips
+  sweep(skinShade, 0.018, 0.011, [[0, 0.025, 0.214], [0, -0.04, 0.232]], 6, 8);
+  sweep(navy, 0.0045, 0.0045, [[-0.042, -0.106, 0.205], [0, -0.098, 0.215], [0.042, -0.106, 0.205]], 8, 6);
+  // Sharp luminous sea-god eyes + swept sovereign brows + forehead tidal jewel
+  for (const s of sides) {
+    ball(navy, [s * 0.088, 0.015, 0.192], [0.046, 0.025, 0.022], [0, s * 0.25, s * 0.16]);
+    ball(aqua, [s * 0.09, 0.015, 0.206], [0.032, 0.016, 0.012], [0, s * 0.25, s * 0.16]);
+    sweep(navy, 0.016, 0.007, [[s * 0.04, 0.068, 0.205], [s * 0.1, 0.09, 0.195], [s * 0.16, 0.072, 0.155]], 8, 6);
+    // Pointed graceful sea-elf/dragon ears
+    sweep(skin, 0.042, 0.008, [[s * 0.19, 0.01, -0.02], [s * 0.28, 0.05, -0.09], [s * 0.34, 0.11, -0.15]], 8, 8);
+  }
+  ball(aqua, [0, 0.125, 0.21], [0.024, 0.042, 0.016]);
+  ball(sovereign, [0, 0.125, 0.202], [0.034, 0.054, 0.012]);
+
+  // Sweeping flowing pearl-aqua hair volume & cascading rear mane locks
+  ball(foam, [0, 0.1, -0.035], [0.225, 0.21, 0.235], [0, 0, 0], 24);
+  sweep(foam, 0.135, 0.035, [[0, 0.16, -0.08], [0, 0.06, -0.26], [0, -0.34, -0.34], [0, -0.74, -0.3]], 14, 10, 0.55, 1.35);
+  for (const s of sides) {
+    // Graceful front-swept cheek locks framing the face
+    sweep("#b9f2ff", 0.056, 0.012, [
+      [s * 0.15, 0.14, 0.1],
+      [s * 0.21, -0.02, 0.12],
+      [s * 0.18, -0.24, 0.08],
+      [s * 0.15, -0.4, 0.02],
+    ], 12, 8);
+    // Billowing back-side hair ribbons
+    sweep("#9be8fa", 0.085, 0.018, [
+      [s * 0.14, 0.12, -0.08],
+      [s * 0.32, -0.1, -0.28],
+      [s * 0.28, -0.48, -0.36],
+      [s * 0.2, -0.78, -0.32],
+    ], 14, 10, 0.55, 1);
+  }
+
+  // Ornate Sea-Dragon Crown (`Mão Long Hải`) with swept twin golden-aqua dragon horns
+  ring(sovereign, [0, 0.185, 0], 0.218, 0.026, [Math.PI / 2 - 0.14, 0, 0]);
+  sweep(sovereign, 0.044, 0.01, [[0, 0.2, 0.19], [0, 0.37, 0.16], [0, 0.49, 0.06]], 10, 8, 0.55, 1.15);
+  ball(aqua, [0, 0.27, 0.205], [0.036, 0.055, 0.024]);
+  for (const s of sides) {
+    // Twin sweeping curved dragon horns rising cleanly from brow crown
+    sweep(champagne, 0.046, 0.008, [
+      [s * 0.12, 0.2, 0.09],
+      [s * 0.26, 0.32, -0.02],
+      [s * 0.36, 0.48, -0.14],
+      [s * 0.31, 0.62, -0.22],
+    ], 14, 10);
+    // Secondary aqua coral crest fin hugging horn base
+    sweep(azure, 0.04, 0.01, [
+      [s * 0.18, 0.17, 0.01],
+      [s * 0.34, 0.24, -0.12],
+      [s * 0.4, 0.36, -0.24],
+    ], 10, 8, 0.4, 1);
+  }
+  const head = finish();
+
+  // ---- ARMS: Layered dragon-scale pauldrons, smooth sleeves, bracers & Masterwork Đinh Ba ----
+  const arms = sides.map((s) => {
+    // Rounded shoulder cap + 2 curved gold-sapphire layered dragon pauldrons
+    ball(azure, [0, 0.02, 0], [0.145, 0.13, 0.145], [0, 0, 0], 18);
+    sweep(sovereign, 0.095, 0.035, [
+      [-s * 0.04, 0.09, 0],
+      [s * 0.14, 0.07, 0],
+      [s * 0.24, -0.04, -0.02],
+    ], 10, 10, 0.72, 1);
+    sweep(sapphire, 0.078, 0.022, [
+      [s * 0.02, 0.03, 0],
+      [s * 0.18, -0.01, 0],
+      [s * 0.28, -0.13, -0.02],
+    ], 10, 8, 0.65, 1);
+    // Swept shoulder fin curl
+    sweep(aqua, 0.036, 0.006, [
+      [s * 0.08, 0.09, -0.02],
+      [s * 0.22, 0.19, -0.1],
+      [s * 0.3, 0.3, -0.16],
+    ], 10, 8, 0.4, 1);
+
+    // Tapered sleeve -> forearm -> sculpted sovereign gold bracer -> rounded hand
+    sweep(navy, 0.115, 0.09, [[0, 0.0, 0], [0, -0.24, 0.02], [0, -0.44, 0.05]], 12, 12);
+    ring(sovereign, [0, -0.29, 0.028], 0.102, 0.016, [Math.PI / 2, 0, 0]);
+    lathe(sovereign, [[0.095, -0.32], [0.092, -0.45]], 18, [0, 0, 0.0], [1, 1, 1]);
+    ball(skin, [0, -0.495, 0.058], [0.082, 0.088, 0.088], [0, 0, 0], 14);
+
+    // Iconic Sea-God Trident (`Đinh Ba Hải Thần`) held in right arm (s === 1)
+    if (s === 1) {
+      const start = parts.length;
+      const shaftZ = 0.108;
+      // Sleek shaft with indigo grip wrap & sovereign gold finial rings
+      sweep(sovereign, 0.028, 0.028, [[0, -1.24, shaftZ], [0, 0.34, shaftZ]], 10, 12);
+      lathe(navy, [[0.036, -0.68], [0.036, -0.32]], 14, [0, 0, shaftZ]);
+      for (const ry of [-1.2, -0.7, -0.3, 0.12, 0.24]) {
+        ring(bronze, [0, ry, shaftZ], 0.04, 0.013, [Math.PI / 2, 0, 0]);
+      }
+      // Sculpted butt spear tip
+      sweep(champagne, 0.038, 0.004, [[0, -1.22, shaftZ], [0, -1.42, shaftZ]], 6, 8);
+      // Trident head: ornate crescent wave crossguard -> 3 razor aqua-gold prongs + tidal pearl core
+      ball(aqua, [0, 0.32, shaftZ], [0.058, 0.068, 0.048]);
+      ring(sovereign, [0, 0.32, shaftZ], 0.082, 0.017);
+      // Central spear blade
+      sweep(aqua, 0.056, 0.005, [[0, 0.34, shaftZ], [0, 0.88, shaftZ]], 12, 10, 0.42, 1);
+      sweep(champagne, 0.024, 0.004, [[0, 0.34, shaftZ], [0, 0.78, shaftZ]], 8, 8, 0.6, 0.7);
+      // Sweeping twin side prongs
+      for (const k of sides) {
+        sweep(sovereign, 0.036, 0.024, [
+          [0, 0.28, shaftZ],
+          [k * 0.21, 0.3, shaftZ],
+          [k * 0.24, 0.48, shaftZ],
+        ], 10, 10, 0.65, 1);
+        sweep(aqua, 0.032, 0.004, [
+          [k * 0.24, 0.46, shaftZ],
+          [k * 0.2, 0.68, shaftZ],
+          [k * 0.14, 0.78, shaftZ],
+        ], 10, 8, 0.45, 1);
+      }
+      for (const piece of parts.slice(start)) {
+        piece.translate(0, 0.495, -0.058).rotateZ(-0.48).translate(0, -0.495, 0.058);
+      }
+    }
+    return finish();
+  });
+
+  // ---- CLOTH: Sweeping royal violet-and-aqua billowing tidal silk ribbons ----
+  for (const s of sides) {
+    sweep(
+      violet,
+      0.06,
+      0.02,
+      [
+        [s * 0.12, 1.32, -0.18],
+        [s * 0.62, 1.56, -0.34],
+        [s * 0.96, 1.04, -0.58],
+        [s * 0.78, 0.34, -0.48],
+        [s * 0.64, 0.12, -0.32],
+      ],
+      20,
+      10,
+      0.26,
+      1.65,
+    );
+    sweep(
+      sovereign,
+      0.015,
+      0.008,
+      [
+        [s * 0.14, 1.32, -0.17],
+        [s * 0.66, 1.59, -0.33],
+        [s * 1.0, 1.05, -0.57],
+        [s * 0.82, 0.36, -0.47],
+      ],
+      18,
+      8,
+    );
+  }
+  const cloth = finish();
+  return { body, head, arms, cloth };
+}
+
 export function Guardian({
   water,
   animState,
   isFlashing,
 }: HeroModelProps & { water: boolean }) {
-  const model = useMemo(() => sculpt(water), [water]);
+  const model = useMemo(() => (water ? sculptWaterGod() : sculpt(false)), [water]);
+  const celMat = useMemo(() => (water ? celVertexColorMaterial() : null), [water]);
+  const inkMat = useMemo(() => (water ? inkMaterial(0.011) : null), [water]);
+  useEffect(
+    () => () => {
+      celMat?.dispose();
+      inkMat?.dispose();
+      model.body.dispose();
+      model.head.dispose();
+      model.cloth.dispose();
+      model.arms.forEach((a) => a.dispose());
+    },
+    [model, celMat, inkMat],
+  );
   const root = useRef<T.Group>(null!);
   const timer = useRef(0);
   useFrame(({ clock }, dt) => {
@@ -256,10 +630,13 @@ export function Guardian({
     );
     const walk = animState === "walk" ? Math.sin(t * 9) : 0;
     const ease = 1 - Math.exp(-14 * dt);
+    if (celMat) {
+      celMat.uniforms.tint.value.set(isFlashing ? "#fff4dc" : "#ffffff");
+    }
     g.position.y =
       0.14 +
-      (water ? 0.105 : 0.025) +
-      Math.sin(t * 2) * 0.024 +
+      (water ? 0.1 : 0.025) +
+      Math.sin(t * 2) * (water ? 0.032 : 0.024) +
       Math.abs(walk) * 0.06 +
       (cast ? swing * 0.15 : 0);
     g.rotation.x = T.MathUtils.lerp(
@@ -276,45 +653,50 @@ export function Guardian({
     g.rotation.z =
       animState === "stun" ? Math.sin(t * 22) * 0.07 : walk * 0.052;
     g.children[1].rotation.y = Math.sin(t * 1.6) * 0.12;
-    g.children[2].rotation.z = Math.sin(t * 2.4) * 0.12;
+    g.children[2].rotation.z = Math.sin(t * 2.4) * (water ? 0.07 : 0.12);
     sides.forEach((s, i) => {
       const arm = g.children[3 + i];
       arm.rotation.x = T.MathUtils.lerp(
         arm.rotation.x,
-        -0.22 +
+        (water ? -0.16 : -0.22) +
           walk * 0.31 * s -
-          (cast ? swing * (i ? 0.88 : 1.76) : attack && i ? swing * 1.39 : 0),
+          (cast ? swing * (i ? (water ? 1.55 : 0.88) : 1.76) : attack && i ? swing * 1.39 : 0),
         ease,
       );
       arm.rotation.z =
-        s * (0.22 + 0.035 * Math.sin(3 * t) + (cast ? swing * 0.44 : 0));
+        s * ((water ? 0.14 : 0.22) + 0.035 * Math.sin(3 * t) + (cast ? swing * 0.32 : 0));
     });
   });
   return (
-    <group ref={root} scale={water ? 0.925 : 0.94}>
+    <group ref={root} scale={water ? 0.96 : 0.94}>
       {[model.body, model.head, model.cloth, ...model.arms].map(
-        (geometry, i) => (
-          <mesh
-            key={i}
-            geometry={geometry}
-            castShadow
-            position={
-              i === 1
-                ? [0, 1.496, 0]
-                : i >= 3
-                  ? [sides[i - 3] * (water ? 0.337 : 0.408), 1.116, 0]
-                  : [0, 0, 0]
-            }
-          >
-            <meshStandardMaterial
-              vertexColors
-              flatShading
-              roughness={0.44}
-              metalness={0.22}
-              emissive={isFlashing ? "#ffe4cc" : "#080611"}
-            />
-          </mesh>
-        ),
+        (geometry, i) => {
+          const pos: V =
+            i === 1
+              ? [0, water ? 1.56 : 1.496, 0]
+              : i >= 3
+                ? [sides[i - 3] * (water ? 0.335 : 0.408), water ? 1.2 : 1.116, 0]
+                : [0, 0, 0];
+          if (water && celMat && inkMat) {
+            return (
+              <group key={i} position={pos}>
+                <mesh geometry={geometry} material={celMat} castShadow />
+                <mesh geometry={geometry} material={inkMat} />
+              </group>
+            );
+          }
+          return (
+            <mesh key={i} geometry={geometry} castShadow position={pos}>
+              <meshStandardMaterial
+                vertexColors
+                flatShading
+                roughness={0.44}
+                metalness={0.22}
+                emissive={isFlashing ? "#ffe4cc" : "#080611"}
+              />
+            </mesh>
+          );
+        },
       )}
     </group>
   );

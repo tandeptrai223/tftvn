@@ -177,38 +177,46 @@ function palace(lite: boolean) {
   let seed = 47;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const s of sides)
-    for (let i = 0; i < (lite ? 32 : 58); i++) {
-      const x = s * (6.16 + rand() * 3.69),
-        z = -6 + rand() * 11.85,
-        r = 0.203 + rand() * 0.286;
-      const lily = new T.CircleGeometry(r, 13, 0.19, PI * 1.85).rotateX(-PI / 2).rotateY(rand() * 6.28);
-      put(lily, i % 2 ? '#116357' : '#228672', x, -0.23 + rand() * 0.046, z);
+    for (let i = 0; i < (lite ? 42 : 76); i++) {
+      const frontBand = i >= (lite ? 32 : 58);
+      const x = frontBand ? s * (2.6 + rand() * 8.2) : s * (6.16 + rand() * 6.4),
+        z = frontBand ? 6.6 + rand() * 3.8 : -5.9 + rand() * 12.6,
+        r = 0.22 + rand() * 0.31;
+      const lily = new T.CircleGeometry(r, 14, 0.19, PI * 1.85).rotateX(-PI / 2).rotateY(rand() * 6.28);
+      put(lily, i % 2 ? '#136b5e' : '#24947e', x, -0.23 + rand() * 0.042, z);
       if (i % 3 !== 0) continue;
-      const y = 0.011 + rand() * 0.145;
-      line([x, -0.27, z], [x, y, z], 0.021, jade);
+      const y = 0.014 + rand() * 0.145;
+      line([x, -0.27, z], [x, y, z], 0.022, jade);
+      const ivoryBloom = i % 9 === 0;
       for (let k = 0; k < 12; k++) {
         const a = k * 2.4;
         put(
           new T.SphereGeometry(1, 5, 4)
-            .scale(0.093, 0.218, 0.06)
+            .scale(0.098, 0.228, 0.064)
             .rotateX(k < 6 ? 1.09 : 0.54)
             .rotateY(a),
-          k < 6 ? '#f34f95' : '#ffb5d3',
-          x + sin(a) * (k < 6 ? 0.154 : 0.081),
-          y + (k < 6 ? 0 : 0.064),
-          z + cos(a) * (k < 6 ? 0.154 : 0.081),
+          ivoryBloom
+            ? k < 6
+              ? '#ffe6f0'
+              : '#fff9f2'
+            : k < 6
+              ? '#f34f95'
+              : '#ffb8d6',
+          x + sin(a) * (k < 6 ? 0.158 : 0.084),
+          y + (k < 6 ? 0 : 0.066),
+          z + cos(a) * (k < 6 ? 0.158 : 0.084),
           true,
         );
       }
-      oval(x, y + 0.143, z, 0.096, 0.07, 0.096, '#ffda65', true);
-      glow(x, y + 0.195, z, 0.85, '#ffa2a5');
+      oval(x, y + 0.148, z, 0.098, 0.072, 0.098, '#ffda65', true);
+      glow(x, y + 0.2, z, 0.9, ivoryBloom ? '#fff0d6' : '#ffa2b8');
     }
   for (let i = 0; i < (lite ? 58 : 122); i++) {
     const s = i % 2 ? 1 : -1;
     glow(
-      s * (5.8 + rand() * 4.1),
+      s * (5.8 + rand() * 5.8),
       rand() * 2.15,
-      -5.7 + rand() * 11,
+      -5.7 + rand() * 13.5,
       0.076 + rand() * 0.16,
       i % 3 ? '#ffed87' : '#62ffd9',
     );

@@ -1,0 +1,490 @@
+/* Landscape Mobile Experience (phones held horizontally) + Portrait Rotate Prompt */
+
+.rotate-prompt {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) and (pointer: coarse),
+       (orientation: portrait) and (max-width: 520px) {
+  .rotate-prompt {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 35%, rgba(16, 48, 56, 0.96), rgba(4, 15, 22, 0.98));
+    backdrop-filter: blur(8px);
+    color: #fff1d6;
+    text-align: center;
+  }
+
+  .rotate-prompt-card {
+    width: min(340px, 100%);
+    padding: 26px 22px 20px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(24, 58, 66, 0.95), rgba(14, 24, 30, 0.97));
+    border: 1.5px solid #d9a441;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 232, 168, 0.28);
+  }
+
+  .rotate-phone-anim {
+    position: relative;
+    height: 74px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+  }
+
+  .rotate-phone-frame {
+    width: 34px;
+    height: 58px;
+    border: 2.5px solid #f7cf64;
+    border-radius: 7px;
+    background: rgba(5, 22, 28, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 5px;
+    box-shadow: 0 0 18px rgba(247, 207, 100, 0.28);
+    animation: phone-to-landscape 2.6s ease-in-out infinite;
+  }
+
+  .rotate-phone-frame span {
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: #f7cf64;
+  }
+
+  .rotate-phone-arrow {
+    position: absolute;
+    color: #7ee8df;
+    right: calc(50% - 46px);
+    top: 8px;
+    animation: arrow-pulse 2.6s ease-in-out infinite;
+  }
+
+  .rotate-prompt h2 {
+    margin: 0 0 8px;
+    font: 700 22px/1.2 var(--font-display);
+    color: #ffe39a;
+  }
+
+  .rotate-prompt p {
+    margin: 0 0 18px;
+    font: 400 13px/1.5 var(--font-ui);
+    color: #d4e3e0;
+  }
+
+  .rotate-prompt-actions {
+    display: grid;
+    gap: 9px;
+  }
+
+  .rotate-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #b64428, #7c1e1b);
+    border: 1px solid #ffd492;
+    color: #fff5df;
+    font: 700 14px var(--font-ui);
+  }
+
+  .rotate-btn-skip {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(217, 164, 65, 0.35);
+    color: #c8bfa8;
+    font: 600 12.5px var(--font-ui);
+  }
+}
+
+@keyframes phone-to-landscape {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes arrow-pulse {
+  0%, 20%, 85%, 100% { opacity: 0.45; transform: scale(0.92); }
+  45%, 65% { opacity: 1; transform: scale(1.1); }
+}
+
+/* Compact Landscape Mobile Styling (e.g. 667x375, 844x390, 915x412, 932x430) */
+@media (orientation: landscape) and (max-height: 540px) {
+  html,
+  body,
+  #root,
+  .game-shell {
+    height: 100dvh;
+    width: 100vw;
+  }
+
+  /* ---- Palace / Lobby in Landscape ---- */
+  .palace {
+    overflow: hidden;
+    height: 100dvh;
+    font-size: 12px;
+  }
+
+  .palace > header {
+    padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-height: 36px;
+  }
+  .palace > header::-webkit-scrollbar {
+    display: none;
+  }
+  .palace > header nav {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .palace > header button {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .palace > footer {
+    padding: 3px max(12px, env(safe-area-inset-right)) 3px max(12px, env(safe-area-inset-left));
+    font-size: 10.5px;
+    min-height: 26px;
+  }
+
+  .palace-wrap {
+    flex: 1;
+    min-height: 0;
+    flex-direction: row !important;
+    align-items: stretch;
+    padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .palace-wrap section {
+    width: 50%;
+    max-height: 100%;
+    overflow-y: auto;
+    align-self: center;
+  }
+
+  .palace-wrap small {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  .palace-wrap h1 {
+    font-size: clamp(22px, 6.2dvh, 32px);
+    margin: 4px 0 8px;
+    line-height: 1.08;
+  }
+  .palace-wrap h2 {
+    font-size: clamp(16px, 4.6dvh, 22px);
+    margin: 2px 0 6px;
+  }
+
+  .palace-actions {
+    width: 100%;
+    max-width: 340px;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .palace-actions button,
+  .palace .claim {
+    padding: 7px 11px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .palace i {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  .palace-panel {
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .palace-panel p {
+    font-size: 11px;
+    margin: 4px 0;
+  }
+
+  .kennel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: calc(100dvh - 148px);
+    gap: 5px;
+  }
+  .kennel button,
+  .places button {
+    padding: 5px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+  .kennel img,
+  .places b {
+    width: 28px;
+    font-size: 15px;
+  }
+  .places {
+    grid-template-columns: 1fr 1fr;
+    max-height: calc(100dvh - 148px);
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .palace-wrap .season {
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .rewards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .rewards button {
+    min-height: 76px;
+    font-size: 11px;
+    padding: 6px;
+  }
+
+  .palace-wrap small {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    background: rgba(5, 22, 28, 0.52);
+    padding: 2px 7px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .palace .altar {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    width: 48% !important;
+    height: 100% !important;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+  }
+  .altar .pedestal {
+    width: 70%;
+    height: 20%;
+    left: 15%;
+    top: 60%;
+  }
+  .altar .evo-preview {
+    bottom: 24px !important;
+    left: 50% !important;
+    width: 98% !important;
+    max-width: 98% !important;
+    gap: 2px !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    justify-content: center !important;
+  }
+  .altar .evo-preview button {
+    font-size: 7.4px !important;
+    padding: 3px 2px !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: 20% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .altar .evo-notice {
+    bottom: 50px !important;
+    font-size: 9.5px !important;
+    padding: 3px 8px !important;
+  }
+  .altar .pet-title {
+    bottom: 1px !important;
+    font-size: 11px !important;
+    padding: 2px 9px !important;
+  }
+
+  /* ---- In-Game Arena HUD in Landscape ---- */
+  .game-shell .top-hud {
+    padding: 2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left));
+    gap: 5px;
+    height: 36px;
+    min-height: 36px;
+  }
+  .game-shell .brand-crest {
+    width: 24px;
+    height: 24px;
+  }
+  .game-shell .brand-title {
+    font-size: 0.78rem;
+  }
+  .game-shell .brand-sub {
+    display: none;
+  }
+  .game-shell .stat-chip {
+    padding: 2px 6px;
+    font-size: 0.66rem;
+    gap: 3px;
+  }
+  .game-shell .seg-btn {
+    padding: 2px 6px;
+    font-size: 0.62rem;
+  }
+  .game-shell .icon-btn {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+    gap: 3px;
+  }
+
+  .round-trail {
+    top: 37px !important;
+    transform: translateX(-50%) scale(0.66) !important;
+    transform-origin: top center !important;
+  }
+  .game-shell .hint-banner,
+  .game-shell .scout-banner {
+    top: 76px !important;
+    font-size: 10px !important;
+    padding: 3px 10px !important;
+    white-space: nowrap !important;
+    max-width: calc(100vw - 280px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .game-shell .trait-panel {
+    top: 40px !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    width: 118px !important;
+    padding: 3px 5px !important;
+    max-height: 74px !important;
+    overflow-y: auto !important;
+  }
+  .game-shell .trait-panel .panel-mini-title {
+    font-size: 10px !important;
+    padding: 1px 2px 2px !important;
+  }
+  .game-shell .trait-item {
+    padding: 2px !important;
+    gap: 4px !important;
+    font-size: 9.5px !important;
+  }
+
+  .game-shell .satchel {
+    top: 118px !important;
+    bottom: auto !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    width: 170px !important;
+    padding: 4px 5px !important;
+    transform-origin: top left !important;
+    transform: scale(0.69) !important;
+    max-height: 136px !important;
+    overflow-y: auto !important;
+  }
+  .game-shell .forgeBtn {
+    top: 218px !important;
+    bottom: auto !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    width: 118px !important;
+    padding: 4px 6px !important;
+    font-size: 9.5px !important;
+    border-radius: 8px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    z-index: 44 !important;
+  }
+
+  .game-shell .leaderboard-rail {
+    top: 42px !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+    width: 128px !important;
+    padding: 4px 6px !important;
+    max-height: calc(100dvh - 148px) !important;
+    overflow-y: auto !important;
+  }
+  .game-shell .lb-header {
+    font-size: 10.5px !important;
+    padding: 1px 2px 3px !important;
+  }
+  .game-shell .lb-row {
+    padding: 2px !important;
+    gap: 4px !important;
+    font-size: 9.5px !important;
+  }
+
+  /* Compact Bottom Shop Bar in Landscape */
+  .game-shell .shop-bar {
+    bottom: max(2px, env(safe-area-inset-bottom)) !important;
+    width: min(740px, calc(100vw - max(12px, env(safe-area-inset-left) + env(safe-area-inset-right)))) !important;
+    padding: 3px 6px !important;
+    gap: 5px !important;
+    border-radius: 10px !important;
+  }
+  .game-shell .shop-controls {
+    width: 108px !important;
+    gap: 2px !important;
+  }
+  .game-shell .level-badge {
+    font-size: 0.7rem !important;
+  }
+  .game-shell .xp-text {
+    font-size: 0.56rem !important;
+  }
+  .game-shell .xp-bar-track {
+    height: 3px !important;
+  }
+  .game-shell .ctrl-btns {
+    gap: 2px !important;
+  }
+  .game-shell .ctrl-btn {
+    padding: 3px 5px !important;
+    font-size: 0.6rem !important;
+    border-radius: 6px !important;
+  }
+  .game-shell .shop-cards {
+    gap: 4px !important;
+  }
+  .game-shell .shop-card {
+    border-radius: 7px !important;
+    border-width: 1.5px !important;
+  }
+  .game-shell .shop-card .sc-img-wrap {
+    height: 30px !important;
+  }
+  .game-shell .shop-card .sc-body {
+    padding: 2px 4px !important;
+  }
+  .game-shell .shop-card .sc-name {
+    font-size: 0.6rem !important;
+  }
+  .game-shell .shop-card .sc-cost {
+    font-size: 0.56rem !important;
+  }
+  .game-shell .shop-card .sc-badge,
+  .game-shell .shop-card .pair-tag {
+    font-size: 8px !important;
+    padding: 1px 3px !important;
+    top: 1px !important;
+    left: 1px !important;
+    right: auto !important;
+    z-index: 4 !important;
+  }
+}
+
+/* Extra-short landscape phones */
+@media (orientation: landscape) and (max-width: 960px) and (max-height: 440px) {
+  .game-shell .trait-panel,
+  .game-shell .leaderboard-rail {
+    font-size: 9.5px;
+  }
+  .game-shell .shop-card .sc-img-wrap {
+    height: 26px !important;
+  }
+}

@@ -412,11 +412,11 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
     "breakpoints": [
       1
     ],
-    "summary": "Hệ độc nhất của Độc Cước: một thân một tay một chân, xếp đâu giữ đó — hàng trước trụ bờ, hàng sau lướt bè.",
+    "summary": "Hệ độc nhất của Độc Cước: biến đổi nguyên vẹn giữa dạng Sơn (Trụ Bờ) và dạng Thủy (Lướt Bè) tùy đội hình hiện tại của bạn.",
     "tiers": [
       {
         "count": 1,
-        "text": "Dạng khóa cả giao tranh theo vị trí xếp. Hàng trước: dạng Sơn (HP 1150, giáp 45, mana 0/90) — Trụ Bờ dựng khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Hàng sau/cạnh carry: dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80) — Lướt Bè dựng khiên 380/560/900 cho đồng minh thấp máu nhất và 50% cho bản thân, đẩy lùi + làm chậm 30%, gây 220/330/550 sát thương, hồi 120/180/300 tối đa 1 lần/mục tiêu. Khiên không cộng dồn vô hạn; tổng giảm sát thương tối đa 45%."
+        "text": "Dạng biến đổi theo đội hình hiện tại trên bàn (tính các đồng minh khác) và khóa khi vào giao tranh. Thiên chống chịu (Hộ Vệ, Đấu Sĩ, Trấn Trạch) hoặc cân bằng: dạng Sơn (HP 1150, giáp 45, mana 0/90) — Trụ Bờ dựng khiên 500/750/1200, giảm 25% sát thương nhận, khiêu khích địch trong 2 ô, đồng minh sau lưng giảm 15% sát thương tầm xa, hết trụ sóng đất 180/270/450. Thiên tuyến sau/hỗ trợ (Trợ Chiến, Thuật Sĩ, Cung Thủ, Thủy Cung): dạng Thủy (HP 950, giáp 35, kháng phép 40, mana 30/80) — Lướt Bè dựng khiên 380/560/900 cho đồng minh thấp máu nhất và 50% cho bản thân, đẩy lùi + làm chậm 30%, gây 220/330/550 sát thương, hồi 120/180/300 mỗi lần lướt. Khiên không cộng dồn vô hạn; tổng giảm sát thương tối đa 45%."
       }
     ]
   }

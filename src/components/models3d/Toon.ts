@@ -34,7 +34,7 @@ export function dress(
   }
   const palette = Array.from({ length: 24 }, () => new T.Matrix4());
   const mat = new T.ShaderMaterial({
-    defines: key === 'son_tinh' || key === 'thuy_tinh' ? { TANVIEN: 1, CEL_SON: 1 } : { TANVIEN: 1 },
+    defines: { TANVIEN: 1, CEL_SON: 1 },
     side: T.DoubleSide,
     uniforms: {
       bones: { value: palette },
@@ -107,13 +107,17 @@ export function dress(
  }
  #endif
  #ifdef CEL_SON
- // Cel-toon-3d như mẫu Đại Bàng anh khen: 3 dải sáng cứng, bóng tím lạnh,
- // rim ấm, viền mực qua edge — thử riêng Sơn Tinh (anh yêu cầu 27/12).
- float band=d<-.15?.48:d<.35?.84:1.06;
- vec3 cel=pigment*band;
- cel=mix(cel,vec3(.38,.31,.46)*(.4+.6*v),step(d,-.15)*.25); cel=mix(cel,vec3(v),.12);
- cel+=vec3(1.,.72,.38)*smoothstep(.55,.95,edge)*.2;
- cel*=1.-.35*smoothstep(.82,.99,edge);
+ // Cel-toon-3d (khớp celToon.ts): 3 dải sáng cứng, bóng sơn tím lạnh, rim hoàng hôn bước cứng, viền mực gọn.
+ float cd=d*.5+.5;
+ float band=cd<.38?.36:cd<.68?.66:1.;
+ vec3 lit=c*band*1.18;
+ vec3 painted=c*vec3(.42,.35,.63)*1.7;
+ vec3 cel=mix(painted,lit,step(.38,cd)*.45+step(.68,cd)*.55);
+ cel=mix(cel,lit,step(.68,cd));
+ float rim=step(.66,1.-abs(N.z));
+ cel+=rim*vec3(1.,.78,.5)*.28*step(0.,N.y+.35);
+ cel+=metal*vec3(1.,.9,.56)*step(.9,dot(N,normalize(vec3(.28,.58,1.))))*.35;
+ cel*=1.-.52*smoothstep(.76,.97,edge);
  outc=cel;
  #endif
  gl_FragColor=vec4(outc+flash*vec3(.86,.44,.16),1.);

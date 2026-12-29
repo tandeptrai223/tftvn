@@ -1,3 +1,4 @@
+import { docCuocForm } from '../data/heroes';
 import {readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
 import { CourtFrame } from './CourtFrame';
@@ -7,7 +8,7 @@ import { FormationDrag, type DragProps } from './FormationDrag';
 import { HueCourt } from './HueCourt';
 import { courts, CourtDecor, HUE_COURT, MARSH } from './Courts';
 import { RiverCourt, Water, engrave } from './RiverCourt';
-import { CourtGradeDecor, CourtLandscape, clampCourtGrade, courtSky } from './CourtUpgrade';
+import { CourtGradeDecor, CourtIdContext, CourtLandscape, clampCourtGrade, courtSky } from './CourtUpgrade';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useTexture } from '@react-three/drei';
@@ -300,9 +301,32 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
         ? isPlayer
           ? '#a2c1c7'
           : '#7f97a3'
-        : palette[(isPlayer ? 0 : 2) + ((row + col) % 2)];
+        : id === 8
+          ? col < 3
+            ? ['#5f9970', '#4d825d', '#3e6d56', '#335947'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+            : col === 3
+              ? ['#478d8e', '#3b797c', '#306173', '#274f63'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+              : ['#2f89b0', '#26759c', '#1d5682', '#17456b'][(isPlayer ? 0 : 2) + ((row + col) % 2)]
+          : palette[(isPlayer ? 0 : 2) + ((row + col) % 2)];
       bodies.current.setColorAt(i, color.set(lit ? '#f4c862' : fill));
-      rims.current.setColorAt(i, color.set(lit ? '#ffe07d' : isScouting ? '#2f5866' : grade >= 3 ? gradeRim : palette[4]));
+      rims.current.setColorAt(
+        i,
+        color.set(
+          lit
+            ? '#ffe07d'
+            : isScouting
+              ? '#2f5866'
+              : id === 8
+                ? col < 3
+                  ? '#e6b85c'
+                  : col === 3
+                    ? '#a3f0d9'
+                    : '#5ad2eb'
+                : grade >= 3
+                  ? gradeRim
+                  : palette[4],
+        ),
+      );
     });
     for (const mesh of [bodies.current, rims.current]) {
       mesh.instanceMatrix.needsUpdate = true;
@@ -411,30 +435,36 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
       })}
 
       {/* Keep rigs mounted as the same unit moves between planning and combat. */}
-      {roster.map((u) => {
-        const loc = u.location,
-          bench = loc.kind === 'bench';
-        const [x, z] = loc.kind === 'board' ? oddRToWorld(loc.row, loc.col) : benchSlotToWorld(loc.slot);
-        const cu = inCombat ? combat?.units.find((c) => c.uid === u.uid) : undefined;
-        if (inCombat && !bench && !cu) return null;
-        return (
-          <Unit3D
-            key={u.uid}
-            receiver={u.uid}
-            heroId={u.heroId}
-            team={isScouting ? 'enemy' : 'player'}
-            star={u.star}
-            x={x}
-            z={z}
-            labelMini={bench}
-            selected={!inCombat && !isScouting && selectedUid === u.uid}
-            equipment={isScouting ? undefined : equipment[u.uid]}
-            film={phase === 'combat' ? combat?.finale : undefined}
-            combatUnit={cu}
-            onClick={() => onSelectUnit(u.uid)}
-          />
+      {(() => {
+        const playerDocForm = docCuocForm(
+          roster.filter((u) => u.location.kind === 'board').map((u) => u.heroId),
         );
-      })}
+        return roster.map((u) => {
+          const loc = u.location,
+            bench = loc.kind === 'bench';
+          const [x, z] = loc.kind === 'board' ? oddRToWorld(loc.row, loc.col) : benchSlotToWorld(loc.slot);
+          const cu = inCombat ? combat?.units.find((c) => c.uid === u.uid) : undefined;
+          if (inCombat && !bench && !cu) return null;
+          return (
+            <Unit3D
+              key={u.uid}
+              receiver={u.uid}
+              heroId={u.heroId}
+              team={isScouting ? 'enemy' : 'player'}
+              star={u.star}
+              x={x}
+              z={z}
+              labelMini={bench}
+              selected={!inCombat && !isScouting && selectedUid === u.uid}
+              equipment={isScouting ? undefined : equipment[u.uid]}
+              film={phase === 'combat' ? combat?.finale : undefined}
+              combatUnit={cu}
+              docForm={u.heroId === 'doc_cuoc' ? playerDocForm : undefined}
+              onClick={() => onSelectUnit(u.uid)}
+            />
+          );
+        });
+      })()}
       {inCombat && combat
         ? combat.units
             .filter((c) => !roster.some((u) => u.uid === c.uid))
@@ -453,20 +483,24 @@ const ArenaBoard: React.FC<ArenaBoardProps> = ({
               />
             ))
         : !isScouting &&
-          waveEnemies.map((e, i) => {
-            const [x, z] = oddRToWorld(e.row, e.col);
-            return (
-              <Unit3D
-                key={'foe' + i + e.heroId}
-                heroId={e.heroId}
-                team="enemy"
-                star={e.star}
-                x={x}
-                z={z}
-                onClick={() => onInspectEnemy(i)}
-              />
-            );
-          })}
+          (() => {
+            const enemyDocForm = docCuocForm(waveEnemies.map((w) => w.heroId));
+            return waveEnemies.map((e, i) => {
+              const [x, z] = oddRToWorld(e.row, e.col);
+              return (
+                <Unit3D
+                  key={'foe' + i + e.heroId}
+                  heroId={e.heroId}
+                  team="enemy"
+                  star={e.star}
+                  x={x}
+                  z={z}
+                  docForm={e.heroId === 'doc_cuoc' ? enemyDocForm : undefined}
+                  onClick={() => onInspectEnemy(i)}
+                />
+              );
+            });
+          })()}
       {/* 3D VFX Layer */}
       {!isScouting && !combat?.finale && <VfxLayer3D combat={combat} />}
     </group>
@@ -521,9 +555,11 @@ export function CourtWorld({
             {id === 0 ? <RiverCourt /> : <CourtDecor id={id} />}
           </>
         )}
-        <CourtLandscape grade={grade} />
-        <CourtGradeDecor grade={grade} />
-        {children}
+        <CourtIdContext.Provider value={id}>
+          <CourtLandscape grade={grade} />
+          <CourtGradeDecor grade={grade} />
+          {children}
+        </CourtIdContext.Provider>
       </Suspense>
     </>
   );

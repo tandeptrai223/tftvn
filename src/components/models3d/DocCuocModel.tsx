@@ -1,16 +1,19 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { celVertexColorMaterial, inkMaterial } from './celToon';
 import type { HeroModelProps } from './types';
 
-// Độc Cước — thần Sầm Sơn một thân một tay một chân, hai dạng theo đội hình:
-// dạng Sơn (đất đá, búa đá) giữ bờ tuyến trước; dạng Thủy (sóng nước, mái
-// chèo) theo bè hỗ trợ hàng sau. Đường xẻ dọc thân phát sáng vàng.
-// Xem tướng: hai dạng đứng cạnh nhau. Trong trận: dạng theo live.half.
+/**
+ * Thần Độc Cước (Sầm Sơn) — thiết kế 2 dạng nguyên vẹn oai phong, biến đổi theo đội hình hiện tại:
+ * - Dạng Sơn (Trụ Bờ): giáp núi đá đỏ đồng, mão sừng đồng, vạt choàng đá, búa đá lớn.
+ * - Dạng Thủy (Lướt Bè): y phục ngọc lam sóng nước, mão ngọc trai ốc biển, khăn mây bọt, mái chèo ngọc.
+ * Cả hai dạng đều đầy đủ khuôn mặt/thân hình cân đối oai nghiêm (KHÔNG xẻ đôi mặt cắt).
+ */
 
 type V = [number, number, number];
+type DocForm = 'son' | 'thuy';
 
 function sculptor() {
   const parts: T.BufferGeometry[] = [];
@@ -25,157 +28,214 @@ function sculptor() {
     a.setAttribute('color', new T.BufferAttribute(data, 3));
     parts.push(a);
   }
+  const ball = (c: string, p: V, s: V, r: V = [0, 0, 0]) =>
+    add(new T.SphereGeometry(1, 20, 14), c, p, r, s);
+  const cyl = (c: string, rt: number, rb: number, h: number, p: V, r: V = [0, 0, 0], seg = 16) =>
+    add(new T.CylinderGeometry(rt, rb, h, seg), c, p, r);
+  const cone = (c: string, rd: number, h: number, p: V, r: V = [0, 0, 0], s: V = [1, 1, 1], seg = 12) =>
+    add(new T.ConeGeometry(rd, h, seg), c, p, r, s);
+  const torus = (c: string, R: number, tr: number, p: V, r: V = [0, 0, 0], arc = Math.PI * 2, s: V = [1, 1, 1]) =>
+    add(new T.TorusGeometry(R, tr, 10, 24, arc), c, p, r, s);
+  const tube = (c: string, r: number, pts: V[], seg = 22) =>
+    add(
+      new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((pt) => new T.Vector3(...pt))), seg, r, 10),
+      c,
+      [0, 0, 0],
+    );
   function finish() {
     const g = mergeGeometries(parts);
     parts.length = 0;
     return g;
   }
-  return { add, finish };
+  return { add, ball, cyl, cone, torus, tube, finish };
 }
 
-/** Nửa hình trụ: mặt phẳng cắt nằm ở x=0, thân vươn về phía side (-1 trái, +1 phải). */
-function halfCyl(rTop: number, rBot: number, h: number, side: number) {
-  // three: x = r*sin(theta) -> theta 0..PI cho nửa x>=0, PI..2PI cho nửa x<=0
-  const start = side > 0 ? 0 : Math.PI;
-  return new T.CylinderGeometry(rTop, rBot, h, 14, 1, false, start, Math.PI);
-}
-
-function buildHalf(side: -1 | 1) {
-  const son = side < 0;
-  const skin = son ? '#b56844' : '#3d9db5';
-  const skinDark = son ? '#8f4f30' : '#2b7d94';
-  const cloth = son ? '#94261d' : '#14586e';
-  const clothLight = son ? '#c0392b' : '#1d7f96';
-  const accent = son ? '#e8a33d' : '#7fe7dc';
-  const hair = son ? '#20171a' : '#12262e';
-  const rock = '#7a6a5c';
-  const rockDark = '#5b4d40';
-  const wave = '#1d9db8';
-  const waveLight = '#8ff2e4';
-  const gold = '#ffc051';
-  const s = side;
-
+function buildDeity(form: DocForm) {
+  const son = form === 'son';
+  const skin = son ? '#c88058' : '#7ec2c4';
+  const skinShade = son ? '#a25f3c' : '#5399a3';
+  const robe = son ? '#a62a21' : '#136076';
+  const robeLight = son ? '#d14732' : '#228fa6';
+  const accent = son ? '#f0ac3f' : '#7af2e4';
+  const gold = '#ffc857';
+  const hair = son ? '#24171c' : '#122938';
+  const dark = '#19131c';
+  const rock = '#786759';
+  const rockHi = '#9c8671';
+  const mist = '#c4fff8';
   const body = sculptor();
-  // Chân duy nhất (đùi + ống chân + bàn chân)
-  body.add(new T.CylinderGeometry(0.115, 0.095, 0.42, 10), skin, [s * 0.15, 0.62, 0], [0, 0, s * 0.06]);
-  body.add(new T.CylinderGeometry(0.09, 0.075, 0.4, 10), skinDark, [s * 0.17, 0.24, 0.01], [0.05, 0, s * -0.04]);
-  body.add(new T.BoxGeometry(0.15, 0.07, 0.3), skinDark, [s * 0.17, 0.035, 0.07]);
-  // Vòng chân / xà cạp
-  body.add(new T.CylinderGeometry(0.105, 0.105, 0.09, 10), clothLight, [s * 0.165, 0.13, 0.01]);
-  // Khố / váy nửa thân + thắt lưng
-  body.add(halfCyl(0.24, 0.34, 0.42, s), cloth, [0, 0.86, 0], [0, 0, 0], [1, 1, 0.8]);
-  body.add(halfCyl(0.255, 0.255, 0.1, s), son ? '#5b3418' : '#0e3d4d', [0, 1.06, 0], [0, 0, 0], [1, 1, 0.8]);
-  body.add(new T.OctahedronGeometry(0.07), gold, [s * 0.13, 1.06, 0.19], [0, 0, 0], [1, 1.25, 0.5]);
-  // Thân nửa trụ + ngực
-  body.add(halfCyl(0.3, 0.235, 0.58, s), skin, [0, 1.34, 0], [0, 0, 0], [1, 1, 0.78]);
-  body.add(new T.SphereGeometry(0.21, 14, 10), skin, [s * 0.13, 1.46, 0.05], [0, 0, 0], [0.95, 0.8, 0.72]);
-  // Dải chéo qua ngực
-  body.add(new T.BoxGeometry(0.34, 0.11, 0.05), clothLight, [s * 0.14, 1.38, 0.2], [0, s * -0.15, s * 0.7]);
-  body.add(new T.BoxGeometry(0.34, 0.035, 0.055), gold, [s * 0.14, 1.31, 0.2], [0, s * -0.15, s * 0.7]);
-  // Vai: Sơn = chỏm núi đá, Thủy = đầu sóng cuộn
+
+  // ---- BỆ NGUYÊN TỐ OAI NGHIÊM DƯỚI CHÂN ----
   if (son) {
-    body.add(new T.DodecahedronGeometry(0.24, 0), rock, [s * 0.3, 1.56, -0.02], [0.3, 0.5, s * 0.4], [1, 1.35, 1]);
-    body.add(new T.DodecahedronGeometry(0.15, 0), rockDark, [s * 0.38, 1.38, 0.1], [0.8, 0.2, 0.3], [1, 1.2, 1]);
-    body.add(new T.ConeGeometry(0.09, 0.3, 7), rockDark, [s * 0.24, 1.86, -0.06], [0, 0, s * 0.25]);
+    body.cyl('#5e4d41', 0.42, 0.52, 0.14, [0, 0.07, 0], [0, 0, 0], 10);
+    body.torus(gold, 0.43, 0.03, [0, 0.13, 0], [Math.PI / 2, 0, 0]);
+    body.add(new T.DodecahedronGeometry(0.15, 0), rock, [-0.36, 0.12, -0.1], [0.4, 0.6, 0.2], [1.1, 0.7, 1]);
+    body.add(new T.DodecahedronGeometry(0.13, 0), rockHi, [0.34, 0.1, 0.14], [0.2, 0.8, 0.5], [1.2, 0.6, 0.9]);
   } else {
-    body.add(new T.TorusGeometry(0.19, 0.085, 10, 18, Math.PI * 1.25), wave, [s * 0.3, 1.58, 0], [0.2, 0.3, s * -0.7]);
-    body.add(new T.ConeGeometry(0.1, 0.34, 9), waveLight, [s * 0.42, 1.72, 0.02], [0, 0, s * -0.55]);
-    body.add(new T.SphereGeometry(0.09, 10, 8), waveLight, [s * 0.2, 1.74, 0.08]);
-  }
-  // Đầu nửa mặt (một mắt), tóc búi lệch về phía ngoài
-  body.add(new T.SphereGeometry(0.235, 18, 14), skin, [s * 0.09, 1.82, 0.01], [0, 0, 0], [0.72, 1.02, 0.92]);
-  body.add(new T.SphereGeometry(0.24, 18, 12), hair, [s * 0.1, 1.9, -0.05], [0, 0, 0], [0.74, 0.82, 0.95]);
-  body.add(new T.SphereGeometry(0.11, 12, 10), hair, [s * 0.14, 2.12, -0.04]);
-  body.add(new T.TorusGeometry(0.075, 0.028, 8, 16), clothLight, [s * 0.14, 2.05, -0.04], [Math.PI / 2.4, 0, 0]);
-  // Mày + mắt duy nhất + miệng nửa
-  body.add(new T.BoxGeometry(0.11, 0.03, 0.03), hair, [s * 0.12, 1.9, 0.21], [0, s * 0.2, s * -0.18]);
-  body.add(new T.SphereGeometry(0.032, 10, 8), '#181014', [s * 0.12, 1.845, 0.215], [0, 0, 0], [1, 0.85, 0.6]);
-  body.add(new T.BoxGeometry(0.07, 0.022, 0.025), son ? '#6e3524' : '#1c5a6e', [s * 0.07, 1.68, 0.2], [0, s * 0.15, 0]);
-  // Râu nửa hàm (Sơn) / vảy má (Thủy)
-  if (son) {
-    body.add(new T.ConeGeometry(0.1, 0.3, 9), hair, [s * 0.09, 1.58, 0.1], [0.25, 0, s * 0.1], [0.8, 1, 0.8]);
-  } else {
-    body.add(new T.ConeGeometry(0.07, 0.22, 8), wave, [s * 0.2, 1.74, -0.06], [0, 0, s * -0.9], [0.5, 1, 1]);
-  }
-  // Khuyên tai: vòng vàng (Sơn) / vỏ ốc (Thủy)
-  if (son) {
-    body.add(new T.TorusGeometry(0.055, 0.016, 8, 18), gold, [s * 0.26, 1.76, 0.02], [0, Math.PI / 2.6, 0]);
-  } else {
-    body.add(new T.ConeGeometry(0.055, 0.13, 9), '#f3e2c7', [s * 0.26, 1.74, 0.02], [0, 0, s * 0.5]);
-  }
-  // Đế nguyên tố dưới chân: đá vụn / sóng cuộn
-  if (son) {
-    body.add(new T.DodecahedronGeometry(0.16, 0), rock, [s * 0.3, 0.06, -0.14], [0.4, 0.7, 0.2], [1.2, 0.65, 1]);
-    body.add(new T.DodecahedronGeometry(0.1, 0), rockDark, [s * 0.05, 0.04, 0.2], [0.9, 0.1, 0.5], [1.1, 0.6, 1]);
-  } else {
-    body.add(new T.TorusGeometry(0.2, 0.07, 9, 18, Math.PI * 1.3), wave, [s * 0.18, 0.07, 0.02], [Math.PI / 2, 0, s * 0.6]);
-    body.add(new T.SphereGeometry(0.07, 10, 8), waveLight, [s * 0.36, 0.1, 0.14]);
-    body.add(new T.SphereGeometry(0.05, 10, 8), waveLight, [s * 0.02, 0.08, -0.16]);
+    body.cyl('#0f4e63', 0.42, 0.52, 0.12, [0, 0.06, 0], [0, 0, 0], 16);
+    body.torus(accent, 0.44, 0.042, [0, 0.12, 0], [Math.PI / 2, 0, 0]);
+    body.torus(mist, 0.34, 0.025, [0, 0.16, 0], [Math.PI / 2, 0, 0], Math.PI * 1.45);
+    body.ball(mist, [0.36, 0.14, 0.22], [0.09, 0.06, 0.08]);
+    body.ball(accent, [-0.38, 0.13, -0.16], [0.08, 0.06, 0.07]);
   }
 
-  // Tay duy nhất + vũ khí (nhóm riêng để vung khi đánh/tung chiêu), gốc ở vai
-  const arm = sculptor();
-  arm.add(new T.CylinderGeometry(0.105, 0.085, 0.4, 10), skin, [s * 0.1, -0.18, 0], [0, 0, s * 0.35]);
-  arm.add(new T.CylinderGeometry(0.08, 0.07, 0.36, 10), skinDark, [s * 0.22, -0.48, 0.05], [0.25, 0, s * 0.18]);
-  arm.add(new T.CylinderGeometry(0.095, 0.095, 0.1, 10), accent, [s * 0.2, -0.4, 0.03], [0.2, 0, s * 0.2]);
-  arm.add(new T.SphereGeometry(0.085, 12, 10), skin, [s * 0.27, -0.66, 0.1]);
+  // ---- MỘT CHÂN TRỤ OAI VỆ (Thần Độc Cước chuẩn folklore, kín đáo và vững chãi) ----
+  body.cyl(skin, 0.155, 0.125, 0.44, [0, 0.62, 0], [0, 0, 0.03]);
+  body.cyl(skinShade, 0.125, 0.105, 0.42, [0.01, 0.29, 0.01]);
+  // Xà cạp giáp cổ chân + đai vàng
+  body.cyl(robeLight, 0.14, 0.125, 0.22, [0.01, 0.26, 0.01]);
+  body.torus(gold, 0.135, 0.025, [0.01, 0.36, 0.01], [Math.PI / 2, 0, 0]);
+  body.ball(robe, [0.01, 0.14, 0.08], [0.14, 0.085, 0.21]);
+  body.ball(gold, [0.01, 0.14, 0.22], [0.09, 0.055, 0.06]);
+
+  // ---- KHỐ & VẠT GIÁP LẠC VIỆT NGUYÊN VẸN ----
+  body.cyl(robe, 0.32, 0.42, 0.44, [0, 0.86, 0], [0, 0, 0]);
+  body.cyl(robeLight, 0.35, 0.32, 0.16, [0, 1.05, 0]);
+  // Vạt khố trước/sau dài uy nghi che hông kín
+  body.ball(robeLight, [0, 0.72, 0.26], [0.22, 0.28, 0.1], [0.12, 0, 0]);
+  body.ball(gold, [0, 0.7, 0.33], [0.09, 0.22, 0.035], [0.12, 0, 0]);
+  body.ball(robe, [0, 0.74, -0.25], [0.24, 0.28, 0.1], [-0.14, 0, 0]);
+  // Đai lưng đồng lớn
+  body.torus(gold, 0.33, 0.048, [0, 1.02, 0], [Math.PI / 2, 0, 0], Math.PI * 2, [1.06, 0.88, 1]);
+  body.ball(son ? '#e63e2d' : '#26f0de', [0, 1.02, 0.32], [0.095, 0.095, 0.055]);
+
+  // ---- THÂN TRÊN NGUYÊN VẸN VẠM VỠ (tuyệt đối không xẻ đôi) ----
+  body.cyl(skin, 0.4, 0.3, 0.56, [0, 1.32, 0], [0, 0, 0]);
+  body.ball(skin, [0, 1.44, 0.05], [0.39, 0.25, 0.27]);
+  // Giáp ngực (Sơn) / Y phục vây sóng (Thủy)
+  body.ball(robe, [0, 1.38, 0.16], [0.34, 0.22, 0.16]);
+  body.tube(gold, 0.034, [[-0.28, 1.56, 0.2], [0, 1.24, 0.33], [0.28, 1.56, 0.2]]);
+  body.ball(son ? '#ffbe4a' : '#7ef7eb', [0, 1.38, 0.32], [0.09, 0.09, 0.045]);
+
+  // ---- VAI TRÁI: CHOÀNG ĐÁ / KHĂN SÓNG ÔM TRỌN THÂN (tạo nét một tay oai vệ, không hở mặt cắt) ----
   if (son) {
-    // Búa đá
-    arm.add(new T.CylinderGeometry(0.04, 0.045, 0.72, 9), '#6b4a2c', [s * 0.3, -0.72, 0.12], [0.35, 0, s * 0.22]);
-    arm.add(new T.DodecahedronGeometry(0.21, 0), rock, [s * 0.38, -1.02, 0.24], [0.4, 0.6, 0.3], [1.25, 0.95, 0.95]);
-    arm.add(new T.TorusGeometry(0.09, 0.025, 8, 16), gold, [s * 0.3, -0.86, 0.17], [0.35, 0, s * 0.22]);
+    // Cầu vai núi đá + áo choàng đỏ bay sau
+    body.ball(rock, [-0.4, 1.54, 0], [0.23, 0.2, 0.25], [0, 0, 0.35]);
+    body.torus(gold, 0.22, 0.032, [-0.39, 1.5, 0.01], [0.2, 0.3, 0.65]);
+    body.cone(rockHi, 0.11, 0.34, [-0.48, 1.72, -0.02], [0, 0, 0.42]);
+    body.cone('#b5422c', 0.08, 0.26, [-0.3, 1.76, -0.08], [0, 0, 0.22]);
+    body.ball(robe, [-0.28, 1.24, -0.22], [0.28, 0.48, 0.12], [0.16, 0.24, 0.14]);
+    body.ball(gold, [-0.3, 0.88, -0.28], [0.22, 0.05, 0.08], [0.16, 0.24, 0.14]);
   } else {
-    // Mái chèo giữ bè
-    arm.add(new T.CylinderGeometry(0.035, 0.04, 1.05, 9), '#7a5636', [s * 0.3, -0.78, 0.1], [0.18, 0, s * 0.16]);
-    arm.add(new T.BoxGeometry(0.16, 0.42, 0.04), '#8a6238', [s * 0.38, -1.28, 0.19], [0.18, s * 0.2, s * 0.16]);
-    arm.add(new T.TorusGeometry(0.07, 0.022, 8, 16), waveLight, [s * 0.28, -0.5, 0.06], [0.18, 0, s * 0.16]);
+    // Cầu vai vỏ ốc ngọc + dải mây nước bay mềm quanh lưng
+    body.ball(robeLight, [-0.38, 1.54, 0], [0.22, 0.18, 0.24], [0, 0, 0.32]);
+    body.torus(mist, 0.22, 0.042, [-0.4, 1.56, 0.02], [0.2, 0.2, 0.5], Math.PI * 1.35);
+    body.tube(accent, 0.068, [[-0.42, 1.54, 0.08], [-0.58, 1.9, -0.14], [-0.22, 2.24, -0.34], [0.28, 2.08, -0.32], [0.54, 1.74, -0.16]]);
+    body.tube(mist, 0.036, [[-0.38, 1.5, 0.12], [-0.52, 1.84, -0.08], [-0.18, 2.16, -0.28], [0.24, 2.02, -0.26], [0.48, 1.7, -0.12]]);
+    body.ball(robeLight, [-0.26, 1.24, -0.2], [0.26, 0.46, 0.11], [0.15, 0.22, 0.16]);
+  }
+
+  // ---- CẦU VAI PHẢI (bên tay cầm binh khí) ----
+  if (son) {
+    body.ball(rock, [0.42, 1.54, 0], [0.21, 0.17, 0.22], [0, 0, -0.32]);
+    body.torus(gold, 0.19, 0.028, [0.41, 1.5, 0], [0.1, -0.2, -0.5]);
+  } else {
+    body.ball(robeLight, [0.4, 1.54, 0], [0.2, 0.16, 0.22], [0, 0, -0.32]);
+    body.torus(accent, 0.19, 0.03, [0.4, 1.5, 0], [0.1, -0.2, -0.5]);
+  }
+
+  // ---- CỔ & ĐẦU NGUYÊN VẸN (đầy đủ 2 mắt, lông mày uy nghiêm, râu/vương miện đẹp) ----
+  body.cyl(skinShade, 0.14, 0.17, 0.18, [0, 1.66, 0]);
+  body.ball(skin, [0, 1.9, 0.02], [0.265, 0.285, 0.26]);
+  // Tóc búi uy nghi phía sau + mão đồng / mão ngọc trai
+  body.ball(hair, [0, 1.98, -0.06], [0.27, 0.22, 0.25]);
+  body.ball(hair, [0, 2.24, -0.12], [0.125, 0.125, 0.12]);
+  body.torus(gold, 0.26, 0.032, [0, 2.04, 0.02], [Math.PI / 2.2, 0, 0]);
+  if (son) {
+    // Mão chiến thần sừng đồng Sơn Tinh style
+    for (const sd of [-1, 1]) {
+      body.cone(gold, 0.055, 0.28, [sd * 0.22, 2.24, 0.06], [-0.15, 0, -sd * 0.38]);
+    }
+    body.cone('#e63e2d', 0.06, 0.22, [0, 2.28, 0.16], [0.2, 0, 0]);
+    // Râu quai nón hào sảng
+    body.cone(hair, 0.12, 0.22, [0, 1.64, 0.18], [0.25, 0, 0], [1.25, 1, 0.65]);
+  } else {
+    // Vương miện vỏ sò ngọc trai + hai dải tua biển
+    body.ball(accent, [0, 2.18, 0.21], [0.095, 0.13, 0.05]);
+    body.ball('#ffffff', [0, 2.14, 0.24], [0.048, 0.048, 0.04]);
+    for (const sd of [-1, 1]) {
+      body.cone(mist, 0.045, 0.24, [sd * 0.16, 2.18, 0.12], [-0.2, 0, -sd * 0.45]);
+    }
+  }
+  // Tai cân hai bên + khuyên tai đồng/ngọc trai
+  for (const sd of [-1, 1]) {
+    body.ball(skin, [sd * 0.26, 1.88, 0], [0.055, 0.085, 0.05]);
+    if (son) body.torus(gold, 0.048, 0.015, [sd * 0.275, 1.79, 0.02], [0, Math.PI / 2, 0]);
+    else body.ball('#fff8ed', [sd * 0.275, 1.79, 0.02], [0.042, 0.052, 0.042]);
+    // Mắt rõ có ánh sáng + chân mày uy phong
+    body.ball(dark, [sd * 0.1, 1.91, 0.248], [0.044, 0.048, 0.025]);
+    body.ball('#ffffff', [sd * 0.088, 1.928, 0.268], [0.016, 0.016, 0.01]);
+    body.add(new T.BoxGeometry(0.11, 0.026, 0.026), hair, [sd * 0.11, 1.98, 0.25], [0, sd * 0.2, -sd * 0.22]);
+    // Má ấm
+    body.ball(son ? '#e07a5f' : '#4cc9c0', [sd * 0.16, 1.83, 0.22], [0.048, 0.026, 0.02]);
+  }
+  // Mũi và miệng oai nghiêm hiền hòa
+  body.ball(skinShade, [0, 1.86, 0.275], [0.04, 0.052, 0.045]);
+  body.tube(son ? '#5c281c' : '#145a6e', 0.015, [[-0.065, 1.77, 0.245], [0, 1.755, 0.26], [0.065, 1.77, 0.245]]);
+
+  // ---- MỘT CÁNH TAY HÙNG MẠNH + BINH KHÍ (xoay theo animState ở pivot vai phải) ----
+  const arm = sculptor();
+  arm.cyl(skin, 0.125, 0.1, 0.42, [0.1, -0.18, 0.02], [0, 0, 0.3]);
+  arm.cyl(skinShade, 0.095, 0.082, 0.38, [0.22, -0.48, 0.08], [0.28, 0, 0.16]);
+  arm.cyl(gold, 0.11, 0.11, 0.11, [0.2, -0.39, 0.05], [0.24, 0, 0.18]);
+  arm.ball(skin, [0.27, -0.66, 0.14], [0.1, 0.095, 0.1]);
+  if (son) {
+    // Búa đá Trụ Bờ nạm vòng đồng vàng
+    arm.cyl('#6b4728', 0.046, 0.05, 0.96, [0.32, -0.78, 0.18], [0.34, 0, 0.18]);
+    arm.add(new T.DodecahedronGeometry(0.24, 0), rock, [0.42, -1.16, 0.3], [0.3, 0.6, 0.2], [1.35, 0.95, 0.95]);
+    arm.torus(gold, 0.13, 0.03, [0.42, -1.16, 0.3], [0.3, 0.6, 0.2]);
+    arm.ball('#ffbe4a', [0.42, -1.16, 0.3], [0.09, 0.09, 0.27], [0.3, 0.6, 0.2]);
+  } else {
+    // Mái chèo ngọc Lướt Bè chạm hoa văn vàng
+    arm.cyl('#167285', 0.04, 0.044, 1.18, [0.32, -0.82, 0.16], [0.22, 0, 0.16]);
+    arm.torus(gold, 0.068, 0.02, [0.3, -0.68, 0.13], [0.22, 0, 0.16]);
+    arm.ball(accent, [0.4, -1.36, 0.28], [0.15, 0.32, 0.045], [0.22, 0.15, 0.16]);
+    arm.ball(mist, [0.4, -1.42, 0.3], [0.08, 0.18, 0.038], [0.22, 0.15, 0.16]);
   }
 
   return { body: body.finish(), arm: arm.finish() };
 }
 
-function Half({
-  side,
-  offsetX,
-  faceIn,
-  animState,
-  phaseOffset = 0,
-  team,
-}: {
-  side: -1 | 1;
-  offsetX: number;
-  faceIn: number;
-  animState: HeroModelProps['animState'];
-  phaseOffset?: number;
-  team: 'player' | 'enemy';
-}) {
+export function DocCuocModel(props: HeroModelProps & { preview?: boolean }) {
+  const form: DocForm = props.live?.half ?? props.docForm ?? 'son';
+  const son = form === 'son';
   const root = useRef<T.Group>(null!);
   const armRef = useRef<T.Group>(null!);
-  const seamRef = useRef<T.Mesh>(null!);
-  const geo = useMemo(() => buildHalf(side), [side]);
+  const auraRef = useRef<T.Mesh>(null!);
+  const geo = useMemo(() => buildDeity(form), [form]);
   const mat = useMemo(() => celVertexColorMaterial(), []);
-  const ink = useMemo(() => inkMaterial(0.013), []);
-  const seamMat = useMemo(
+  const ink = useMemo(() => inkMaterial(0.012), []);
+  const auraMat = useMemo(
     () =>
       new T.MeshBasicMaterial({
-        color: '#ffd76a',
+        color: son ? '#e8a33d' : '#2fbfae',
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.62,
         side: T.DoubleSide,
       }),
-    [],
+    [son],
+  );
+  useEffect(
+    () => () => {
+      geo.body.dispose();
+      geo.arm.dispose();
+      mat.dispose();
+      ink.dispose();
+      auraMat.dispose();
+    },
+    [geo, mat, ink, auraMat],
   );
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime + phaseOffset * 6.28;
+    const t = clock.elapsedTime + (props.phaseOffset ?? 0) * 6.28;
     const g = root.current;
     if (!g) return;
-    // Một chân nên nhảy lò cò: nhún người + nghiêng về phía chân trụ
-    const hopSpeed = animState === 'walk' ? 7.5 : 2.6;
-    const hopAmp = animState === 'walk' ? 0.13 : animState === 'idle' ? 0.035 : 0.015;
+    const animState = props.animState;
+    const hopSpeed = animState === 'walk' ? 7.2 : 2.5;
+    const hopAmp = animState === 'walk' ? 0.14 : animState === 'idle' ? 0.04 : 0.015;
     g.position.y = Math.abs(Math.sin(t * hopSpeed)) * hopAmp;
-    g.rotation.z = side * (0.045 + Math.sin(t * hopSpeed) * 0.035);
-    g.rotation.y = faceIn + Math.sin(t * 1.4) * 0.05;
+    g.rotation.z = Math.sin(t * hopSpeed) * (animState === 'walk' ? 0.06 : 0.025);
+    g.rotation.y = Math.sin(t * 1.2) * 0.04;
     if (animState === 'death') {
       g.rotation.x = -1.25;
       g.position.y = 0.12;
@@ -193,68 +253,31 @@ function Half({
         const p = (t * 2.2) % 1;
         arm.rotation.x = -Math.sin(p * Math.PI) * 1.9 + 0.35;
       } else if (animState === 'cast') {
-        arm.rotation.x = -2.5 + Math.sin(t * 6) * 0.18;
+        arm.rotation.x = -2.45 + Math.sin(t * 6) * 0.16;
       } else {
-        arm.rotation.x = Math.sin(t * hopSpeed) * (animState === 'walk' ? 0.5 : 0.14);
+        arm.rotation.x = Math.sin(t * hopSpeed) * (animState === 'walk' ? 0.48 : 0.14);
       }
-      arm.rotation.z = side * 0.12;
+      arm.rotation.z = 0.1;
     }
-    if (seamRef.current) {
-      const glow = animState === 'cast' ? 1.5 : 1 + Math.sin(t * 3.2) * 0.14;
-      seamRef.current.scale.set(1, glow, 1);
-      seamMat.opacity = animState === 'cast' ? 1 : 0.78;
+    if (auraRef.current) {
+      auraRef.current.rotation.z = t * (son ? 0.6 : -0.9);
+      const pulse = animState === 'cast' ? 1.25 : 1 + Math.sin(t * 3) * 0.06;
+      auraRef.current.scale.setScalar(pulse);
     }
   });
 
   return (
-    <group position={[offsetX, 0, 0]}>
-      <group ref={root}>
-        <mesh geometry={geo.body} material={mat} castShadow />
-        <mesh geometry={geo.body} material={ink} />
-        <group ref={armRef} position={[side * 0.3, 1.5, 0]}>
-          <mesh geometry={geo.arm} material={mat} castShadow />
-          <mesh geometry={geo.arm} material={ink} />
-        </group>
-        {/* Mặt cắt phát sáng dọc thân */}
-        <mesh ref={seamRef} position={[side * 0.012, 1.18, 0]} material={seamMat}>
-          <boxGeometry args={[0.024, 1.72, 0.4]} />
-        </mesh>
-        {/* Vòng nguyên tố dưới chân theo đội */}
-        <mesh position={[side * 0.16, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.3, 0.37, 28]} />
-          <meshBasicMaterial
-            color={team === 'player' ? (side < 0 ? '#e8a33d' : '#2fbfae') : '#e05252'}
-            transparent
-            opacity={0.55}
-            side={T.DoubleSide}
-          />
-        </mesh>
+    <group ref={root} scale={0.96}>
+      <mesh geometry={geo.body} material={mat} castShadow />
+      <mesh geometry={geo.body} material={ink} />
+      <group ref={armRef} position={[0.38, 1.5, 0.02]}>
+        <mesh geometry={geo.arm} material={mat} castShadow />
+        <mesh geometry={geo.arm} material={ink} />
       </group>
-    </group>
-  );
-}
-
-export function DocCuocModel(props: HeroModelProps & { preview?: boolean }) {
-  const half = props.live?.half ?? (props.preview ? undefined : 'son');
-  if (half) {
-    // Trong trận mỗi unit là một nửa thân, căn giữa ô của mình
-    const side = half === 'son' ? -1 : 1;
-    return (
-      <Half
-        side={side as -1 | 1}
-        offsetX={-side * 0.14}
-        faceIn={0}
-        animState={props.animState}
-        phaseOffset={props.phaseOffset}
-        team={props.team}
-      />
-    );
-  }
-  // Xem tướng / sảnh: hai nửa đứng cạnh nhau, đường xẻ sáng ở giữa
-  return (
-    <group scale={0.92}>
-      <Half side={-1} offsetX={-0.17} faceIn={0.14} animState={props.animState} phaseOffset={props.phaseOffset} team={props.team} />
-      <Half side={1} offsetX={0.17} faceIn={-0.14} animState={props.animState} phaseOffset={(props.phaseOffset ?? 0) + 0.5} team={props.team} />
+      {/* Vòng hào quang nguyên tố dưới chân theo dạng (Sơn cam đất / Thủy ngọc lam) */}
+      <mesh ref={auraRef} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={auraMat}>
+        <ringGeometry args={[0.48, 0.57, 32]} />
+      </mesh>
     </group>
   );
 }

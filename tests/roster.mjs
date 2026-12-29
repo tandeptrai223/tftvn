@@ -110,9 +110,9 @@ try {
     const mk = (heroId, row, col) => ({
       uid: heroId + row + col, heroId, star: 1, location: { kind: 'board', row, col },
     });
-    // Hàng trước -> dạng Sơn: HP1150 giáp45 mana0/90, Trụ Bờ khiên500 + khiêu khích
+    // Đội thiên chống chịu / cân bằng -> dạng Sơn: HP1150 giáp45 mana0/90, Trụ Bờ khiên500 + khiêu khích
     const sonBattle = initCombatState(
-      [mk('doc_cuoc', 4, 3), mk('tam', 6, 3)],
+      [mk('doc_cuoc', 4, 3), mk('thach_sanh', 5, 3), mk('tho_dia', 5, 4)],
       [{ heroId: 'kim_quy', star: 1, row: 3, col: 3 }],
       { player: [], enemy: [] },
     );
@@ -134,17 +134,18 @@ try {
     son.stanceUntil = sonBattle.elapsed + 0.01;
     stepCombat(sonBattle, 0.02);
     assert(foe.hp < foeHp, 'earth wave after stance');
-    // Hàng sau/cạnh carry -> dạng Thủy: HP950 giáp35 kháng40 mana30/80, Lướt Bè
+    // Đội thiên tuyến sau/hỗ trợ -> dạng Thủy: HP950 giáp35 kháng40 (+25 từ Hộ Vệ 2 với Kim Quy) mana30/80, Lướt Bè
     const thuyBattle = initCombatState(
-      [mk('kim_quy', 4, 3), mk('doc_cuoc', 6, 3), mk('tam', 6, 4)],
+      [mk('kim_quy', 4, 3), mk('doc_cuoc', 6, 3), mk('tam', 6, 4), mk('tinh_ve', 6, 5)],
       [{ heroId: 'kim_quy', star: 1, row: 3, col: 3 }],
       { player: [], enemy: [] },
     );
     const thuy = thuyBattle.units.find((u) => u.heroId === 'doc_cuoc');
     assert.equal(thuy.half, 'thuy');
     assert.equal(thuy.maxHp, 950);
-    assert.equal(thuy.armor, 35);
-    assert.equal(thuy.mr, 40);
+    // kim_quy + doc_cuoc kích Hộ Vệ 2 (+25 giáp, +25 kháng phép) nên phải cộng dồn trên nền 35/40.
+    assert.equal(thuy.armor, 60);
+    assert.equal(thuy.mr, 65);
     assert.equal(thuy.mana, 30);
     assert.equal(thuy.maxMana, 80);
     assert.equal(thuy.range, 3);

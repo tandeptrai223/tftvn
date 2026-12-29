@@ -616,6 +616,7 @@ export function visionMaterial(id: HeroId) {
     'trau_vang_ho_tay',
     'bach_ke_tinh',
     'chim_lac',
+    'doc_cuoc',
   ].includes(id);
   const motion =
     ['long_vuong', 'lac_long_quan', 'ca_chep_hoa_rong', 'ma_da', 'ky_lan', 'ong_to_ba_nguyet'].includes(id)
@@ -624,7 +625,7 @@ export function visionMaterial(id: HeroId) {
         ? 2
         : ['an_duong_vuong', 'cao_lo', 'so_dua'].includes(id)
           ? 3
-          : ['son_tinh', 'cay_tre_tram_dot', 'than_tru_troi', 'nghe_da', 'ho_phap', 'chu_cuoi'].includes(id)
+          : ['son_tinh', 'cay_tre_tram_dot', 'than_tru_troi', 'nghe_da', 'ho_phap', 'chu_cuoi', 'doc_cuoc'].includes(id)
             ? 5
             : ['thuy_tinh', 'coc_kien_troi', 'phap_van', 'chu_teu', 'trau_vang_ho_tay'].includes(id)
               ? 6
