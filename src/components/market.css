@@ -73,19 +73,22 @@
   box-shadow: none;
 }
 .royal-market .xp-text {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 700;
   color: #ffebcf;
 }
 .royal-market .xp-bar-track {
   position: relative;
   background: #241417;
-  box-shadow: 0 0 0 1px #98623c;
-  height: 8px;
+  box-shadow: 0 0 0 1.5px #c98d4e, inset 0 1px 3px #000a;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
   margin: 1px 0 3px;
 }
 .royal-market .xp-bar-fill {
   height: 100%;
-  background: linear-gradient(#b0ffe4, #3dcbb7 45%, #138279);
+  background: linear-gradient(#d8fff2, #4fe0c6 45%, #17a58f);box-shadow:0 0 8px #4fe0c688;
 }
 .royal-market .xp-bar-track i {
   position: absolute;

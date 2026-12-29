@@ -53,7 +53,7 @@
 .palace-wrap .exit-lobby section{width:min(530px,94vw)}
 .palace-wrap .exit-lobby .passActions{justify-content:center}
 .altar .evo-preview{position:absolute;left:50%;bottom:8.2%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;flex-wrap:nowrap;justify-content:center;width:max-content;max-width:96%}
-.altar .evo-preview button{padding:5px 9px;border-radius:999px;font:700 11.5px var(--font-display);background:#061d25cc;border:1px solid #e6b55888;color:#ffe8b0;cursor:pointer;white-space:nowrap}
+.altar .evo-preview button{padding:6px 11px;border-radius:999px;font:700 13px var(--font-display);background:#04161fe8;border:1.5px solid #e6b558;color:#fff3d6;text-shadow:0 1px 2px #000;cursor:pointer;white-space:nowrap}
 .altar .evo-preview button[aria-pressed="true"]{background:linear-gradient(180deg,#b8862e,#8a5a16);color:#fff;border-color:#ffd166}
 .altar .evo-preview button.evo-done{opacity:.8}
 .altar .evo-preview button.evo-on{background:linear-gradient(180deg,#b8862e,#8a5a16);color:#fff;border-color:#ffd166}
@@ -75,7 +75,7 @@
 /* Mobile: 5 nút sao vừa một hàng không vỡ chữ, hạ khỏi mép bệ (bà 2 kiểm 27/12) */
 @media(max-width:740px){
  .altar .evo-preview{bottom:4.2%;width:98%;overflow:visible;gap:3px}
- .altar .evo-preview button{flex:1 1 0;min-width:0;font-size:10px;padding:4px 1px;white-space:nowrap}
+ .altar .evo-preview button{flex:1 1 0;min-width:0;font-size:11.5px;padding:6px 1px;white-space:nowrap}
 }
 /* Mobile dọc (bé Vân + bà 2, 29/12): nav 5 mục co giãn vừa khung, không cuộn giấu mục, chạm ~44px */
 @media(max-width:740px){
