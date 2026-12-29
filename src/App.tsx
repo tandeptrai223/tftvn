@@ -992,8 +992,8 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
           : '';
     showTempBanner(
       won
-        ? `Thắng ${oppName}! +${income.total} vàng (lãi +${income.interest}${income.streakBonus ? ` · chuỗi +${income.streakBonus}` : ''})${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`
-        : `Thua ${oppName} (-${Math.min(hp, lossDmg)} máu) · +${income.total} vàng${income.streakBonus ? ` (chuỗi thua +${income.streakBonus})` : ''}${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`,
+        ? `Thắng ${oppName}! +${income.total} vàng (lãi +${income.interest}${income.streakBonus ? ` · thưởng chuỗi +${income.streakBonus} vàng` : ''})${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`
+        : `Thua ${oppName} (-${Math.min(hp, lossDmg)} máu) · +${income.total} vàng${income.streakBonus ? ` (thưởng chuỗi thua +${income.streakBonus} vàng)` : ''}${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`,
       3400,
     );
   };
