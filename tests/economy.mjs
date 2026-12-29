@@ -48,6 +48,15 @@ try {
   assert.equal(battleStreak(10, -4, true), -4);
   assert.equal(getRoundIncome(10, 0, true, -4).total, 7);
   assert.equal(getRoundIncome(4, 0, false, -1).total, 5);
+  // Tiền chuỗi kiểu TFT (bảng bà 2): 0-1:+0, 2-3:+1, 4:+2, 5+:+3, cả thắng lẫn thua.
+  for (const [streak, want] of [[0,0],[1,0],[2,1],[3,1],[4,2],[5,3],[9,3],[-1,0],[-2,1],[-3,1],[-4,2],[-5,3],[-9,3]])
+    assert.equal(getRoundIncome(5, 0, streak >= 0, streak).streakBonus, want, `streak ${streak}`);
+  // Lãi tính trước thưởng chuỗi: 49 vàng + thắng = lãi 5 (trần), chuỗi cộng riêng.
+  const inc = getRoundIncome(5, 49, true, 5);
+  assert.deepEqual([inc.interest, inc.winBonus, inc.streakBonus], [5, 1, 3]);
+  // Quái/chợ không tăng cũng không reset chuỗi.
+  assert.equal(battleStreak(2, 4, false), 4);
+  assert.equal(battleStreak(7, -3, true), -3);
 } finally {
   await server.close();
 }

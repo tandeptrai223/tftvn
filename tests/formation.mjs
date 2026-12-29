@@ -6,7 +6,7 @@ const server = await createServer({
   appType: 'custom',
 });
 try {
-  const { movePlan, relocate, formationWarning } =
+  const { movePlan, relocate, formationWarning, autoPlaceBenchLeftmost } =
     await server.ssrLoadModule('/src/engine/formation.ts');
   const bench = (slot) => ({ kind: 'bench', slot });
   const board = (row, col) => ({ kind: 'board', row, col });
@@ -39,6 +39,28 @@ try {
   assert.equal(formationWarning(team, 4).missing, 1);
   assert.match(formationWarning(team, 4).message, /Chưa xếp đủ đội/);
   assert.equal(formationWarning(team.slice(0, 2), 4).missing, 0);
+  // Hết giờ: tướng ngoài cùng bên trái hàng chờ tự ra sân, lặp tới khi đủ cap.
+  const mk = (uid, location, heroId = 'tam') => ({ uid, location, star: 1, heroId });
+  const ranged = (id) => id === 'xa';
+  let r = autoPlaceBenchLeftmost([mk('a', bench(2)), mk('b', bench(0)), mk('c', bench(1), 'xa')], 2, ranged);
+  assert.equal(r.placed, 2);
+  assert.equal(r.roster.find((u) => u.uid === 'b').location.kind, 'board'); // trái nhất ra trước
+  assert.equal(r.roster.find((u) => u.uid === 'b').location.row, 4); // cận chiến hàng trước
+  assert.equal(r.roster.find((u) => u.uid === 'c').location.row, 7); // tầm xa hàng sau
+  assert.equal(r.roster.find((u) => u.uid === 'a').location.kind, 'bench'); // đủ cap thì dừng
+  // Hàng chờ trống / sân đầy: không làm gì.
+  assert.equal(autoPlaceBenchLeftmost([mk('a', board(4, 3))], 3, ranged).placed, 0);
+  assert.equal(autoPlaceBenchLeftmost([mk('a', board(4, 3)), mk('b', bench(0))], 1, ranged).placed, 0);
+  // Trùng nâng sao ngay rồi lấp tiếp (merge giả lập gộp 3 bản sao thành 1).
+  const merge3 = (list) => {
+    const same = list.filter((u) => u.heroId === 'tam' && u.star === 1);
+    if (same.length < 3) return list;
+    const keep = same.find((u) => u.location.kind === 'board') ?? same[0];
+    return list.filter((u) => u === keep || !same.includes(u)).map((u) => u === keep ? { ...u, star: 2 } : u);
+  };
+  r = autoPlaceBenchLeftmost([mk('a', bench(0)), mk('b', bench(1)), mk('c', bench(2)), mk('d', bench(3), 'xa')], 2, ranged, merge3);
+  assert.equal(r.roster.filter((u) => u.location.kind === 'board').length, 2);
+  assert.equal(r.roster.find((u) => u.star === 2).location.kind, 'board');
   console.log('Formation swaps, moves, unit limit, warning and invalid targets OK');
 } finally {
   await server.close();

@@ -1,7 +1,6 @@
 import { docCuocForm } from '../data/heroes';
 import {readSeason} from '../data/season';
 import { Execution, ExecutionTitle } from './Execution';
-import { CourtFrame } from './CourtFrame';
 import type { PetId } from '../data/pets';
 import { Companion, type Prize } from './Nghe';
 import { FormationDrag, type DragProps } from './FormationDrag';
@@ -601,7 +600,7 @@ export const ArenaScene: React.FC<ArenaSceneProps> = (props) => {
   const lite = props.lite;
   return (
     <div className="arena-canvas-wrap" onContextMenu={(e) => e.preventDefault()}>
-      {film && caster ? <ExecutionTitle id={caster.heroId} clock={film} /> : <CourtFrame />}
+      {film && caster ? <ExecutionTitle id={caster.heroId} clock={film} /> : null}
       <div ref={dragHud} hidden className="unit-drag">
         <strong />
         <output />

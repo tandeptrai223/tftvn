@@ -9,7 +9,7 @@ import { courts, HUE_COURT } from './components/Courts';
 import { pets, savedPet } from './data/pets';
 import { Medal, boons } from './components/Medals';
 import { victoryPath, type Prize } from './components/Nghe';
-import { formationWarning, movePlan, relocate, type Place } from './engine/formation';
+import { autoPlaceBenchLeftmost, formationWarning, movePlan, relocate, type Place } from './engine/formation';
 import { UnitInfo } from './components/UnitInfo';
 import { Inventory, Item, ItemTooltip } from './components/Inventory';
 import { Market } from './components/Carousel';
@@ -712,10 +712,10 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
     showTempBanner('Lobby 6 nhà mới! Bấm bảng xếp hạng bên phải để soi bài đối thủ.');
   };
 
-  function prepareBattle(preview: boolean, scout?: LobbyPlayer) {
+  function prepareBattle(preview: boolean, scout?: LobbyPlayer, rosterOverride?: typeof roster) {
     const foe = scout ?? (mode === 'waves' && !hunt ? nextOpponent : null);
     const cs = initCombatState(
-      roster,
+      rosterOverride ?? roster,
       scout ? mirrorPlayerBoardToEnemyWave(scout) : activeEnemies,
       {
         player: cores,
@@ -763,13 +763,28 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
       showTempBanner('Hãy chọn lõi trong khung truyện bên phải.');
       return;
     }
-    const cs = prepareBattle(false);
+    // Hết giờ chuẩn bị: tướng ngoài cùng bên trái hàng chờ tự ra sân tới khi đủ đội.
+    let battleRoster = roster;
+    if (automatic && mode !== 'sandbox') {
+      const filled = autoPlaceBenchLeftmost(
+        roster,
+        maxBoard,
+        (heroId) => HERO_MAP[heroId].stats.range > 1.5,
+        (r) => resolveStarMerges(r).roster,
+      );
+      if (filled.placed > 0) {
+        battleRoster = filled.roster;
+        setRoster(filled.roster);
+        showTempBanner(`Hết giờ! ${filled.placed} tướng hàng chờ tự ra sân.`);
+      }
+    }
+    const cs = prepareBattle(false, undefined, battleRoster);
     if (mode === 'sandbox')
       for (const unit of cs.units) {
         if (unit.team === 'player' && unit.star === 3 && HERO_MAP[unit.heroId].cost === 5)
           unit.mana = unit.maxMana;
       }
-    setLineup({ units: roster.filter((u) => u.location.kind === 'board') });
+    setLineup({ units: battleRoster.filter((u) => u.location.kind === 'board') });
     combatRef.current = cs;
     setCombatTick((t) => t + 1);
     setPhase('combat');
@@ -977,8 +992,8 @@ export const App: React.FC<{initialMode:GameMode; home:()=>void}> = ({initialMod
           : '';
     showTempBanner(
       won
-        ? `Thắng ${oppName}! +${income.total} vàng (lãi +${income.interest})${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`
-        : `Thua ${oppName} (-${Math.min(hp, lossDmg)} máu) · +${income.total} vàng${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`,
+        ? `Thắng ${oppName}! +${income.total} vàng (lãi +${income.interest}${income.streakBonus ? ` · chuỗi +${income.streakBonus}` : ''})${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`
+        : `Thua ${oppName} (-${Math.min(hp, lossDmg)} máu) · +${income.total} vàng${income.streakBonus ? ` (chuỗi thua +${income.streakBonus})` : ''}${level < MAX_LEVEL ? ' · +' + xpEarned + ' XP' : ''}${elimNote}`,
       3400,
     );
   };

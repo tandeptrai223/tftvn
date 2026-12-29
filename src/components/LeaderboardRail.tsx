@@ -88,7 +88,21 @@ export const LeaderboardRail: React.FC<LeaderboardRailProps> = ({
                 {rank === 1 && p.alive ? <Crown size={15} fill="currentColor" /> : rank}
               </div>
 
-              <div className="lb-avatar-wrap" style={{ borderColor: p.alive ? p.accentColor : '#57534e' }}>
+              <div
+                className={
+                  'lb-avatar-wrap' +
+                  (p.alive && p.streak >= 8
+                    ? ' saiyan saiyan-3'
+                    : p.alive && p.streak >= 5
+                      ? ' saiyan saiyan-2'
+                      : p.alive && p.streak >= 3
+                        ? ' saiyan saiyan-1'
+                        : '')
+                }
+                style={{ borderColor: p.alive ? p.accentColor : '#57534e' }}
+                title={p.alive && p.streak >= 3 ? `Chuỗi thắng ${p.streak} — hào quang rực sáng!` : undefined}
+              >
+                {p.alive && p.streak >= 3 && <i className="saiyan-aura" aria-hidden="true" />}
                 <img src={pets[familiar(p, pet)].portrait} alt={p.name} />
                 <span
                   className="lb-emblem"

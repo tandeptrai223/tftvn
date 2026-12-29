@@ -1,11 +1,11 @@
 import { createPortal } from 'react-dom';
 import { useRef, useState, useEffect } from 'react';
 import {
+  Crosshair,
   Wrench,
   Sword,
   BowArrow,
   Wand,
-  Shield,
   Shirt,
   Droplet,
   Hand,
@@ -18,19 +18,27 @@ import {
   Stamp,
   Gem,
   ShieldHalf,
-  ArrowUpRight,
   Axe,
   Feather,
   Bell,
   Sparkles,
   Castle,
   Slice,
-  Flame,
   Crown,
   Shell,
   Drum,
   MoveUpRight,
   EyeOff,
+  Wind,
+  Fan,
+  PenTool,
+  ShieldPlus,
+  Heart,
+  CircleDot,
+  Waves,
+  Sun,
+  Leaf,
+  Hammer,
 } from 'lucide-react';
 import {
   type Gear,
@@ -47,43 +55,42 @@ import {
 import { HERO_MAP } from '../data/heroes';
 import type { RosterUnit } from '../engine/types';
 const icons = [
-  Target,
-  Swords,
-  ShieldCheck,
-  Music,
-  Zap,
-  Stamp,
-  Gem,
-  ShieldHalf,
-  ArrowUpRight,
-  Axe,
-  Feather,
-  Bell,
-  Sparkles,
-  Castle,
-  Slice,
-  Flame,
-  Crown,
-  Shell,
-  Drum,
-  MoveUpRight,
-  EyeOff,
-  Wrench,
-  Sword,
-  Swords,
-  BowArrow,
-  Feather,
-  Target,
-  Wand,
-  Sparkles,
-  Stamp,
-  Shield,
-  Shirt,
-  Crown,
-  Droplet,
-  Hand,
-  Gem,
-  Flame,
+  Crosshair, // Nỏ Thần
+  Sword, // Thuận Thiên Kiếm
+  ShieldPlus, // Giáp Thánh Gióng
+  Music, // Đàn Thạch Sanh
+  Zap, // Roi Sắt
+  Stamp, // Ấn Kim Quy
+  Droplet, // Ngọc Hút Máu
+  Shell, // Khiên Mai Rùa
+  Slice, // Thương Tre Ngà
+  Axe, // Rìu Đá Sơn Tinh
+  BowArrow, // Cung Tre Thánh Gióng
+  Bell, // Chuông Chùa Hồi Mana
+  Wand, // Gậy Trúc Tinh Vệ
+  Castle, // Giáp Đồng Cổ Loa
+  Swords, // Dao Găm Hà Bá
+  Hand, // Găng Tay Chí Mạng
+  Crown, // Mũ Vua Thủy Cung
+  Waves, // Dây Chuyền Cá Ông
+  Drum, // Trống Đồng Cổ Loa
+  Feather, // Mũi Tên Lông Ngỗng
+  EyeOff, // Áo Choàng Tàng Hình
+  ShieldCheck, // Đao Vệ Quốc
+  Sun, // Gươm Bạch Đằng
+  Target, // Cung Lạc Việt
+  Gem, // Cung Ngà
+  MoveUpRight, // Nỏ Liên Châu
+  Sparkles, // Trượng Tản Viên
+  Fan, // Quạt Ba Tiêu
+  PenTool, // Bút Thần
+  ShieldHalf, // Khiên Lạc Hồng
+  Shirt, // Áo Lông Ngỗng
+  CircleDot, // Đai Hùng Vương
+  Heart, // Bình Cam Lộ
+  Hammer, // Vòng Tay Đồng
+  Leaf, // Trâm Ngọc Mỵ Châu
+  Wind, // Song Thủ Hổ Phù
 ];
 const art = [
   'assets/shards/0.svg',
@@ -98,17 +105,35 @@ const art = [
 const colors = ['#ff936c', '#aada63', '#db9ffc', '#76c7ff', '#5af0d1', '#ffbf89', '#56baff', '#ffe079'];
 export function Item({ id, size = 17 }: { id: number; size?: number }) {
   const Icon = icons[id];
+  const cost = id >= 0 ? relics[id].cost : null;
   return (
     <span
-      className={'itemGlyph ' + (id >= 0 ? 'crafted' : '')}
+      className={'itemGlyph ' + (id >= 0 ? 'crafted' : 'shard')}
       data-item-id={id}
       aria-label={itemName(id)}
-      style={{ width: size, height: size, color: id < 0 ? colors[-1 - id] : '#ffdf80' }}
+      style={{
+        width: size,
+        height: size,
+        color: id < 0 ? colors[-1 - id] : '#ffdf80',
+        ...(cost
+          ? {
+              background: `radial-gradient(circle at 32% 26%, ${colors[cost[0]]}55, transparent 62%), radial-gradient(circle at 74% 82%, ${colors[cost[1]]}4d, transparent 60%), linear-gradient(160deg, #4a2430, #241016)`,
+            }
+          : {}),
+      }}
     >
       {id < 0 ? (
         <img draggable={false} alt="" src={art[-1 - id]} />
       ) : (
-        <Icon size={size * 0.75} strokeWidth={2.4} />
+        <>
+          <Icon size={size * 0.72} strokeWidth={2.3} />
+          {size >= 24 && cost && (
+            <i className="item-cost-dots" aria-hidden="true">
+              <b style={{ background: colors[cost[0]] }} />
+              <b style={{ background: colors[cost[1]] }} />
+            </i>
+          )}
+        </>
       )}
     </span>
   );
