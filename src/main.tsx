@@ -9,6 +9,7 @@ import App from './App';
 import './styles/hue.css';
 import './components/market.css';
 import './styles/ink.css';
+import './components/ui-rebuild.css';
 
 function Entry(){
  const [mode,start]=useState<GameMode|null>(()=>location.hash==='#pve'?'story':location.hash==='#than-viet'||new URLSearchParams(location.search).has('choi')?'waves':null);

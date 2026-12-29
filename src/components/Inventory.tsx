@@ -213,6 +213,7 @@ export function Inventory({
           })
           .sort((a, b) => Number(b.ready) - Number(a.ready));
   const active = useRef<{ relic?: number; i: number; x: number; y: number } | null>(null);
+  const [bpQuery, setBpQuery] = useState('');
   const [drag, set] = useState<{
     item: number;
     x: number;
@@ -444,8 +445,21 @@ export function Inventory({
               ? 'Kéo mảnh lên tướng để trang bị. Hai mảnh trên cùng tướng tự ghép.'
               : 'Đã hết mảnh này. Bạn vẫn có thể xem công thức.'}
           </p>
+          <input
+            className="bp-search"
+            type="search"
+            value={bpQuery}
+            onChange={(e) => setBpQuery(e.target.value)}
+            placeholder="Tìm công thức theo tên món hoặc mảnh…"
+            aria-label="Tìm công thức ghép đồ"
+          />
           <div>
-            {recipes.map(({ id, k, part, ready }) => (
+            {recipes
+              .filter(({ id, part }) => {
+                const q = bpQuery.trim().toLowerCase();
+                return !q || relics[id].name.toLowerCase().includes(q) || part.toLowerCase().includes(q);
+              })
+              .map(({ id, k, part, ready }) => (
               <article key={id} className={ready ? 'ready' : ''}>
                 <Item id={-1 - k} size={31} />
                 <div>
@@ -457,7 +471,12 @@ export function Inventory({
                 </div>
                 <Item id={id} size={28} />
               </article>
-            ))}
+              ))}
+            {bpQuery.trim() &&
+              !recipes.some(({ id, part }) => {
+                const q = bpQuery.trim().toLowerCase();
+                return relics[id].name.toLowerCase().includes(q) || part.toLowerCase().includes(q);
+              }) && <p className="bp-none">Không có công thức khớp “{bpQuery.trim()}”.</p>}
           </div>
         </section>
       )}

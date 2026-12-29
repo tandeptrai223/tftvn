@@ -250,6 +250,7 @@ export const ShopBar: React.FC<ShopBarProps> = ({
                     key={idx + '-' + hero.id}
                     id={`shop-slot-${idx}`}
                     className={`shop-card ${!canAfford ? 'locked-gold' : ''} ${isPair ? 'is-pair' : ''}`}
+                    data-cost={hero.cost}
                     style={{ '--cost-color': COST_COLORS[hero.cost] } as React.CSSProperties}
                     onClick={() => {
                       if (trading && canAfford) onBuyShopSlot(idx);
@@ -268,6 +269,7 @@ export const ShopBar: React.FC<ShopBarProps> = ({
                           {timing === 'now' ? '★ LÊN SAO' : timing === 'after' ? '★ SAU TRẬN' : 'ĐÃ CÓ'}
                         </span>
                       )}
+                      {!canAfford && <span className="sc-short-tag">THIẾU {hero.cost - gold} VÀNG</span>}
                       <span className="sc-cost">
                         {hero.cost}
                         <Coin />

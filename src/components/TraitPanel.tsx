@@ -248,6 +248,15 @@ export function TraitBadge({
                   {bp}
                 </span>
               ))}
+              {(() => {
+                const next = def.breakpoints.find((bp) => bp > count);
+                return next ? <span className="trait-next"> · +{next - count} nữa</span> : null;
+              })()}
+            </span>
+            <span className="trait-pips" aria-hidden="true">
+              {def.breakpoints.map((bp) => (
+                <i key={bp} className={count >= bp ? 'hit' : ''} />
+              ))}
             </span>
           </span>
           <b>{count}</b>

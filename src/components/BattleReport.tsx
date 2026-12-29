@@ -49,11 +49,12 @@ export function BattleReport({
         <b>{num.format(total)}</b>
       </div>
       <ol>
-        {sorted.map((u) => {
+        {sorted.map((u, i) => {
           const hero = HERO_MAP[u.heroId],
             value = u[metric];
           return (
             <li key={u.uid}>
+              <span className={'report-rank' + (i < 3 ? ' r' + (i + 1) : '')}>{i + 1}</span>
               <div className="report-face">
                 <img src={hero.portrait} alt="" />
                 <small>{'★'.repeat(u.star)}</small>
@@ -76,7 +77,10 @@ export function BattleReport({
                 </div>
                 <small>
                   {attack ? (
-                    (total ? Math.round((100 * value) / total) : 0) + '% sát thương đội'
+                    <>
+                      <span className="report-pct">{total ? Math.round((100 * value) / total) : 0}%</span>
+                      sát thương đội
+                    </>
                   ) : (
                     <>
                       <span>Máu {num.format(u.lost)}</span> · <em>Khiên {num.format(u.absorbed)}</em>
@@ -87,6 +91,7 @@ export function BattleReport({
             </li>
           );
         })}
+        {sorted.length === 0 && <li className="report-empty">Chưa có tướng trên sân để thống kê.</li>}
       </ol>
       <footer>
         {attack

@@ -1,0 +1,198 @@
+/* Dựng lại 6 UI (29/12/2026): cửa hàng, xếp hạng máu, thống kê sát thương,
+   icon trang bị, hub trang bị, thống kê đội hình.
+   Phong cách sân đình: son lacquer, đồng, ngọc; số tabular, kích thước ổn định. */
+:root {
+  --ui-son: #571d20;
+  --ui-son-2: #2b1015;
+  --ui-dong: #c8944e;
+  --ui-dong-sang: #ffe29b;
+  --ui-ngoc: #3dcbb7;
+  --ui-kem: #fff3db;
+  --ui-mo: #cbbfa6;
+}
+
+/* ---------- 1. Cửa hàng ---------- */
+.royal-market .shop-card {
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+.royal-market .shop-card:hover:not([aria-disabled='true']) {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--cost-color, #ad8057), 0 8px 16px #14070ccc;
+}
+.royal-market .shop-card:active:not([aria-disabled='true']) { transform: translateY(-1px) scale(0.99); }
+.royal-market .shop-card:focus-visible,
+.royal-market .ctrl-btn:focus-visible,
+.royal-market .mini-action:focus-visible {
+  outline: 2px solid var(--ui-ngoc);
+  outline-offset: 2px;
+}
+.royal-market .shop-card.locked-gold .sc-img-wrap img { filter: grayscale(0.75) brightness(0.72); }
+.royal-market .shop-card.locked-gold .sc-cost { color: #ff9e91; border-color: #ff9e9166; }
+.royal-market .shop-card.locked-gold { cursor: not-allowed; }
+.sc-short-tag {
+  position: absolute; left: 0; bottom: 0; z-index: 1;
+  padding: 1px 5px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em;
+  color: #ffd9d2; background: #7c1d16e6; border-radius: 0 7px 0 0;
+}
+.royal-market .shop-card.empty {
+  display: grid; place-items: center;
+  background: repeating-linear-gradient(45deg, #1d1016 0 8px, #24131b 8px 16px);
+  border: 1px dashed #8a6238; color: var(--ui-mo);
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.royal-market .ctrl-btn, .royal-market .mini-action {
+  transition: filter 0.13s ease, transform 0.1s ease;
+}
+.royal-market .ctrl-btn:hover:not(:disabled),
+.royal-market .mini-action:hover { filter: brightness(1.18); }
+.royal-market .ctrl-btn:active:not(:disabled),
+.royal-market .mini-action:active { transform: translateY(1px); }
+.royal-market .ctrl-btn:disabled {
+  filter: grayscale(0.8) brightness(0.62); cursor: not-allowed; box-shadow: none;
+}
+.royal-market .gold-num, .royal-market .sc-cost, .royal-market .ctrl-btn b {
+  font-variant-numeric: tabular-nums;
+}
+.royal-market .sc-cost { font-weight: 800; min-width: 34px; justify-content: center; }
+
+/* ---------- 2. Bảng xếp hạng máu ---------- */
+.leaderboard-rail { border-color: var(--ui-dong); }
+.lb-row { min-height: 46px; }
+.lb-row:focus-visible { outline: 2px solid var(--ui-ngoc); outline-offset: 1px; }
+.lb-row:active { transform: translateX(-1px) scale(0.995); }
+.lb-row.is-human {
+  background: linear-gradient(90deg, #6b431a59, #22655a33);
+  border-color: var(--ui-dong-sang);
+  box-shadow: inset 3px 0 0 var(--ui-dong-sang);
+}
+.lb-row.hp-low .lb-hp-num { color: #ff9e91; }
+.lb-row.hp-low .lb-hp-track { box-shadow: 0 0 0 1px #b91c1c88; }
+.lb-hp-track { height: 7px; background: #0d141bcc; box-shadow: inset 0 1px 2px #000c; }
+.lb-hp-fill { border-radius: 99px; box-shadow: inset 0 1px 0 #fff7; }
+.lb-streak {
+  display: inline-flex; align-items: center; gap: 1px; flex: none;
+  font-size: 9.5px; font-weight: 800; color: #ffb35c; font-variant-numeric: tabular-nums;
+}
+.lb-streak.cold { color: #8fd8ff; }
+.lb-out-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  color: #d8c9b8; background: #3a2c26; border: 1px solid #6b5748;
+  padding: 0 4px; border-radius: 4px; flex: none;
+}
+.lb-rank { width: 21px; height: 21px; border-radius: 50%; border: 1px solid #ffffff2a; }
+
+/* ---------- 3. Thống kê sát thương ---------- */
+.battle-report li { position: relative; }
+.report-rank {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; color: var(--ui-mo);
+  background: #ffffff14; border: 1px solid #ffffff26; font-variant-numeric: tabular-nums;
+}
+.report-rank.r1 { background: linear-gradient(135deg, #f9d876, #b87e1b); color: #1f1306; }
+.report-rank.r2 { background: linear-gradient(135deg, #e5eef2, #8fa3ad); color: #141c21; }
+.report-rank.r3 { background: linear-gradient(135deg, #d89b67, #8b542a); color: #1d1208; }
+.report-stat b { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ui-dong-sang); }
+.report-track { height: 8px !important; border-radius: 99px !important; box-shadow: inset 0 1px 2px #000c; }
+.report-track i { border-radius: 99px; box-shadow: inset 0 1px 0 #fff6; }
+.report-pct {
+  font-weight: 800; color: #ffb35c; background: #993e2933;
+  border: 1px solid #e9bd7455; border-radius: 4px; padding: 0 4px; margin-right: 4px;
+}
+.report-empty { padding: 14px 4px; text-align: center; color: var(--ui-mo); font-size: 12px; }
+.report-mode button:focus-visible, .battle-report header button:focus-visible {
+  outline: 2px solid var(--ui-ngoc); outline-offset: 1px;
+}
+
+/* ---------- 4. Icon trang bị ---------- */
+.itemGlyph {
+  border-width: 1.5px; border-radius: 6px;
+  box-shadow: inset 0 1px 0 #ffffff38, inset 0 -6px 9px #0009, 0 2px 4px #0009;
+}
+.itemGlyph.crafted {
+  border-color: var(--ui-dong-sang);
+  box-shadow: inset 0 0 0 1.5px #7c4a12, inset 0 1px 0 #fff8, 0 0 8px #fcb33988;
+}
+.itemGlyph svg { filter: drop-shadow(0 1px 1px #000c); }
+
+/* ---------- 5. Hub trang bị ---------- */
+.satchel { border-color: var(--ui-dong); border-radius: 12px 5px; }
+.satchel > div { gap: 6px 4px; }
+.satchel button { border-radius: 7px; padding: 2px; transition: transform 0.12s ease; }
+.satchel button:hover { transform: translateY(-2px); }
+.satchel button:focus-visible { outline: 2px solid var(--ui-ngoc); outline-offset: 1px; }
+.satchel button b {
+  background: var(--ui-son); border: 1px solid var(--ui-dong); color: var(--ui-dong-sang);
+  font-variant-numeric: tabular-nums; min-width: 15px; text-align: center;
+}
+.satchel button[data-empty='true'] .itemGlyph { filter: grayscale(0.85) brightness(0.7); }
+.blueprints { border-color: var(--ui-dong); border-radius: 14px 6px; }
+.blueprints article { border-radius: 8px; margin: 2px 0; }
+.blueprints article.ready { border: 1px solid #3dcbb766; }
+.blueprints article:not(.ready) { opacity: 0.82; }
+.bp-search {
+  width: 100%; box-sizing: border-box; margin: 2px 0 6px;
+  padding: 6px 9px; border-radius: 7px;
+  background: #0b1a22; border: 1px solid #447078; color: var(--ui-kem);
+  font: 12px 'Noto Sans Variable', sans-serif;
+}
+.bp-search::placeholder { color: #8fb3b8; }
+.bp-search:focus-visible { outline: 2px solid var(--ui-ngoc); outline-offset: 1px; }
+.bp-none { padding: 10px 4px; text-align: center; color: var(--ui-mo); font-size: 12px; }
+
+/* ---------- 6. Thống kê đội hình ---------- */
+.trait-panel { border-color: var(--ui-dong); }
+.trait-item { min-height: 40px; }
+.trait-item.active {
+  background: linear-gradient(90deg, #22655a40, #6b431a2e);
+  border-color: var(--ui-ngoc);
+  box-shadow: inset 3px 0 0 var(--ui-ngoc);
+}
+.trait-name { white-space: nowrap; }
+.trait-pips { display: flex; gap: 3px; margin-top: 3px; }
+.trait-pips i {
+  width: 14px; height: 4px; border-radius: 99px; background: #ffffff26;
+}
+.trait-pips i.hit { background: var(--ui-ngoc); box-shadow: 0 0 5px #3dcbb788; }
+.trait-next { font-size: 9.5px; color: var(--ui-dong-sang); font-weight: 700; white-space: nowrap; }
+.trait-item b { font-variant-numeric: tabular-nums; font-size: 15px; }
+.trait-guide { border-color: var(--ui-dong) !important; }
+
+/* ---------- Mobile: gọn, không che sàn ---------- */
+@media (max-width: 960px) {
+  .trait-panel { width: 118px; left: 6px; top: 104px; padding: 7px; }
+  .trait-item { min-height: 34px; padding: 4px; gap: 5px; }
+  .trait-emblem { width: 23px; height: 23px; }
+  .trait-name { font-size: 0.72rem; }
+  .trait-next { display: none; }
+  .leaderboard-rail { top: 104px; }
+  .lb-row { min-height: 36px; }
+  .blueprints {
+    left: 8px; right: 8px; width: auto; top: 104px;
+    transform: none; max-height: 54dvh;
+  }
+  .game-shell .leaderboard-rail.battle-report {
+    width: min(300px, calc(100vw - 12px)); max-height: 56dvh;
+  }
+}
+@media (max-width: 690px) {
+  .royal-market .sc-name { font-size: 10.5px; line-height: 13px; }
+  .royal-market .sc-trait-chip { font-size: 8px; line-height: 10px; }
+  .sc-short-tag { display: none; }
+  .satchel { bottom: 196px; }
+}
+
+/* Tinh chỉnh sau chụp after vòng 1 */
+.trait-panel { width: 176px; }
+.trait-bps { white-space: nowrap; font-size: 10px; }
+.trait-meta { min-width: 0; }
+.royal-market .shop-card.locked-gold .sc-img-wrap img { filter: grayscale(0.45) brightness(0.88); }
+@media (max-width: 960px) {
+  .trait-panel { width: 118px; }
+  .lb-forecast { display: none; }
+  .leaderboard-rail { padding: 6px; }
+  .lb-header { margin-bottom: 4px; }
+}
+@media (max-width: 690px) {
+  .royal-market .sc-name { font-size: 9.5px; }
+}

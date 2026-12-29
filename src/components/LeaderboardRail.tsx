@@ -79,7 +79,7 @@ export const LeaderboardRail: React.FC<LeaderboardRailProps> = ({
             <button
               key={p.id}
               id={`lb-player-${p.id}`}
-              className={`lb-row ${p.isHuman ? 'is-human' : ''} ${isViewing ? 'is-viewing' : ''} ${!p.alive ? 'is-out' : ''}`}
+              className={`lb-row ${p.isHuman ? 'is-human' : ''} ${isViewing ? 'is-viewing' : ''} ${!p.alive ? 'is-out' : ''} ${p.alive && p.hp <= 25 ? 'hp-low' : ''}`}
               onClick={() => onSelectPlayer(p.id)}
               data-possible={possible || undefined}
               title={`${note ? note + ' · ' : ''}${p.name} · ${p.compName} · Cấp ${p.level} · ${p.hp} máu — Bấm để xem sân đấu`}
@@ -104,6 +104,12 @@ export const LeaderboardRail: React.FC<LeaderboardRailProps> = ({
                   {current && (
                     <span className="lb-next-badge" title="Đối thủ vòng này">
                       <Swords size={10} />
+                    </span>
+                  )}
+                  {!p.alive && <span className="lb-out-tag">Loại</span>}
+                  {p.alive && Math.abs(p.streak) >= 2 && (
+                    <span className={'lb-streak' + (p.streak < 0 ? ' cold' : '')} title={p.streak > 0 ? 'Chuỗi thắng ' + p.streak : 'Chuỗi thua ' + -p.streak}>
+                      <Flame size={10} />{Math.abs(p.streak)}
                     </span>
                   )}
                   {isViewing && !p.isHuman && (
