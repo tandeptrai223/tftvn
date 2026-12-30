@@ -88,14 +88,14 @@ export function Palace({start}:{start:(mode:GameMode)=>void}) {
     {page===2?<>
       <div className="evo-preview" role="group" aria-label="Chọn cấp sàn để xem sàn thật trong game">
         {[1,2,3,4,5].map(g=><button key={g} aria-pressed={previewGrade===g} className={g>grade?'evo-up':g<grade?'evo-done':''}
-          title={`Xem sàn cấp ${g}: ${courtGradeInfo[g-1].name}`} onClick={()=>setPreviewGrade(g)}>{g} · {courtGradeInfo[g-1].name}</button>)}
+          title={`Xem sàn cấp ${g}: ${courtGradeInfo[g-1].name}`} onClick={()=>setPreviewGrade(g)}><span className="evo-long">{g} · {courtGradeInfo[g-1].name}</span><span className="evo-short">Cấp {g}</span></button>)}
       </div>
       <button onClick={()=>go(2)} className="pet-title">{courts[court].name} · Cấp {previewGrade}/5{previewGrade===grade?' · đang dùng':' · xem trước'}</button>
     </>:<>
     <div className="evo-preview" role="group" aria-label="Bấm số sao: bậc đã mở để chọn hình dạng, bậc chưa đạt để nâng cấp">
       {[1,2,3,4,5].map(g=><button key={g} aria-pressed={form===g} className={g>level?'evo-up':form===g?'evo-on':'evo-done'}
         title={g>level?`Chưa mở khoá · nâng lên ${g}★ ${maturityOf(g).name} · ${ascendCost(level,g)} Linh Thạch`:form===g?`Đang hiển thị dạng ${g}★ ${maturityOf(g).name} (đã tiến hoá ${level}★)`:`Đã mở khoá · bấm để hiển thị dạng ${g}★ ${maturityOf(g).name}, không tốn đá`}
-        onClick={()=>tapStar(g)}>{g}★ {maturityOf(g).name}{g>level?` · ${ascendCost(level,g)}💎`:form===g?' · đang chọn':' ✓'}</button>)}
+        onClick={()=>tapStar(g)}><span className="evo-long">{g}★ {maturityOf(g).name}{g>level?` · ${ascendCost(level,g)}💎`:form===g?' · đang chọn':' ✓'}</span><span className="evo-short">{g}★{g>level?` ${ascendCost(level,g)}`:form===g?' •':' ✓'}</span></button>)}
     </div>
     {notice&&<div className="evo-notice" role="status" aria-live="polite">{notice}</div>}
     <button onClick={()=>go(1)} className="pet-title">{pets[pet].name} · dạng {maturityOf(form).name}　{'★'.repeat(form)}{form<level?` (đã tiến hoá ${level}★)`:''} <ChevronRight size={15}/></button>
