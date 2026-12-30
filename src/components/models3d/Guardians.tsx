@@ -520,44 +520,37 @@ function sculptWaterGod() {
     ring(sovereign, [0, -0.29, 0.028], 0.102, 0.016, [Math.PI / 2, 0, 0]);
     lathe(sovereign, [[0.095, -0.32], [0.092, -0.45]], 18, [0, 0, 0.0], [1, 1, 1]);
     ball(skin, [0, -0.495, 0.058], [0.082, 0.088, 0.088], [0, 0, 0], 14);
-
-    // Iconic Sea-God Trident (`Đinh Ba Hải Thần`) held in right arm (s === 1)
-    if (s === 1) {
-      const start = parts.length;
-      const shaftZ = 0.108;
-      // Sleek shaft with indigo grip wrap & sovereign gold finial rings
-      sweep(sovereign, 0.028, 0.028, [[0, -1.24, shaftZ], [0, 0.34, shaftZ]], 10, 12);
-      lathe(navy, [[0.036, -0.68], [0.036, -0.32]], 14, [0, 0, shaftZ]);
-      for (const ry of [-1.2, -0.7, -0.3, 0.12, 0.24]) {
-        ring(bronze, [0, ry, shaftZ], 0.04, 0.013, [Math.PI / 2, 0, 0]);
-      }
-      // Sculpted butt spear tip
-      sweep(champagne, 0.038, 0.004, [[0, -1.22, shaftZ], [0, -1.42, shaftZ]], 6, 8);
-      // Trident head: ornate crescent wave crossguard -> 3 razor aqua-gold prongs + tidal pearl core
-      ball(aqua, [0, 0.32, shaftZ], [0.058, 0.068, 0.048]);
-      ring(sovereign, [0, 0.32, shaftZ], 0.082, 0.017);
-      // Central spear blade
-      sweep(aqua, 0.056, 0.005, [[0, 0.34, shaftZ], [0, 0.88, shaftZ]], 12, 10, 0.42, 1);
-      sweep(champagne, 0.024, 0.004, [[0, 0.34, shaftZ], [0, 0.78, shaftZ]], 8, 8, 0.6, 0.7);
-      // Sweeping twin side prongs
-      for (const k of sides) {
-        sweep(sovereign, 0.036, 0.024, [
-          [0, 0.28, shaftZ],
-          [k * 0.21, 0.3, shaftZ],
-          [k * 0.24, 0.48, shaftZ],
-        ], 10, 10, 0.65, 1);
-        sweep(aqua, 0.032, 0.004, [
-          [k * 0.24, 0.46, shaftZ],
-          [k * 0.2, 0.68, shaftZ],
-          [k * 0.14, 0.78, shaftZ],
-        ], 10, 8, 0.45, 1);
-      }
-      for (const piece of parts.slice(start)) {
-        piece.translate(0, 0.495, -0.058).rotateZ(-0.48).translate(0, -0.495, 0.058);
-      }
-    }
     return finish();
   });
+
+  // ---- TRIDENT: Separate grip-pivoted mesh so wrist aims prongs forward on thrust & skyward on cast ----
+  let trident: T.BufferGeometry | undefined;
+  {
+    const shaftZ = 0.05;
+    sweep(sovereign, 0.028, 0.028, [[0, -0.745, shaftZ], [0, 0.835, shaftZ]], 10, 12);
+    lathe(navy, [[0.036, -0.185], [0.036, 0.175]], 14, [0, 0, shaftZ]);
+    for (const ry of [-0.705, -0.205, 0.195, 0.615, 0.735]) {
+      ring(bronze, [0, ry, shaftZ], 0.04, 0.013, [Math.PI / 2, 0, 0]);
+    }
+    sweep(champagne, 0.038, 0.004, [[0, -0.725, shaftZ], [0, -0.925, shaftZ]], 6, 8);
+    ball(aqua, [0, 0.815, shaftZ], [0.058, 0.068, 0.048]);
+    ring(sovereign, [0, 0.815, shaftZ], 0.082, 0.017);
+    sweep(aqua, 0.056, 0.005, [[0, 0.835, shaftZ], [0, 1.375, shaftZ]], 12, 10, 0.42, 1);
+    sweep(champagne, 0.024, 0.004, [[0, 0.835, shaftZ], [0, 1.275, shaftZ]], 8, 8, 0.6, 0.7);
+    for (const k of sides) {
+      sweep(sovereign, 0.036, 0.024, [
+        [0, 0.775, shaftZ],
+        [k * 0.21, 0.795, shaftZ],
+        [k * 0.24, 0.975, shaftZ],
+      ], 10, 10, 0.65, 1);
+      sweep(aqua, 0.032, 0.004, [
+        [k * 0.24, 0.955, shaftZ],
+        [k * 0.2, 1.175, shaftZ],
+        [k * 0.14, 1.275, shaftZ],
+      ], 10, 8, 0.45, 1);
+    }
+    trident = finish();
+  }
 
   // ---- CLOTH: Sweeping royal violet-and-aqua billowing tidal silk ribbons ----
   for (const s of sides) {
@@ -592,7 +585,7 @@ function sculptWaterGod() {
     );
   }
   const cloth = finish();
-  return { body, head, arms, cloth };
+  return { body, head, arms, cloth, trident };
 }
 
 export function Guardian({
@@ -600,7 +593,7 @@ export function Guardian({
   animState,
   isFlashing,
 }: HeroModelProps & { water: boolean }) {
-  const model = useMemo(() => (water ? sculptWaterGod() : sculpt(false)), [water]);
+  const model = useMemo(() => (water ? sculptWaterGod() : { ...sculpt(false), trident: undefined }), [water]);
   const celMat = useMemo(() => (water ? celVertexColorMaterial() : null), [water]);
   const inkMat = useMemo(() => (water ? inkMaterial(0.011) : null), [water]);
   useEffect(
@@ -610,62 +603,188 @@ export function Guardian({
       model.body.dispose();
       model.head.dispose();
       model.cloth.dispose();
+      model.trident?.dispose();
       model.arms.forEach((a) => a.dispose());
     },
     [model, celMat, inkMat],
   );
   const root = useRef<T.Group>(null!);
+  const tridentRef = useRef<T.Group>(null!);
   const timer = useRef(0);
+  const lastMode = useRef<string | undefined>(undefined);
   useFrame(({ clock }, dt) => {
     const g = root.current,
       t = clock.elapsedTime;
     const cast = animState === "cast",
-      attack = animState === "attack";
-    timer.current = cast || attack ? timer.current + dt : 0;
-    const swing = Math.sin(
-      Math.min(
-        1,
-        (timer.current % (cast ? 2.4 : 0.75)) / (cast ? 0.85 : 0.52),
-      ) * Math.PI,
-    );
-    const walk = animState === "walk" ? Math.sin(t * 9) : 0;
-    const ease = 1 - Math.exp(-14 * dt);
+      attack = animState === "attack",
+      walk = animState === "walk",
+      hit = animState === "hit",
+      stun = animState === "stun",
+      dead = animState === "death";
+    if (lastMode.current !== animState) {
+      timer.current = 0;
+      lastMode.current = animState;
+    } else if (cast || attack) {
+      timer.current += dt;
+    }
+    const ease = 1 - Math.exp(-16 * dt);
+    const easeOut = (v: number) => 1 - Math.pow(1 - v, 3);
+    const smooth = (a: number, b: number, x: number) => T.MathUtils.smoothstep(x, a, b);
+
     if (celMat) {
       celMat.uniforms.tint.value.set(isFlashing ? "#fff4dc" : "#ffffff");
     }
-    g.position.y =
+
+    const breath = Math.sin(t * 2.1);
+    const walkWave = walk ? Math.sin(t * 9.5) : 0;
+
+    // 3-phase Attack (0.72s cycle): Coil Back -> Explosive Lunge Thrust -> Recoil Settle
+    let aCoil = 0, aThrust = 0;
+    if (attack) {
+      const f = (timer.current % 0.72) / 0.72;
+      aCoil = smooth(0, 0.28, f) - smooth(0.28, 0.44, f);
+      aThrust = smooth(0.24, 0.44, f) * (1 - easeOut(Math.max(0, (f - 0.58) / 0.42)));
+    }
+    // 3-phase Cast (1.65s cycle): Ascend & Raise Skyward -> Tidal Slam -> Wave Hold & Settle
+    let cCharge = 0, cSlam = 0;
+    if (cast) {
+      const f = (timer.current % 1.65) / 1.65;
+      cCharge = smooth(0, 0.36, f) - smooth(0.36, 0.52, f);
+      cSlam = smooth(0.38, 0.58, f) * (1 - easeOut(Math.max(0, (f - 0.76) / 0.24)));
+    }
+
+    // Root translation & lunge
+    const targetY =
       0.14 +
       (water ? 0.1 : 0.025) +
-      Math.sin(t * 2) * (water ? 0.032 : 0.024) +
-      Math.abs(walk) * 0.06 +
-      (cast ? swing * 0.15 : 0);
-    g.rotation.x = T.MathUtils.lerp(
-      g.rotation.x,
-      animState === "death"
-        ? -1.35
-        : animState === "hit"
-          ? -0.23
+      breath * (water ? 0.036 : 0.024) +
+      (walk ? Math.abs(walkWave) * 0.065 : 0) +
+      (water && cast ? cCharge * 0.3 - cSlam * 0.06 : cast ? (cCharge + cSlam) * 0.15 : 0) +
+      (water && attack ? aThrust * 0.05 - aCoil * 0.03 : 0);
+    const targetZ = water
+      ? attack
+        ? aThrust * 0.34 - aCoil * 0.12
+        : cast
+          ? cSlam * 0.22 - cCharge * 0.08
+          : 0
+      : 0;
+    g.position.y = T.MathUtils.lerp(g.position.y, targetY, ease);
+    g.position.z = T.MathUtils.lerp(g.position.z, targetZ, ease);
+
+    // Torso twist (yaw), lean (pitch), sway (roll)
+    const targetPitch = dead
+      ? -1.35
+      : hit
+        ? -0.26
+        : walk
+          ? water ? 0.16 : 0.08
           : attack
-            ? swing * 0.21
-            : 0,
+            ? water ? -0.14 * aCoil + 0.22 * aThrust : aThrust * 0.22
+            : cast && water
+              ? -0.18 * cCharge + 0.26 * cSlam
+              : 0;
+    const targetYaw = water
+      ? attack
+        ? -0.44 * aCoil + 0.46 * aThrust
+        : cast
+          ? -0.18 * cCharge + 0.3 * cSlam
+          : Math.sin(t * 1.1) * 0.05
+      : 0;
+    const targetRoll = stun
+      ? Math.sin(t * 22) * 0.08
+      : walk
+        ? walkWave * 0.055
+        : attack && water
+          ? -0.07 * aCoil + 0.06 * aThrust
+          : 0;
+    g.rotation.x = T.MathUtils.lerp(g.rotation.x, targetPitch, ease);
+    g.rotation.y = T.MathUtils.lerp(g.rotation.y, targetYaw, ease);
+    g.rotation.z = T.MathUtils.lerp(g.rotation.z, targetRoll, ease);
+
+    // Head counter-rotates to stay locked fiercely on the target
+    const headMesh = g.children[1];
+    headMesh.rotation.y = T.MathUtils.lerp(
+      headMesh.rotation.y,
+      water ? -targetYaw * 0.72 + Math.sin(t * 1.5) * 0.05 : Math.sin(t * 1.6) * 0.12,
       ease,
     );
-    g.rotation.z =
-      animState === "stun" ? Math.sin(t * 22) * 0.07 : walk * 0.052;
-    g.children[1].rotation.y = Math.sin(t * 1.6) * 0.12;
-    g.children[2].rotation.z = Math.sin(t * 2.4) * (water ? 0.07 : 0.12);
+    headMesh.rotation.x = T.MathUtils.lerp(
+      headMesh.rotation.x,
+      water ? (cast ? -0.2 * cCharge + 0.16 * cSlam : attack ? -0.1 * aThrust : 0) : 0,
+      ease,
+    );
+
+    // Flowing cape reacts sharply to movement, strike & cast wave burst
+    const cloth = g.children[2];
+    cloth.rotation.x = T.MathUtils.lerp(
+      cloth.rotation.x,
+      water ? (walk ? 0.2 : cast ? 0.28 * cSlam - 0.14 * cCharge : attack ? 0.2 * aThrust : 0.04 * breath) : 0,
+      ease,
+    );
+    cloth.rotation.z = Math.sin(t * (cast ? 7.2 : 2.6)) * (water ? (cast ? 0.16 : 0.075) : 0.12);
+
+    // Arms + wrist-pivoted Trident aiming (world X angle: 0 = skyward, +PI/2 = dead forward)
+    let tridentWorldX = 0.08 + 0.03 * breath;
+    let tridentRz = -0.34;
+    let rightArmRx = -0.18;
     sides.forEach((s, i) => {
       const arm = g.children[3 + i];
-      arm.rotation.x = T.MathUtils.lerp(
-        arm.rotation.x,
-        (water ? -0.16 : -0.22) +
-          walk * 0.31 * s -
-          (cast ? swing * (i ? (water ? 1.55 : 0.88) : 1.76) : attack && i ? swing * 1.39 : 0),
-        ease,
-      );
-      arm.rotation.z =
-        s * ((water ? 0.14 : 0.22) + 0.035 * Math.sin(3 * t) + (cast ? swing * 0.32 : 0));
+      const right = i === 1;
+      let rx: number, ry = 0, rz: number;
+      if (water) {
+        if (attack) {
+          rx = right
+            ? -0.18 + 0.62 * aCoil - 1.18 * aThrust
+            : -0.26 + 0.56 * aCoil - 0.92 * aThrust;
+          ry = right ? -0.3 * aCoil + 0.16 * aThrust : 0.26 * aThrust;
+          rz = right ? 0.2 + 0.18 * aCoil - 0.1 * aThrust : -0.24 - 0.28 * aThrust;
+          if (right) {
+            rightArmRx = rx;
+            const aim = T.MathUtils.clamp(aCoil + aThrust, 0, 1);
+            tridentWorldX = T.MathUtils.lerp(0.08, 1.54, aim);
+            tridentRz = T.MathUtils.lerp(-0.34, -0.05, aim);
+          }
+        } else if (cast) {
+          rx = right
+            ? -0.18 - 2.0 * cCharge - 0.72 * cSlam
+            : -0.24 - 1.48 * cCharge - 0.78 * cSlam;
+          ry = s * (0.16 * cCharge - 0.26 * cSlam);
+          rz = s * (0.18 + 0.3 * cCharge + 0.16 * cSlam);
+          if (right) {
+            rightArmRx = rx;
+            tridentWorldX = 0.08 - 0.2 * cCharge + 1.94 * cSlam;
+            tridentRz = T.MathUtils.lerp(-0.34, -0.08, T.MathUtils.clamp(cCharge + cSlam, 0, 1));
+          }
+        } else if (walk) {
+          rx = -0.18 + walkWave * 0.28 * s;
+          rz = s * (0.18 + 0.04 * Math.sin(t * 4));
+          if (right) {
+            rightArmRx = rx;
+            tridentWorldX = 0.32 + 0.06 * walkWave;
+            tridentRz = -0.38;
+          }
+        } else {
+          rx = right ? -0.18 + 0.04 * breath : -0.28 - 0.05 * breath;
+          rz = s * (0.15 + 0.03 * Math.sin(2.5 * t + i));
+          if (right) rightArmRx = rx;
+        }
+      } else {
+        rx =
+          -0.22 +
+          walkWave * 0.31 * s -
+          (cast ? (cCharge + cSlam) * (right ? 0.88 : 1.76) : attack && right ? aThrust * 1.39 : 0);
+        rz = s * (0.22 + 0.035 * Math.sin(3 * t) + (cast ? (cCharge + cSlam) * 0.44 : 0));
+      }
+      arm.rotation.x = T.MathUtils.lerp(arm.rotation.x, rx, ease);
+      arm.rotation.y = T.MathUtils.lerp(arm.rotation.y, ry, ease);
+      arm.rotation.z = T.MathUtils.lerp(arm.rotation.z, rz, ease);
     });
+
+    if (water && tridentRef.current) {
+      const targetTridentRx = tridentWorldX - (targetPitch + rightArmRx);
+      tridentRef.current.rotation.x = T.MathUtils.lerp(tridentRef.current.rotation.x, targetTridentRx, ease);
+      tridentRef.current.rotation.z = T.MathUtils.lerp(tridentRef.current.rotation.z, tridentRz, ease);
+    }
   });
   return (
     <group ref={root} scale={water ? 0.96 : 0.94}>
@@ -682,6 +801,12 @@ export function Guardian({
               <group key={i} position={pos}>
                 <mesh geometry={geometry} material={celMat} castShadow />
                 <mesh geometry={geometry} material={inkMat} />
+                {i === 4 && model.trident && (
+                  <group ref={tridentRef} position={[0, -0.495, 0.058]}>
+                    <mesh geometry={model.trident} material={celMat} castShadow />
+                    <mesh geometry={model.trident} material={inkMat} />
+                  </group>
+                )}
               </group>
             );
           }

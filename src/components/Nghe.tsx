@@ -622,19 +622,18 @@ function sculpt(pet: PetId,skin:PetId,grade:number) {
     // Phủ đuôi trắng xếp tầng ôm mông liền mạch
     plume(snow, 0, 0.52, -0.42, 0.13, 0.24, -1.35, 0);
     // Cổ S mảnh mai uốn chữ S thanh thoát từ ngực vươn cao lên đầu
-    taper(snow, 0.122, 0.082, [
+    taper(snow, 0.118, 0.088, [
       [0, 0.53, 0.24],
-      [0, 0.72, 0.41],
-      [0, 0.94, 0.4],
-      [0, 1.11, 0.31],
+      [0, 0.72, 0.4],
+      [0, 0.94, 0.38],
+      [0, 1.1, 0.3],
     ], 16, 14);
-    // Dải lông cổ đen thanh nhã đặc trưng của Đan Đỉnh Hạc
-    taper('#272b35', 0.056, 0.036, [
+    // Dải lông cổ đen mảnh ôm nhẹ phía trước cổ dưới (không cắt ngang đầu!)
+    taper('#2a2f3a', 0.044, 0.028, [
       [0, 0.62, 0.33],
-      [0, 0.78, 0.455],
-      [0, 0.98, 0.44],
-      [0, 1.08, 0.365],
-    ], 12, 10);
+      [0, 0.78, 0.435],
+      [0, 0.92, 0.425],
+    ], 10, 10);
     // Chân hạc thanh mảnh duỗi thẳng về sau dưới đuôi (tách hẳn khỏi cánh)
     for (const sd of [-1, 1]) {
       taper('#56524e', 0.028, 0.018, [
@@ -650,25 +649,23 @@ function sculpt(pet: PetId,skin:PetId,grade:number) {
       }
     }
     const body = finish();
-    // Đầu hạc thanh tú + mào đỏ tròn mịn + cổ trên ăn sâu vào thân (zero gap)
-    taper(snow, 0.086, 0.118, [
-      [0, 0.04, -0.02],
-      [0, -0.2, -0.05],
-      [0, -0.44, -0.09],
-    ], 14, 12);
-    ball(snow, 0, 0.09, 0.04, 0.132, 0.125, 0.195);
-    ball('#272b35', 0, -0.03, 0.07, 0.092, 0.09, 0.11);
-    ball('#f7f0e4', 0, 0.05, 0.15, 0.088, 0.078, 0.11);
+    // Đầu hạc liền một khối trắng sứ mịn mượt (bỏ hoàn toàn quả cầu đen & má rời chia đôi đầu!)
+    taper(snow, 0.09, 0.1, [
+      [0, 0.06, -0.01],
+      [0, -0.14, -0.025],
+      [0, -0.28, -0.04],
+    ], 12, 12);
+    ball(snow, 0, 0.08, 0.035, 0.138, 0.128, 0.192);
     // Mào ngọc đỏ Đan Đỉnh ôm sát đỉnh đầu
-    ball(ruby, 0, 0.21, 0.015, 0.068, 0.032, 0.095);
-    plume('#ece3d2', 0, 0.16, -0.14, 0.04, 0.15, -1.05);
+    ball(ruby, 0, 0.198, 0.015, 0.068, 0.03, 0.096);
+    plume('#ece3d2', 0, 0.145, -0.14, 0.038, 0.145, -1.06);
     for (const s of [-1, 1]) {
-      eye(s, 0.106, 0.12, 0.148, 0.038);
-      ball('#ff9fa8', s * 0.112, 0.055, 0.125, 0.022, 0.015, 0.014);
+      eye(s, 0.106, 0.105, 0.146, 0.036);
+      ball('#ff9fa8', s * 0.114, 0.045, 0.122, 0.022, 0.014, 0.014);
     }
     // Mỏ hạc dài thon nhọn hai sắc vàng ngà - đồng ấm
-    taper('#f0c659', 0.04, 0.005, [[0, 0.072, 0.19], [0, 0.03, 0.65]], 10, 10);
-    taper('#cc8f2e', 0.028, 0.005, [[0, 0.028, 0.19], [0, 0.004, 0.59]], 10, 10);
+    taper('#f0c659', 0.038, 0.005, [[0, 0.068, 0.18], [0, 0.026, 0.64]], 10, 10);
+    taper('#cc8f2e', 0.026, 0.005, [[0, 0.024, 0.18], [0, 0.002, 0.58]], 10, 10);
     const head = finish();
     // Đuôi hạc gọn mềm phủ đen-trắng thanh lịch
     for (let i = -2; i <= 2; i++) {
